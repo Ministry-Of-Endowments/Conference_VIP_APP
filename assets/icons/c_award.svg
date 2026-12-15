@@ -1,0 +1,10 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Icon/award" clip-path="url(#clip0_0_215)">
+<path id="Vector" d="M6.83333 11.5833L5.83333 19.1667L10 16.6667L14.1667 19.1667L13.1667 11.5833M10 12.5C11.5471 12.5 13.0308 11.8854 14.1248 10.7915C15.2188 9.69749 15.8333 8.21376 15.8333 6.66667C15.8333 5.11957 15.2188 3.63584 14.1248 2.54188C13.0308 1.44791 11.5471 0.833333 10 0.833333C8.4529 0.833333 6.96917 1.44791 5.87521 2.54188C4.78125 3.63584 4.16667 5.11957 4.16667 6.66667C4.16667 8.21376 4.78125 9.69749 5.87521 10.7915C6.96917 11.8854 8.4529 12.5 10 12.5Z" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" stroke="#0A1222"/>
+</g>
+<defs>
+<clipPath id="clip0_0_215">
+<rect width="20" height="20" fill="white"/>
+</clipPath>
+</defs>
+</svg>

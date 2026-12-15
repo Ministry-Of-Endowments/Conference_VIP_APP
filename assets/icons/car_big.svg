@@ -1,0 +1,5 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="120" height="120" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Icon/car">
+<path id="Vector" d="M45 85H25C25 87.6522 26.0536 90.1957 27.9289 92.0711C29.8043 93.9464 32.3478 95 35 95C37.6522 95 40.1957 93.9464 42.0711 92.0711C43.9464 90.1957 45 87.6522 45 85ZM45 85H75M75 85H95C95 87.6522 93.9464 90.1957 92.0711 92.0711C90.1957 93.9464 87.6522 95 85 95C82.3478 95 79.8043 93.9464 77.9289 92.0711C76.0536 90.1957 75 87.6522 75 85ZM105 85V60L95 35H25L15 60V85M15 60H105" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" stroke="#CDB163" stroke-opacity="0.12"/>
+</g>
+</svg>

@@ -1,0 +1,94 @@
+import 'package:flutter/widgets.dart';
+
+import '../api/session.dart';
+import 'locale.dart';
+
+/// The guest shown across the app.
+///
+/// Identity fields (name, title, country, phone, email, VIP number) come from
+/// the signed-in guest's profile (`GET /api/vip-guests/me`). Everything the
+/// API does not serve yet (hotel, flight, car, team, invitation) is demo data.
+class Persona {
+  static GuestProfile? get _p => Session.profile;
+
+  static String get fullName => _iso(_p?.fullName ?? '');
+  static String get name => fullName;
+  static String get role => _iso(_p?.protocolTitle ?? '');
+  static String get roleShort => role;
+  static String get country => _iso(_p?.countryName ?? '');
+
+  /// The API sends Arabic names and titles. Inside English (left-to-right)
+  /// text, a mixed value such as «ضيف VIP تجريبي» would show its words in the
+  /// wrong order, so it is wrapped in a right-to-left isolate (RLI … PDI).
+  static String _iso(String v) =>
+      !AppLocale.isAr && RegExp('[\u0600-\u06FF]').hasMatch(v)
+      ? '\u2067$v\u2069'
+      : v;
+  static String get username => _p?.userName ?? '';
+  static String get email => _p?.email ?? '';
+
+  /// Shown left to right inside Arabic text.
+  static String get phone {
+    final v = _p?.phoneNumber ?? '';
+    return v.isEmpty ? '' : '\u200e$v';
+  }
+
+  /// First letter of the name, skipping titles such as «د.», «معالي» or «Dr.».
+  static String get initial {
+    const titles = {
+      'معالي',
+      'سعادة',
+      'فضيلة',
+      'سماحة',
+      'د.',
+      'أ.',
+      'أ.د.',
+      'م.',
+      'الشيخ',
+      'السيد',
+      'السيدة',
+      'H.E.',
+      'Dr.',
+      'Prof.',
+      'Mr.',
+      'Ms.',
+      'Mrs.',
+      'Eng.',
+      'Sheikh',
+    };
+    final plain = _p?.fullName ?? '';
+    for (final w in plain.split(RegExp(r'\s+'))) {
+      if (w.isNotEmpty && !titles.contains(w)) return w.characters.first;
+    }
+    return plain.isEmpty ? '' : plain.characters.first;
+  }
+
+  /// The guest record id as a five-digit VIP number, in the app's digits.
+  static String get vipNo {
+    return localDigits((_p?.id ?? 0).toString().padLeft(5, '0'));
+  }
+
+  // Not served by the API yet: demo data in both languages.
+  static const invitation = 'CN37-0412';
+
+  static String get companion => tr('أ. سارة المنصوري', 'Ms. Sara Al-Mansouri');
+  static String get companionRole =>
+      tr('مرافقة · مديرة المكتب', 'Companion · Office Director');
+
+  static String get hotel => tr('فندق الماسة', 'Al Masa Hotel');
+  static String get room => tr('جناح ١٢٠٤', 'Suite 1204');
+  static String get floor => tr('الطابق ١٢', 'Floor 12');
+  static String get checkIn => tr('الأحد ٢٥ يناير', 'Sun, 25 Jan');
+  static String get checkOut => tr('الأربعاء ٢٨ يناير', 'Wed, 28 Jan');
+
+  static const flightNo = 'MS 912';
+  static String get flightFrom => tr('الدار البيضاء', 'Casablanca');
+  static String get flightArrive => localDigits('14:30');
+
+  static String get coordinator =>
+      tr('أ. نور الهدى سالم', 'Ms. Nour El-Hoda Salem');
+  static String get coordinatorInitial => tr('ن', 'N');
+  static String get driver => tr('أ. محمود عبد الله', 'Mr. Mahmoud Abdallah');
+  static String get plate => tr('ب ط ع ١٢٣٤', 'B T A 1234');
+  static String get carModel => tr('مرسيدس E · سوداء', 'Mercedes E · Black');
+}

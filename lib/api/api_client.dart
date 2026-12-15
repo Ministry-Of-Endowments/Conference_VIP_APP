@@ -1,0 +1,171 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:http/http.dart' as http;
+
+import '../app/locale.dart';
+import 'api_config.dart';
+import 'session.dart';
+
+/// A failed call, with a message that can be shown to the guest.
+class ApiException implements Exception {
+  ApiException(this.message, {this.statusCode});
+
+  final String message;
+  final int? statusCode;
+
+  @override
+  String toString() => 'ApiException($statusCode): $message';
+}
+
+/// Calls to the conference API (see FRONTEND_API_INTEGRATION.md).
+///
+/// Every response uses the envelope {status, message, data, errors}; the
+/// exception middleware may send the same keys in PascalCase, so both are read.
+class ApiClient {
+  ApiClient._();
+
+  static final _http = http.Client();
+  static const _timeout = Duration(seconds: 15);
+
+  static Uri _uri(String path) => Uri.parse('${ApiConfig.baseUrl}$path');
+
+  /// `POST /api/auth/login`, then `GET /api/auth/me` and
+  /// `GET /api/vip-guests/me`. Fills [Session] only when all three succeed
+  /// and the account is a VIP guest.
+  static Future<void> signIn(String login, String password) async {
+    final tokens = await _send(
+      'POST',
+      '/api/auth/login',
+      body: {'email': login, 'password': password},
+    );
+    Session.accessToken = tokens['accessToken'] as String?;
+    Session.refreshToken = tokens['refreshToken'] as String?;
+    try {
+      final me = await get('/api/auth/me');
+      final roles = ((me['roles'] as List?) ?? const []).cast<String>();
+      if (!roles.contains('VipGuest')) {
+        throw ApiException(
+          tr(
+            'هذا التطبيق مخصص لضيوف كبار الزوار.',
+            'This app is for VIP guests only.',
+          ),
+        );
+      }
+      Session.roles = roles;
+      Session.profile = GuestProfile.fromJson(await get('/api/vip-guests/me'));
+    } catch (_) {
+      Session.clear();
+      rethrow;
+    }
+  }
+
+  /// Authorized GET. On 401 it refreshes the access token once and retries.
+  static Future<Map<String, dynamic>> get(String path) async {
+    try {
+      return await _send('GET', path, auth: true);
+    } on ApiException catch (e) {
+      if (e.statusCode != 401 || Session.refreshToken == null) rethrow;
+      await _refresh();
+      return _send('GET', path, auth: true);
+    }
+  }
+
+  /// `POST /api/auth/refresh`: a new access token; the refresh token stays.
+  static Future<void> _refresh() async {
+    final data = await _send(
+      'POST',
+      '/api/auth/refresh',
+      body: {'refreshToken': Session.refreshToken},
+    );
+    Session.accessToken = data['accessToken'] as String?;
+    Session.refreshToken =
+        data['refreshToken'] as String? ?? Session.refreshToken;
+  }
+
+  static Future<Map<String, dynamic>> _send(
+    String method,
+    String path, {
+    Map<String, dynamic>? body,
+    bool auth = false,
+  }) async {
+    final headers = <String, String>{
+      'Accept': 'application/json',
+      if (body != null) 'Content-Type': 'application/json',
+      if (auth && Session.accessToken != null)
+        'Authorization': 'Bearer ${Session.accessToken}',
+    };
+    final http.Response res;
+    try {
+      res =
+          await (method == 'POST'
+                  ? _http.post(
+                      _uri(path),
+                      headers: headers,
+                      body: jsonEncode(body),
+                    )
+                  : _http.get(_uri(path), headers: headers))
+              .timeout(_timeout);
+    } on TimeoutException {
+      throw ApiException(
+        tr(
+          'انتهت مهلة الاتصال بالخادم. حاولوا مرة أخرى.',
+          'The server took too long to answer. Please try again.',
+        ),
+      );
+    } on SocketException {
+      throw ApiException(
+        tr(
+          'تعذّر الاتصال بالخادم. تأكدوا من الاتصال بالشبكة.',
+          'Could not reach the server. Check your connection.',
+        ),
+      );
+    } on http.ClientException {
+      throw ApiException(
+        tr(
+          'تعذّر الاتصال بالخادم. تأكدوا من الاتصال بالشبكة.',
+          'Could not reach the server. Check your connection.',
+        ),
+      );
+    }
+
+    Map<String, dynamic> json = const {};
+    if (res.body.isNotEmpty) {
+      try {
+        final decoded = jsonDecode(utf8.decode(res.bodyBytes));
+        if (decoded is Map<String, dynamic>) json = decoded;
+      } on FormatException {
+        // Not JSON (for example a proxy error page): fall through.
+      }
+    }
+    final status = (json['status'] ?? json['Status'])?.toString();
+    final message = (json['message'] ?? json['Message'])?.toString();
+
+    if (res.statusCode >= 200 && res.statusCode < 300 && status != 'error') {
+      final data = json['data'] ?? json['Data'];
+      return data is Map<String, dynamic> ? data : const {};
+    }
+    throw ApiException(switch (res.statusCode) {
+      429 => tr(
+        'محاولات دخول كثيرة. انتظروا دقيقة ثم حاولوا مرة أخرى.',
+        'Too many sign-in attempts. Wait a minute and try again.',
+      ),
+      503 => tr(
+        'الخدمة غير متاحة الآن. حاولوا بعد قليل.',
+        'The service is unavailable. Please try again shortly.',
+      ),
+      >= 500 => tr(
+        'حدث خطأ في الخادم. حاولوا بعد قليل.',
+        'Something went wrong on the server. Please try again shortly.',
+      ),
+      // The server writes its messages in Arabic, so they are shown only in Arabic.
+      _ when AppLocale.isAr && message != null && message.isNotEmpty => message,
+      401 => tr(
+        'بيانات الدخول أو كلمة المرور غير صحيحة.',
+        'The username or password is incorrect.',
+      ),
+      _ => tr('تعذّر إتمام الطلب.', 'The request could not be completed.'),
+    }, statusCode: res.statusCode);
+  }
+}

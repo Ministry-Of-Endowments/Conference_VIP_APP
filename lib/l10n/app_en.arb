@@ -1,0 +1,745 @@
+{
+  "@@locale": "en",
+  "appTitle": "International Conference",
+  "langToggle": "العربية",
+  "langName": "English",
+  "comingSoon": "Coming soon",
+  "navHome": "Home",
+  "navProgram": "Program",
+  "navLibrary": "Library",
+  "navAccount": "Account",
+  "splashVip": "VIP Guests",
+  "homeWelcome": "Welcome to Cairo · Day One",
+  "homeGuestOfHonour": "Guest of Honour · VIP",
+  "homeYourDay": "Your Day",
+  "homeDaySummary": "4 events · 1 speech by you",
+  "homeAtYourService": "At Your Service",
+  "homeManuscriptTitle": "The Book of Knowledge of Ingenious Mechanical Devices",
+  "homeNoNotifications": "No new notifications",
+  "homeMinutes": "min",
+  "homeNextEvent": "Next Event",
+  "homeNextTime": "09:00 AM · Tue, 26 Jan",
+  "homeOpeningSession": "Opening Session",
+  "homeSeatInfo": "Main Hall · Row 3 · Seat 12",
+  "homeEntryTicket": "Entry Pass",
+  "homeRailOpening": "Opening",
+  "homeRailYourTalk": "Your Speech",
+  "homeRailWorkshop": "Workshop",
+  "homeRailBookFair": "Book Fair",
+  "homeMyCar": "My Car",
+  "homeCarWaiting": "Waiting for you",
+  "homeMyTrip": "My Trip",
+  "homeFair": "Book Fair",
+  "homeStay": "Hotel",
+  "homeManuscriptEyebrow": "From the Inventors' Manuscripts",
+  "homeManuscriptAuthor": "Al-Jazari · 1206 AD",
+  "ticketTitle": "Entry Ticket",
+  "ticketAdding": "Adding…",
+  "ticketAddToWallet": "Add to Wallet",
+  "ticketOffline": "Ticket available offline",
+  "ticketShowAtGate": "Show this code at the gate · Invitation {invitation}",
+  "@ticketShowAtGate": {
+    "placeholders": {
+      "invitation": {
+        "type": "String"
+      }
+    }
+  },
+  "ticketGate": "Gate",
+  "ticketGateValue": "[2] VIP",
+  "ticketRow": "Row",
+  "ticketSeat": "Seat",
+  "ticketOrganizedBy": "Organized by the Ministry of Awqaf",
+  "ticketCouncil": "Supreme Council for Islamic Affairs",
+  "ticketAdded": "Added to Wallet",
+  "profileEyebrow": "Profile",
+  "profileTitle": "My Details",
+  "profileContactInfo": "Contact Details",
+  "profileEdit": "Edit",
+  "profileStayPrefs": "Stay Preferences",
+  "profilePrefMeal": "Halal · Vegetarian",
+  "profilePrefHighFloor": "High Floor",
+  "profilePrefCompanion": "One Companion",
+  "profileRequestEdit": "Request Changes",
+  "profileCardEyebrow": "Conference Guest Card",
+  "profileShownAtGates": "Show at the gates",
+  "profilePhone": "Phone",
+  "profileEmail": "Email",
+  "profileCountry": "Country",
+  "accountTitle": "My Account",
+  "accountMenuProfile": "My Details",
+  "accountMenuCertificate": "Participation Certificate",
+  "accountMenuNotifications": "Notifications",
+  "accountMenuContact": "Contact Us",
+  "accountSignOut": "Sign Out",
+  "accountStatDays": "{count, plural, =1{Day} other{Days}}",
+  "@accountStatDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "accountStatEvents": "{count, plural, =1{Event} other{Events}}",
+  "@accountStatEvents": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "accountStatSpeeches": "{count, plural, =1{Speech} other{Speeches}}",
+  "@accountStatSpeeches": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "stayEyebrow": "Your Stay",
+  "stayHotelServices": "Hotel Services",
+  "stayRestaurant": "Restaurant",
+  "stayRestaurantHours": "7 AM – 11 PM",
+  "stayRestaurantToast": "The restaurant is open now until 11 PM",
+  "stayRoomService": "Room Service",
+  "stayRoomServiceSub": "Dial 0",
+  "stayRoomServiceToast": "Calling room service",
+  "stayCar": "Car",
+  "stayCarSub": "Gate 2",
+  "stayBreakfast": "Breakfast",
+  "stayBreakfastHours": "6:30 – 10:30",
+  "stayBreakfastToast": "Breakfast in the main restaurant · Ground floor",
+  "stayMapButton": "View on Map",
+  "stayYourRoom": "Your Room",
+  "staySuiteFloor": "Executive Suite · {floor}",
+  "@staySuiteFloor": {
+    "placeholders": {
+      "floor": {
+        "type": "String"
+      }
+    }
+  },
+  "stayCheckedIn": "Checked In",
+  "stayCheckInLabel": "Check-in",
+  "stayCheckOutLabel": "Check-out",
+  "stayNights": "Nights",
+  "stayReceptionTitle": "Conference Reception Desk",
+  "stayReceptionSub": "Hotel lobby · 7 AM – 10 PM",
+  "stayReceptionToast": "Calling the reception desk",
+  "tripEyebrow": "Travel & Arrival",
+  "tripTitle": "My Trip",
+  "tripOnArrival": "On Arrival",
+  "tripBoardingPdf": "Boarding Pass PDF",
+  "tripPdfSaved": "Boarding pass saved to Files",
+  "tripAirline": "EgyptAir · {flightNo}",
+  "@tripAirline": {
+    "placeholders": {
+      "flightNo": {
+        "type": "String"
+      }
+    }
+  },
+  "tripConfirmed": "Confirmed",
+  "tripCairo": "Cairo",
+  "tripDuration": "4h 50m",
+  "tripDeparture": "Departure",
+  "tripDepartureTime": "8:40 AM",
+  "tripArrival": "Arrival",
+  "tripArrivalTime": "2:30 PM",
+  "tripDate": "Date",
+  "tripSeat": "Seat",
+  "tripClass": "Class",
+  "tripBusiness": "Business",
+  "tripGate": "Gate",
+  "tripStepVip": "VIP Reception",
+  "tripStepVipSub": "Terminal 2 · A conference host awaits you",
+  "tripStepVipToast": "A conference host is waiting for you in Terminal 2",
+  "tripStepCar": "Car to the Hotel",
+  "tripStepCarSub": "{plate} · Driver {driver}",
+  "@tripStepCarSub": {
+    "placeholders": {
+      "plate": {
+        "type": "String"
+      },
+      "driver": {
+        "type": "String"
+      }
+    }
+  },
+  "tripStepCarTime": "3:00 PM",
+  "tripStepCheckIn": "Hotel Check-in",
+  "tripStepCheckInSub": "{hotel} · Ready in advance",
+  "@tripStepCheckInSub": {
+    "placeholders": {
+      "hotel": {
+        "type": "String"
+      }
+    }
+  },
+  "tripStepCheckInTime": "3:40 PM",
+  "loginErrUsername": "Enter your username or email.",
+  "loginErrPassword": "Enter your password.",
+  "loginTitle": "Sign in with your invitation",
+  "loginUsernameLabel": "Username or email",
+  "loginUsernameHint": "As written in your invitation letter",
+  "loginPasswordLabel": "Password",
+  "loginChecking": "Checking…",
+  "loginButton": "Sign in",
+  "loginNoCredentials": "Didn't get your sign-in details?",
+  "loginContactUs": "Contact us",
+  "brandConference": "The 37th International Conference",
+  "brandCouncil": "of the Supreme Council for Islamic Affairs",
+  "brandTitle": "Inventors in Islam",
+  "brandTagline": "Geniuses of the Past, Makers of the Future",
+  "brandDate": "26 – 27 January 2027 · Cairo",
+  "serverTitle": "Server address",
+  "serverHint": "For example http://192.168.1.20:5088. Leave it empty to use the default.",
+  "cancel": "Cancel",
+  "save": "Save",
+  "serverSaved": "Server: {url}",
+  "@serverSaved": {
+    "placeholders": {
+      "url": {
+        "type": "String"
+      }
+    }
+  },
+  "serverInvalid": "Invalid address. Start with http:// or https://",
+  "programTitle": "Program",
+  "programAm": "AM",
+  "programPm": "PM",
+  "programOpeningSession": "Opening Session",
+  "programMainHall": "Main Hall",
+  "programScientificSession1": "First Scientific Session",
+  "programIncludesYourTalk": "Includes your talk · 11:20",
+  "programLunchBreak": "Lunch Break",
+  "programNileHall": "Nile Hall",
+  "programWorkshopDevices": "Workshop: Ingenious Devices",
+  "programHallB": "Hall B",
+  "programBookFairVisit": "Book Fair Visit",
+  "programEgyptExhibitionCenter": "Egypt Exhibition Center",
+  "programScientificSession3": "Third Scientific Session",
+  "programScientificSession4": "Fourth Scientific Session",
+  "programClosingSession": "Closing Session & Recommendations",
+  "programHonoringCeremony": "Awards Ceremony",
+  "programDay1Name": "Tuesday",
+  "programDay1Sub": "Day 1 · January",
+  "programDay2Name": "Wednesday",
+  "programDay2Sub": "Day 2 · January",
+  "programNow": "Live now",
+  "programYourTalk": "Your talk",
+  "sessionTitle": "Session Details",
+  "sessionSpeakers": "Speakers",
+  "sessionSpeakerCount": "{count, plural, =1{{n} speaker} other{{n} speakers}}",
+  "@sessionSpeakerCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionEntryTicket": "Entry Ticket",
+  "sessionCarAfter": "Car After Session",
+  "sessionScientific": "Scientific session",
+  "sessionDate": "Tue, 26 January",
+  "sessionEndTime": "– 12:30 PM",
+  "sessionChairLine": "Chair: Dr. Rami Al-Husseini",
+  "sessionTalkLine": "11:20 AM · 10 min · Main podium",
+  "sessionCountdown": "2h",
+  "sessionYourOrder": "Your place in the speaking order",
+  "sessionFirst": "1st",
+  "sessionYouThird": "You · 3rd",
+  "sessionYou": "You",
+  "sessionSpeaker1Initial": "R",
+  "sessionSpeaker1Name": "Prof. Rami Al-Husseini",
+  "sessionSpeaker1Sub": "Session chair",
+  "sessionSpeaker2Initial": "O",
+  "sessionSpeaker2Name": "Dr. Omar Al-Shafei",
+  "sessionSpeaker2Sub": "Paper: The Jurisprudence of Priorities in the Digital Age",
+  "sessionYourTalkSub": "Talk · 10 minutes",
+  "sessionSpeaker4Initial": "S",
+  "sessionSpeaker4Name": "Prof. Sami Al-Najjar",
+  "sessionSpeaker4Sub": "Paper: Maqasid al-Sharia and Development",
+  "libraryBook1Title": "Research Abstracts",
+  "libraryBook1Caption": "Arabic · English",
+  "libraryBook2Title": "Maqasid-Based Ijtihad and Contemporary Issues",
+  "libraryBook2Caption": "Islamic Issues Series",
+  "libraryBook3Title": "Final Communiqué",
+  "libraryBook3Caption": "Available after closing",
+  "libraryBook4Title": "Al-Jazari",
+  "libraryBook4Caption": "Theory and Practice Combined",
+  "libraryEyebrow": "Council Publications",
+  "libraryTitle": "Library",
+  "libraryFeaturedTitle": "Conference Proceedings",
+  "libraryOnShelf": "On the shelf",
+  "libraryAllOnShelf": "All Council publications are on the shelf",
+  "libraryViewAll": "View all",
+  "libraryNoResults": "No results",
+  "libraryLockedToast": "The final communiqué will be available after the conference closes",
+  "libraryFromConference": "From the conference",
+  "libraryTileRecs": "Recommendations",
+  "libraryTileCertificate": "My Certificate",
+  "libraryTileHonorees": "Honorees",
+  "librarySearchHint": "Search publications",
+  "libraryNew": "New",
+  "libraryVolumeLine": "{count, plural, =1{Volume 1 · {n} paper} other{Volume 1 · {n} papers}}",
+  "@libraryVolumeLine": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "libraryReadNow": "Read now",
+  "libraryCoverLabel": "Proceedings",
+  "readerDownloaded": "Paper downloaded to Files",
+  "readerDownloading": "Downloading…",
+  "readerDownload": "Download paper (PDF)",
+  "readerPageOf": "Page {page} of {total}",
+  "@readerPageOf": {
+    "placeholders": {
+      "page": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "readerPaper1Title": "The Jurisprudence of Priorities in Contemporary Discourse",
+  "readerPaper1Byline": "Dr. Salma Al-Rashed · Faculty of Islamic Studies",
+  "readerPaper1Para1": "This paper examines the method of ordering priorities in contemporary religious discourse, showing how it puts first what deserves precedence and defers what may wait, in service of the higher objectives of Sharia: preserving faith, life, intellect, lineage and property.",
+  "readerPaper1Para2": "The author presents applied cases from family, education and public life, showing how the jurisprudence of balancing helps address new questions, and how discourse can rest on ease and clarity without compromising fixed principles.",
+  "readerPaper1Para3": "The study concludes that renewing discourse begins with an accurate understanding of reality, followed by a sound application of rulings that weighs consequences, customs and changing circumstances.",
+  "readerPaper2Title": "Maqasid-Based Ijtihad and Contemporary Issues",
+  "readerPaper2Byline": "Dr. Omar Al-Husseini · Center for Sharia Research",
+  "readerPaper2Para1": "This paper sets out the place of the higher objectives (maqasid) in ijtihad and highlights the safeguards that keep objective-based reasoning disciplined, so that it never becomes a pretext for suspending or bypassing the texts.",
+  "readerPaper2Para2": "It looks at emerging questions in financial transactions and modern technology, and proposes a methodological framework that unites text, public interest and reality, drawing on the experience of fiqh academies.",
+  "readerPaper2Para3": "It recommends establishing joint research units for interdisciplinary studies that connect specialists in the Sharia sciences with those in the humanities and applied sciences.",
+  "readerPaper3Title": "Muslim Scholars and the Making of Machines",
+  "readerPaper3Byline": "Dr. Yasser Al-Najjar · Department of History of Science",
+  "readerPaper3Para1": "The paper reviews the contributions of Muslim scholars to the science of ingenious devices, among them Badi' al-Zaman al-Jazari, who combined knowledge and practice and described his machines precisely enough for them to be built and reconstructed.",
+  "readerPaper3Para2": "The author analyzes how books on machines were written, relying on drawing, experiment and measurement, revealing an early scientific spirit that preceded many later renaissances.",
+  "readerPaper3Para3": "It closes with a call to revive this heritage in school curricula and to link it with modern engineering and innovation.",
+  "readerPaper4Title": "Moderation as a Path to Coexistence",
+  "readerPaper4Byline": "Dr. Hala Abdel Rahman · Faculty of Fundamentals of Religion",
+  "readerPaper4Para1": "This study explores moderation (wasatiyya) as a comprehensive approach to thought and conduct, grounds it in the Quran, the Sunnah and the sayings of the imams, and shows its role in building cohesive societies.",
+  "readerPaper4Para2": "The study addresses forms of extremism and negligence, and proposes practical ways to spread a culture of dialogue and respect for diversity through religious, educational and media institutions.",
+  "readerPaper4Para3": "It concludes that moderation is not a compromise between two extremes, but the justice and goodness with which God described this nation.",
+  "recsFilterAll": "All",
+  "recsFilterScientific": "Scientific",
+  "recsFilterCultural": "Cultural",
+  "recsFilterInstitutional": "Institutional",
+  "recsItem1": "Create a unified digital database of manuscripts on science and machines in Islamic civilization.",
+  "recsItem2": "Include the lives of Muslim inventors in school curricula and link them to modern innovation.",
+  "recsItem3": "Support rebuilding historical machines and working models in universities and research centers.",
+  "recsItem4": "Establish an annual award in the conference's name for young innovators in the Muslim world.",
+  "recsSaved": "Recommendations document saved",
+  "recsEyebrow": "Closing Session · 27 January",
+  "recsTitle": "Recommendations",
+  "recsDownload": "Download PDF",
+  "recsShare": "Share",
+  "recsLinkCopied": "Recommendations link copied",
+  "recsIssuedBy": "recommendations issued by",
+  "recsConferenceName": "The 37th International Conference",
+  "recsConferenceTheme": "“Inventors in Islam”",
+  "recsItemCopied": "Recommendation {number} copied",
+  "@recsItemCopied": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "certSaved": "Participation certificate saved",
+  "certEyebrow": "Official document",
+  "certTitle": "Certificate of Participation",
+  "certAvailableAfter": "Available after the closing session",
+  "certDownload": "Download PDF",
+  "certLinkCopied": "Certificate link copied",
+  "certCouncil": "Supreme Council for Islamic Affairs",
+  "certHeading": "Certificate of Participation",
+  "certCertifies": "The Council certifies that",
+  "certBody": "participated in the 37th International Conference “Inventors in Islam”, held in Cairo on 26–27 January 2027, with a talk in the scientific session.",
+  "certSignatory": "Secretary-General of the Council",
+  "certRefNo": "No. 37/0412",
+  "teamEyebrow": "Around the clock",
+  "teamTitle": "Your service team",
+  "teamCalling": "Calling {who}…",
+  "@teamCalling": {
+    "placeholders": {
+      "who": {
+        "type": "String"
+      }
+    }
+  },
+  "teamChatOpened": "Chat opened with {who}",
+  "@teamChatOpened": {
+    "placeholders": {
+      "who": {
+        "type": "String"
+      }
+    }
+  },
+  "teamWhoCoordinator": "your coordinator",
+  "teamWhoDriver": "the driver",
+  "teamWhoReception": "reception",
+  "teamWhoOps": "the Operations Room",
+  "teamOthers": "Rest of the team",
+  "teamReceptionistName": "Mr. Diaa El-Din Fouad",
+  "teamDriverInitial": "M",
+  "teamReceptionInitial": "D",
+  "teamOpsInitial": "O",
+  "teamDriverSub": "Driver · Car {plate}",
+  "@teamDriverSub": {
+    "placeholders": {
+      "plate": {
+        "type": "String"
+      }
+    }
+  },
+  "teamReceptionSub": "Reception · {hotel}",
+  "@teamReceptionSub": {
+    "placeholders": {
+      "hotel": {
+        "type": "String"
+      }
+    }
+  },
+  "teamOpsName": "Operations Room",
+  "teamOpsSub": "For all requests and inquiries",
+  "teamDriverLabel": "Driver",
+  "teamReceptionLabel": "Reception",
+  "teamOpsLabel": "Operations",
+  "teamCoordinatorRole": "Your personal coordinator",
+  "teamAvailableNow": "Available now",
+  "teamDirectContact": "Reach your coordinator directly",
+  "teamRepliesInMinutes": "Replies within minutes",
+  "chatEyebrow": "Stay in touch",
+  "chatTitle": "Chat",
+  "chatGeneralChip": "General",
+  "chatOpsChip": "Live",
+  "chatOpsPreview": "Urgent requests and inquiries, around the clock",
+  "chatCoordinatorChip": "Coordinator",
+  "chatNote": "The general chat connects conference guests and the organizing committee. Messages are moderated; you can mute notifications in Settings.",
+  "opsTitle": "Operations Room",
+  "opsSubtitle": "Available 24/7 · Usually replies within minutes",
+  "opsReply1": "We have received your message, and a team member is following up now.",
+  "opsReply2": "Your request has been passed to the relevant team; we will update you within minutes.",
+  "opsReply3": "Thank you. The note has been added to your request.",
+  "opsGeneralTitle": "Conference general chat",
+  "opsGeneralSubtitle": "Conference guests and the organizing committee",
+  "opsCommittee": "Organizing Committee",
+  "opsGeneralReply1": "Thank you for sharing. The conference team has reviewed your message.",
+  "opsGeneralReply2": "Welcome. Any program updates will be announced here.",
+  "opsCoordinatorSubtitle": "Your personal coordinator · Online now",
+  "opsCoordinatorReply1": "Certainly, I'll see to it right away and get back to you.",
+  "opsCoordinatorReply2": "I'm on my way and will be with you in a few minutes.",
+  "opsTypeStay": "Accommodation inquiry",
+  "opsTypeTransport": "Transport inquiry",
+  "opsTypeProgram": "Program inquiry",
+  "opsTypeSpecial": "Special request",
+  "opsQuickUrgent": "Urgent request",
+  "opsQuickCar": "Problem with the car",
+  "opsSeedOps1": "Peace be upon you. Could my stay be extended by one more night after the conference?",
+  "opsSeedOps2": "And peace be upon you, Your Excellency. We have passed your request to the hotel management and will reply within an hour.",
+  "opsSeedOpsStatus": "Request status: In progress · No. 204",
+  "opsSeedOps3": "Your extension until 29 January is approved; {room} stays the same.",
+  "@opsSeedOps3": {
+    "placeholders": {
+      "room": {
+        "type": "String"
+      }
+    }
+  },
+  "opsSeedGeneral1": "Welcome, guests of the 37th International Conference.",
+  "opsSeedGeneral2": "The opening session starts at 10:00 AM in the main hall",
+  "opsSeedCoordinator1": "When will the car arrive?",
+  "opsSeedCoordinator2": "Your car is waiting at Gate 2",
+  "opsTyping": "Typing…",
+  "opsInquiryType": "Inquiry type",
+  "opsAttachUnavailable": "File attachments aren't available in the demo",
+  "opsComposerHint": "Write a message…",
+  "contactEyebrow": "We're here for you",
+  "contactTitle": "Contact us",
+  "contactHotlineTitle": "VIP hotline",
+  "contactHotlineHours": "Available 24 hours throughout the conference",
+  "contactCallingHotline": "Calling the hotline 16000…",
+  "contactChannelsHeading": "Or choose a channel",
+  "contactOpsTitle": "Ask the Operations Room",
+  "contactOpsSub": "Replies within 10 minutes",
+  "contactCoordinatorTitle": "Your personal coordinator",
+  "contactEmailTitle": "Email",
+  "contactEmailCopied": "Email address copied",
+  "contactFaqTitle": "Frequently asked questions",
+  "contactFaq1Q": "How do I request a car to a private destination?",
+  "contactFaq1A": "On the home screen, choose “Request a car”, then set the destination and time. The Operations Room will assign the nearest car.",
+  "contactFaq2Q": "Where can I find my seat?",
+  "contactFaq2A": "Your seat number and location appear on your invitation card, and you can open the map to find your way there.",
+  "contactFaq3Q": "When is the participation certificate issued?",
+  "contactFaq3A": "The participation certificate is available after the closing session and can be downloaded from the “Participation certificate” section.",
+  "honoreesEyebrow": "Honors ceremony · Closing session",
+  "honoreesTitle": "Honored figures",
+  "honoreesListHeading": "Honorees",
+  "honoreesCount": "{count, plural, =1{{countText} honoree} other{{countText} honorees}}",
+  "@honoreesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "countText": {
+        "type": "String"
+      }
+    }
+  },
+  "honoreesAwardCreativity": "Creativity Award",
+  "honoreesAwardLeadership": "Scientific Leadership Award",
+  "honoreesAwardHeritage": "Heritage Service Award",
+  "honoreesSpecialChip": "Special honor",
+  "honoreesSpecialLetter": "A",
+  "honoreesSpecialName": "Prof. Ahmed Al-Farouqi",
+  "honoreesSpecialOrg": "Head, History of Science Society · Egypt",
+  "honoreesSpecialCitation": "For reviving the legacy of Muslim inventors",
+  "honoreesCitation": "Recipient of the {award} for distinguished work",
+  "@honoreesCitation": {
+    "placeholders": {
+      "award": {
+        "type": "String"
+      }
+    }
+  },
+  "honoree1Letter": "M",
+  "honoree1Name": "Dr. Mazen Al-Sharif",
+  "honoree1Org": "Inventor · Egypt",
+  "honoree2Letter": "A",
+  "honoree2Name": "Prof. Aisha Al-Badri",
+  "honoree2Org": "History of Science · Tunisia",
+  "honoree3Letter": "F",
+  "honoree3Name": "Dr. Fahd Al-Otaibi",
+  "honoree3Org": "Manuscript Editing · Saudi Arabia",
+  "honoree4Letter": "H",
+  "honoree4Name": "Eng. Hassan Al-Amin",
+  "honoree4Org": "Mechanical Engineering · Sudan",
+  "honoree5Letter": "S",
+  "honoree5Name": "Prof. Salma Al-Naqib",
+  "honoree5Org": "History of Medicine · Jordan",
+  "honoree6Letter": "Y",
+  "honoree6Name": "Dr. Yahya Al-Zahrani",
+  "honoree6Org": "Manuscript Libraries · Yemen",
+  "fairEyebrow": "Side visit · Cairo International Book Fair",
+  "fairTitle": "Book Fair",
+  "fairDateMonth": "January",
+  "fairDateDay": "26",
+  "fairDateWeekday": "Tuesday",
+  "fairHeroTimePlace": "4:30 PM · Egypt Exhibition Center",
+  "fairHeroTitle": "Private tour for conference guests",
+  "fairProgramHeading": "Visit program",
+  "fairStep1Title": "Arrival and reception",
+  "fairStep1Sub": "VIP gate",
+  "fairStep2Title": "Supreme Council pavilion",
+  "fairStep2Sub": "Conference publications and selected manuscripts",
+  "fairStep3Title": "Inventors' corner",
+  "fairStep3Sub": "Models of al-Jazari's machines",
+  "fairStep4Title": "Return to the hotel",
+  "fairStep4Sub": "Your car will be waiting",
+  "fairGiftToast": "The gift will be presented at the Council pavilion",
+  "fairConfirm": "Confirm attendance",
+  "fairConfirmedToast": "Your attendance on the tour is confirmed",
+  "fairMap": "Map",
+  "fairConfirmed": "Attendance confirmed",
+  "fairGiftTitle": "Conference gift",
+  "fairGiftDesc": "A Council edition of al-Jazari's “Book of Ingenious Devices”",
+  "carReqMyRequests": "Requests",
+  "carReqService": "Transport service",
+  "carReqWhereTo": "Where to?",
+  "carReqPlaceVenue": "Conference venue",
+  "carReqPlaceBookFair": "Book Fair",
+  "carReqPlaceAirport": "Airport",
+  "carReqWhen": "When?",
+  "carReqNow": "Now",
+  "carReqMinutes": "min",
+  "carReqHour": "hour",
+  "carReqLater": "Later",
+  "carReqCompanions": "Companions",
+  "carReqCompanionsExtra": "Besides you: {count}",
+  "@carReqCompanionsExtra": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "carReqNotes": "Notes for the driver (optional)",
+  "carReqInfo": "Operations will review your request, assign the nearest available car and notify you of the details.",
+  "carReqSending": "Sending…",
+  "carReqConfirm": "Confirm request",
+  "carReqFrom": "From",
+  "carReqTo": "To",
+  "carReqVenueGate": "Conference venue · VIP gate",
+  "carReqHotelEntrance": "{hotel} · Main entrance",
+  "@carReqHotelEntrance": {
+    "placeholders": {
+      "hotel": {
+        "type": "String"
+      }
+    }
+  },
+  "carReqYou": "You",
+  "reqSentTitle": "Car request",
+  "reqSentHeadline": "Request sent",
+  "reqSentBody": "Operations is reviewing your request. You will be notified of the car and driver details.",
+  "reqSentTrack": "Track request",
+  "reqSentBackHome": "Back to home",
+  "reqSentRequestNo": "Request no.",
+  "reqSentNow": "Now",
+  "reqSentOneCompanion": "+ 1 companion",
+  "reqSentStepReview": "Review",
+  "reqSentStepAssign": "Car assigned",
+  "reqSentStepNotify": "Driver details",
+  "myReqSection": "Transport",
+  "myReqTitle": "My requests",
+  "myReqPast": "Past requests",
+  "myReqFromVenue": "From the conference venue to {hotel}",
+  "@myReqFromVenue": {
+    "placeholders": {
+      "hotel": {
+        "type": "String"
+      }
+    }
+  },
+  "myReqFromAirport": "From the airport to {hotel}",
+  "@myReqFromAirport": {
+    "placeholders": {
+      "hotel": {
+        "type": "String"
+      }
+    }
+  },
+  "myReqPast1When": "Today · 08:45 AM",
+  "myReqPast2When": "Sun, 24 Jan · 15:20",
+  "myReqCompletedToast": "Request {no} completed",
+  "@myReqCompletedToast": {
+    "placeholders": {
+      "no": {
+        "type": "String"
+      }
+    }
+  },
+  "myReqNewCar": "New car request",
+  "myReqStatTotal": "Total requests",
+  "myReqStatActive": "Active now",
+  "myReqStatDone": "Completed",
+  "myReqActiveNo": "Request no. {no}",
+  "@myReqActiveNo": {
+    "placeholders": {
+      "no": {
+        "type": "String"
+      }
+    }
+  },
+  "myReqOnTheWay": "On its way to you",
+  "myReqLastUpdate": "Last update {time} · manually by operations",
+  "@myReqLastUpdate": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "myReqStepAssigned": "Assigned",
+  "myReqStepOnWay": "On the way",
+  "myReqStepArrived": "Arrived",
+  "myReqDone": "Completed",
+  "myCarSection": "Your assigned car",
+  "myCarTitle": "My car",
+  "myCarWaitingChip": "Waiting for you",
+  "myCarCalling": "Calling the driver…",
+  "myCarChatOpened": "Chat with the driver opened",
+  "myCarTrack": "Track car",
+  "myCarOtherDestination": "Request a car elsewhere",
+  "myCarPlateBand": "مصر EGYPT",
+  "myCarDriverInitial": "M",
+  "myCarDriverRole": "Your driver throughout the conference",
+  "myCarWaitSpot": "Waiting point",
+  "myCarWaitPlace": "{hotel} · Gate 2",
+  "@myCarWaitPlace": {
+    "placeholders": {
+      "hotel": {
+        "type": "String"
+      }
+    }
+  },
+  "myCarLastUpdate": "Last update {time}",
+  "@myCarLastUpdate": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "myCarWalk": "3 min walk",
+  "carTrackTitle": "Car tracking",
+  "carTrackShareSpot": "Share waiting point",
+  "carTrackShared": "Waiting point shared with the driver",
+  "carTrackMinutes": "{count, plural, =1{minute} other{minutes}}",
+  "@carTrackMinutes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "carTrackOnTheWay": "On its way to you",
+  "carTrackArrives": "Arrives {time}",
+  "@carTrackArrives": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "carTrackDistance": "2.4 km · via the Nile Corniche",
+  "carTrackManualNote": "Location is updated manually by operations",
+  "mapTitle": "Venue map",
+  "mapTabVenue": "Venue",
+  "mapTabHotel": "Hotel",
+  "mapTabExhibition": "Exhibition",
+  "mapComingSoon": "Map coming soon",
+  "mapYourSeat": "Your seat: Row {row} · Seat {seat}",
+  "@mapYourSeat": {
+    "placeholders": {
+      "row": {
+        "type": "String"
+      },
+      "seat": {
+        "type": "String"
+      }
+    }
+  },
+  "mapVipGate": "VIP gate [{gate}]",
+  "@mapVipGate": {
+    "placeholders": {
+      "gate": {
+        "type": "String"
+      }
+    }
+  },
+  "mapDirections": "Directions to my seat",
+  "mapMainHall": "Main Hall",
+  "mapHall": "Hall {number}",
+  "@mapHall": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "mapVipHall": "VIP Hall",
+  "mapLounge": "Lounge & Prayer"
+}

@@ -1,0 +1,565 @@
+import 'dart:math' as math;
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+import '../api/api_client.dart';
+import '../api/api_config.dart';
+import '../app/locale.dart';
+import '../app/theme.dart';
+import '../app/widgets.dart';
+import 'contact_us_screen.dart';
+import 'shell.dart';
+
+/// Figma "01 · تسجيل الدخول" and its error state "26 · تسجيل الدخول (خطأ)".
+///
+/// Signs in against the conference API with a username (or email) and a
+/// password, then loads the guest's profile. The Figma design asks for a
+/// 6-digit code; the API has no code sign-in yet, so the second field is a
+/// password.
+class LoginScreen extends StatefulWidget {
+  const LoginScreen({super.key});
+
+  @override
+  State<LoginScreen> createState() => _LoginScreenState();
+}
+
+class _LoginScreenState extends State<LoginScreen>
+    with SingleTickerProviderStateMixin {
+  final _user = TextEditingController();
+  final _code = TextEditingController();
+  final _codeFocus = FocusNode();
+  late final AnimationController _shake = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 420),
+  );
+
+  bool _hidden = true;
+  bool _busy = false;
+  String? _error;
+
+  @override
+  void dispose() {
+    _user.dispose();
+    _code.dispose();
+    _codeFocus.dispose();
+    _shake.dispose();
+    super.dispose();
+  }
+
+  void _fail(String message) {
+    setState(() => _error = message);
+    _shake.forward(from: 0);
+    HapticFeedback.mediumImpact();
+  }
+
+  Future<void> _submit() async {
+    if (_busy) return;
+    FocusScope.of(context).unfocus();
+    final login = _user.text.trim();
+    if (login.isEmpty) {
+      _fail(context.l10n.loginErrUsername);
+      return;
+    }
+    if (_code.text.isEmpty) {
+      _fail(context.l10n.loginErrPassword);
+      return;
+    }
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      await ApiClient.signIn(login, _code.text);
+    } on ApiException catch (e) {
+      if (!mounted) return;
+      setState(() => _busy = false);
+      _code.clear();
+      _fail(e.message);
+      return;
+    }
+    if (!mounted) return;
+    setState(() => _busy = false);
+    Navigator.of(context).pushReplacement(
+      PageRouteBuilder(
+        transitionDuration: const Duration(milliseconds: 500),
+        pageBuilder: (_, _, _) => const VipShell(),
+        transitionsBuilder: (_, a, _, child) =>
+            FadeTransition(opacity: a, child: child),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: GestureDetector(
+        behavior: HitTestBehavior.translucent,
+        onTap: () => FocusScope.of(context).unfocus(),
+        child: Column(
+          children: [
+            // Brand block: Figma y 0–410, scaled down on short screens or
+            // while the keyboard is open.
+            Expanded(
+              child: SafeArea(
+                bottom: false,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.topCenter,
+                  child: SizedBox(
+                    width: 390,
+                    height: 410,
+                    child: _Brand(onLanguage: AppLocale.toggle),
+                  ),
+                ),
+              ),
+            ),
+            FadeSlideIn(
+              delay: const Duration(milliseconds: 350),
+              offset: const Offset(0, 0.15),
+              child: _sheet(context),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _sheet(BuildContext context) {
+    // Figma sheet: 390 wide, 28 top radius, gold hairline on top; content
+    // 20 from the edges.
+    return Container(
+      width: double.infinity,
+      decoration: BoxDecoration(
+        color: VipColors.surfaceCard,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+        border: Border(top: BorderSide(color: VipColors.goldA(0.35))),
+      ),
+      padding: const EdgeInsetsDirectional.fromSTEB(20, 24, 20, 0),
+      child: SafeArea(
+        top: false,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              context.l10n.loginTitle,
+              style: body(size: 16, weight: FontWeight.w800),
+            ),
+            const SizedBox(height: 14),
+            _Label(context.l10n.loginUsernameLabel),
+            const SizedBox(height: 6),
+            _Field(
+              controller: _user,
+              hint: context.l10n.loginUsernameHint,
+              keyboardType: TextInputType.emailAddress,
+              ltr: true,
+              textInputAction: TextInputAction.next,
+              onSubmitted: (_) => _codeFocus.requestFocus(),
+            ),
+            const SizedBox(height: 14),
+            _Label(context.l10n.loginPasswordLabel),
+            const SizedBox(height: 6),
+            AnimatedBuilder(
+              animation: _shake,
+              builder: (context, child) => Transform.translate(
+                offset: Offset(
+                  math.sin(_shake.value * math.pi * 6) * 8 * (1 - _shake.value),
+                  0,
+                ),
+                child: child,
+              ),
+              child: _Field(
+                controller: _code,
+                focusNode: _codeFocus,
+                hint: '••••••••',
+                error: _error != null,
+                obscure: _hidden,
+                enabled: !_busy,
+                keyboardType: TextInputType.visiblePassword,
+                ltr: true,
+                textInputAction: TextInputAction.done,
+                onChanged: (_) {
+                  if (_error != null) {
+                    setState(() => _error = null);
+                  }
+                },
+                onSubmitted: (_) => _submit(),
+                trailing: GestureDetector(
+                  onTap: () => setState(() => _hidden = !_hidden),
+                  child: Padding(
+                    padding: const EdgeInsets.all(4),
+                    child: VipIcon(_hidden ? 'eye' : 'eye_off', size: 20),
+                  ),
+                ),
+              ),
+            ),
+            AnimatedSize(
+              duration: const Duration(milliseconds: 220),
+              curve: Curves.easeOutCubic,
+              alignment: Alignment.topCenter,
+              child: _error == null
+                  ? const SizedBox(height: 20)
+                  : Padding(
+                      padding: const EdgeInsets.only(top: 8, bottom: 12),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Padding(
+                            padding: EdgeInsetsDirectional.only(top: 1, end: 6),
+                            child: VipIcon('alert', size: 14),
+                          ),
+                          Expanded(
+                            child: Text(
+                              _error!,
+                              style: body(size: 12, color: _danger),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+            ),
+            const SizedBox(height: 12),
+            GoldButton(
+              label: _busy
+                  ? context.l10n.loginChecking
+                  : context.l10n.loginButton,
+              onTap: _busy ? null : _submit,
+            ),
+            const SizedBox(height: 22),
+            Center(
+              child: PressScale(
+                onTap: () =>
+                    Navigator.of(context)
+                        .push(vipRoute(const ContactUsScreen())),
+                child: Text.rich(
+                  TextSpan(
+                    children: [
+                      TextSpan(
+                        text: '${context.l10n.loginNoCredentials} ',
+                        style: body(color: VipColors.textSecondary),
+                      ),
+                      TextSpan(
+                        text: context.l10n.loginContactUs,
+                        style: body(
+                          weight: FontWeight.w800,
+                          color: VipColors.goldAccent,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 16),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+const _danger = Color(0xFFF09A7A);
+
+/// Figma y values (frame 390 wide): language pill (20, 16), logos at 106,
+/// conference lines 232 / 253, title 281, tagline 330, date chip 374.
+class _Brand extends StatelessWidget {
+  const _Brand({required this.onLanguage});
+
+  final VoidCallback onLanguage;
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      children: [
+        const PositionedDirectional(
+          end: 35,
+          top: 40,
+          child: LatticeBackground(size: 320, opacity: 0.6),
+        ),
+        PositionedDirectional(
+          end: 20,
+          top: 16,
+          child: PressScale(
+            onTap: onLanguage,
+            child: Container(
+              width: 80,
+              height: 44,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: VipColors.surfaceCard,
+                borderRadius: BorderRadius.circular(22),
+                border: Border.all(color: VipColors.borderDefault),
+              ),
+              child: Text(
+                context.l10n.langToggle,
+                style: body(
+                  size: 13,
+                  weight: FontWeight.w700,
+                  color: VipColors.goldAccent,
+                ),
+              ),
+            ),
+          ),
+        ),
+        PositionedDirectional(
+          end: 77,
+          top: 106,
+          child: FadeSlideIn(
+            delay: const Duration(milliseconds: 60),
+            // Long-press: set the API server address (for testing).
+            child: GestureDetector(
+              onLongPress: () => _editServer(context),
+              child: Image.asset(
+                'assets/images/logo_council.png',
+                width: 112,
+                height: 100,
+                fit: BoxFit.contain,
+              ),
+            ),
+          ),
+        ),
+        PositionedDirectional(
+          end: 209,
+          top: 106,
+          child: FadeSlideIn(
+            delay: const Duration(milliseconds: 120),
+            child: Image.asset(
+              'assets/images/logo_awqaf.png',
+              width: 104,
+              height: 100,
+              fit: BoxFit.contain,
+            ),
+          ),
+        ),
+        Positioned(
+          left: 0,
+          right: 0,
+          top: 228,
+          child: FadeSlideIn(
+            delay: const Duration(milliseconds: 180),
+            child: Column(
+              children: [
+                SizedBox(
+                  height: 21,
+                  child: Text(
+                    context.l10n.brandConference,
+                    style: body(color: VipColors.textSecondary, height: 1.6),
+                  ),
+                ),
+                SizedBox(
+                  height: 21,
+                  child: Text(
+                    context.l10n.brandCouncil,
+                    style: body(color: VipColors.textSecondary, height: 1.6),
+                  ),
+                ),
+                const SizedBox(height: 10),
+                SizedBox(
+                  height: 45,
+                  child: Text(
+                    context.l10n.brandTitle,
+                    style: display(size: 36, height: 1.25),
+                  ),
+                ),
+                const SizedBox(height: 5),
+                Text(
+                  context.l10n.brandTagline,
+                  style: display(
+                    size: 18,
+                    weight: FontWeight.w600,
+                    color: VipColors.goldAccent,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        Positioned(
+          left: 0,
+          right: 0,
+          top: 374,
+          child: FadeSlideIn(
+            delay: const Duration(milliseconds: 240),
+            child: Center(
+              child: Container(
+                height: 28,
+                padding: const EdgeInsets.symmetric(horizontal: 14),
+                decoration: BoxDecoration(
+                  color: VipColors.surfaceCard,
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Center(
+                  widthFactor: 1,
+                  child: Text(
+                    context.l10n.brandDate,
+                    style: body(size: 12, color: VipColors.textSecondary),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _Label extends StatelessWidget {
+  const _Label(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Text(
+      text,
+      style: body(
+        size: 12,
+        weight: FontWeight.w700,
+        color: VipColors.textSecondary,
+      ),
+    );
+  }
+}
+
+/// Figma input: 52 tall, 14 radius, field background, 1px strong border
+/// (1.5px danger border in the error state), text 16 in from the right.
+class _Field extends StatelessWidget {
+  const _Field({
+    required this.controller,
+    required this.hint,
+    this.focusNode,
+    this.error = false,
+    this.obscure = false,
+    this.enabled = true,
+    this.ltr = false,
+    this.keyboardType,
+    this.textInputAction,
+    this.onChanged,
+    this.onSubmitted,
+    this.trailing,
+  });
+
+  final TextEditingController controller;
+  final String hint;
+  final FocusNode? focusNode;
+  final bool error;
+  final bool obscure;
+  final bool enabled;
+
+  /// Usernames, emails and passwords are typed left to right.
+  final bool ltr;
+  final TextInputType? keyboardType;
+  final TextInputAction? textInputAction;
+  final ValueChanged<String>? onChanged;
+  final ValueChanged<String>? onSubmitted;
+  final Widget? trailing;
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 200),
+      height: 52,
+      padding: const EdgeInsetsDirectional.only(start: 16, end: 12),
+      decoration: BoxDecoration(
+        color: VipColors.bgBase,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(
+          color: error ? _danger : VipColors.borderStrong,
+          width: error ? 1.5 : 1,
+        ),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: TextField(
+              controller: controller,
+              focusNode: focusNode,
+              enabled: enabled,
+              obscureText: obscure,
+              obscuringCharacter: '•',
+              autocorrect: false,
+              enableSuggestions: !obscure && !ltr,
+              textDirection: ltr ? TextDirection.ltr : null,
+              textAlign: TextAlign.start,
+              keyboardType: keyboardType,
+              textInputAction: textInputAction,
+              onChanged: onChanged,
+              onSubmitted: onSubmitted,
+              cursorColor: VipColors.gold,
+              style: body(size: 15),
+              decoration: InputDecoration(
+                isCollapsed: true,
+                border: InputBorder.none,
+                hintText: hint,
+                hintStyle: body(size: 15, color: VipColors.textMuted),
+              ),
+            ),
+          ),
+          ?trailing,
+        ],
+      ),
+    );
+  }
+}
+
+/// Lets a tester point the app at another API server.
+Future<void> _editServer(BuildContext context) async {
+  HapticFeedback.selectionClick();
+  final ctrl = TextEditingController(text: ApiConfig.baseUrl);
+  final result = await showDialog<String>(
+    context: context,
+    builder: (ctx) => AlertDialog(
+      backgroundColor: VipColors.surfaceCard,
+      title: Text(context.l10n.serverTitle, style: display(size: 18)),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            context.l10n.serverHint,
+            style: body(size: 12, color: VipColors.textMuted),
+          ),
+          const SizedBox(height: 12),
+          TextField(
+            controller: ctrl,
+            autofocus: true,
+            keyboardType: TextInputType.url,
+            autocorrect: false,
+            textDirection: TextDirection.ltr,
+            style: body(size: 14, color: VipColors.textPrimary),
+            decoration: const InputDecoration(hintText: 'http://'),
+          ),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(ctx),
+          child: Text(
+            context.l10n.cancel,
+            style: body(size: 14, color: VipColors.textSecondary),
+          ),
+        ),
+        TextButton(
+          onPressed: () => Navigator.pop(ctx, ctrl.text),
+          child: Text(
+            context.l10n.save,
+            style: body(size: 14, color: VipColors.gold),
+          ),
+        ),
+      ],
+    ),
+  );
+  ctrl.dispose();
+  if (result == null || !context.mounted) return;
+  final ok = await ApiConfig.save(result);
+  if (!context.mounted) return;
+  showVipToast(
+    context,
+    ok
+        ? context.l10n.serverSaved(ApiConfig.baseUrl)
+        : context.l10n.serverInvalid,
+    icon: ok ? 'check' : 'alert',
+  );
+}

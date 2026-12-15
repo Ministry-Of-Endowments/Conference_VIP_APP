@@ -1,0 +1,474 @@
+import 'package:flutter/material.dart';
+import 'package:qr_flutter/qr_flutter.dart';
+
+import '../app/locale.dart';
+import '../app/persona.dart';
+import '../app/theme.dart';
+import '../app/widgets.dart';
+import 'map_screen.dart';
+
+class TicketScreen extends StatefulWidget {
+  const TicketScreen({super.key});
+
+  @override
+  State<TicketScreen> createState() => _TicketScreenState();
+}
+
+class _TicketScreenState extends State<TicketScreen>
+    with TickerProviderStateMixin {
+  bool _added = false;
+  bool _adding = false;
+
+  late final AnimationController _scan = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 2200),
+  )..repeat(reverse: true);
+
+  @override
+  void dispose() {
+    _scan.dispose();
+    super.dispose();
+  }
+
+  Future<void> _addToWallet() async {
+    if (_adding || _added) return;
+    setState(() => _adding = true);
+    await Future<void>.delayed(const Duration(milliseconds: 900));
+    if (!mounted) return;
+    setState(() {
+      _adding = false;
+      _added = true;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: SafeArea(
+        child: Column(
+          children: [
+            VipTopBar(
+              title: context.l10n.ticketTitle,
+              trailing: PressScale(
+                onTap: () =>
+                    Navigator.of(context).push(vipRoute(const MapScreen())),
+                child: const VipIcon('pin_gold', size: 22),
+              ),
+            ),
+            Expanded(
+              child: CustomScrollView(
+                slivers: [
+                  SliverFillRemaining(
+                    hasScrollBody: false,
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 10, 16, 20),
+                      child: Column(
+                        children: [
+                          Hero(
+                            tag: 'ticket-card',
+                            child: Material(
+                              color: Colors.transparent,
+                              child: TweenAnimationBuilder<double>(
+                                tween: Tween(begin: 0.9, end: 1),
+                                duration: const Duration(milliseconds: 600),
+                                curve: Curves.easeOutBack,
+                                builder: (context, s, child) =>
+                                    Transform.scale(scale: s, child: child),
+                                child: _TicketCard(scan: _scan),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 40),
+                          const _Organizer(),
+                          const Spacer(),
+                          const SizedBox(height: 24),
+                          AnimatedSwitcher(
+                            duration: const Duration(milliseconds: 300),
+                            transitionBuilder: (child, anim) => FadeTransition(
+                              opacity: anim,
+                              child: SlideTransition(
+                                position: Tween(
+                                  begin: const Offset(0, 0.25),
+                                  end: Offset.zero,
+                                ).animate(anim),
+                                child: child,
+                              ),
+                            ),
+                            child: _added
+                                ? _AddedState(key: const ValueKey('added'))
+                                : KeyedSubtree(
+                                    key: const ValueKey('btn'),
+                                    child: GoldButton(
+                                      label: _adding
+                                          ? context.l10n.ticketAdding
+                                          : context.l10n.ticketAddToWallet,
+                                      icon: _adding ? null : 'wallet',
+                                      onTap: _addToWallet,
+                                    ),
+                                  ),
+                          ),
+                          const SizedBox(height: 10),
+                          Text(
+                            context.l10n.ticketOffline,
+                            style: body(
+                              size: 12,
+                              color: VipColors.textTertiary,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _TicketCard extends StatelessWidget {
+  const _TicketCard({required this.scan});
+
+  final Animation<double> scan;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: 450.5,
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        color: VipColors.surfaceCard,
+        borderRadius: BorderRadius.circular(28),
+        border: Border.all(color: VipColors.goldA(0.55)),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.25),
+            blurRadius: 24,
+            spreadRadius: -6,
+            offset: const Offset(0, 8),
+          ),
+        ],
+      ),
+      child: Stack(
+        children: [
+          const PositionedDirectional(
+            end: -60,
+            top: 40,
+            child: LatticeBackground(size: 300, opacity: 0.6),
+          ),
+          // Hero flight animates the card's height; lay out at full size and let the card clip.
+          OverflowBox(
+            alignment: Alignment.topCenter,
+            minHeight: 448.5,
+            maxHeight: 448.5,
+            child: Column(
+              children: [
+                const SizedBox(height: 19),
+                VipChip(
+                  label: context.l10n.homeGuestOfHonour,
+                  solid: true,
+                  height: 26,
+                  hPad: 12,
+                  textSize: 12,
+                ),
+                const SizedBox(height: 9.75),
+                SizedBox(
+                  height: 36,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      Persona.fullName,
+                      style: display(size: 26, height: 1.3),
+                    ),
+                  ),
+                ),
+                SizedBox(
+                  height: 30.75,
+                  child: Text(
+                    '${Persona.roleShort} · ${Persona.country}',
+                    style: body(size: 13, color: VipColors.textTertiary),
+                  ),
+                ),
+                // QR panel with a light sweep that scans back and forth.
+                Container(
+                  width: 316,
+                  height: 224,
+                  decoration: BoxDecoration(
+                    color: VipColors.cream,
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      QrImageView(
+                        data: Persona.invitation,
+                        size: 196,
+                        backgroundColor: VipColors.cream,
+                        eyeStyle: const QrEyeStyle(
+                          eyeShape: QrEyeShape.square,
+                          color: VipColors.ink,
+                        ),
+                        dataModuleStyle: const QrDataModuleStyle(
+                          dataModuleShape: QrDataModuleShape.square,
+                          color: VipColors.ink,
+                        ),
+                      ),
+                      AnimatedBuilder(
+                        animation: scan,
+                        builder: (context, _) => Positioned(
+                          top: 14 + (196 - 2) * scan.value,
+                          child: Container(
+                            width: 196,
+                            height: 2,
+                            decoration: BoxDecoration(
+                              color: VipColors.gold,
+                              boxShadow: [
+                                BoxShadow(
+                                  color: VipColors.gold.withValues(alpha: 0.7),
+                                  blurRadius: 8,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 10.25),
+                SizedBox(
+                  height: 29.25,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.topCenter,
+                      child: Text(
+                        context.l10n.ticketShowAtGate(Persona.invitation),
+                        style: body(size: 12, color: VipColors.textTertiary),
+                      ),
+                    ),
+                  ),
+                ),
+                // Seat info row separated by a dashed rule.
+                Container(
+                  height: 62.5,
+                  child: Stack(
+                    children: [
+                      const Positioned(
+                        left: 0,
+                        right: 0,
+                        top: 0,
+                        child: _DashedRule(),
+                      ),
+                      Row(
+                        children: [
+                          // Gate at the start side, seat at the end, three equal columns.
+                          _SeatCell(
+                            label: context.l10n.ticketGate,
+                            value: context.l10n.ticketGateValue,
+                            accent: true,
+                          ),
+                          _SeatCell(
+                            label: context.l10n.ticketRow,
+                            value: localDigits(3),
+                            divider: true,
+                          ),
+                          _SeatCell(
+                            label: context.l10n.ticketSeat,
+                            value: localDigits(12),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SeatCell extends StatelessWidget {
+  const _SeatCell({
+    required this.label,
+    required this.value,
+    this.divider = false,
+    this.accent = false,
+  });
+
+  final String label;
+  final String value;
+  final bool divider;
+  final bool accent;
+
+  @override
+  Widget build(BuildContext context) {
+    return Expanded(
+      child: Container(
+        decoration: BoxDecoration(
+          border: divider
+              ? const Border.symmetric(
+                  vertical: BorderSide(color: VipColors.borderSubtle),
+                )
+              : null,
+        ),
+        alignment: Alignment.topCenter,
+        padding: const EdgeInsets.only(top: 14.25),
+        child: Column(
+          children: [
+            SizedBox(
+              height: 15.25,
+              child: Text(
+                label,
+                style: body(size: 11, color: VipColors.textTertiary),
+              ),
+            ),
+            Text(
+              value,
+              style: body(
+                size: accent ? 16 : 16,
+                weight: FontWeight.w800,
+                color: accent ? VipColors.goldAccent : VipColors.textPrimary,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _Organizer extends StatelessWidget {
+  const _Organizer();
+
+  @override
+  Widget build(BuildContext context) {
+    return FadeSlideIn(
+      delay: const Duration(milliseconds: 300),
+      child: Column(
+        children: [
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Image.asset(
+                'assets/images/logo_awqaf.png',
+                width: 72,
+                height: 70,
+                fit: BoxFit.contain,
+              ),
+              const SizedBox(width: 14),
+              Image.asset(
+                'assets/images/logo_council.png',
+                width: 64,
+                height: 57.29,
+                fit: BoxFit.contain,
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Text(
+            context.l10n.ticketOrganizedBy,
+            style: body(
+              size: 12,
+              weight: FontWeight.w700,
+              color: VipColors.textSecondary,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            context.l10n.ticketCouncil,
+            style: body(size: 11, color: VipColors.textMuted),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _AddedState extends StatefulWidget {
+  const _AddedState({super.key});
+
+  @override
+  State<_AddedState> createState() => _AddedStateState();
+}
+
+class _AddedStateState extends State<_AddedState>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 700),
+  )..forward();
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: 54,
+      width: double.infinity,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: VipColors.success.withValues(alpha: 0.14),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: VipColors.success.withValues(alpha: 0.5)),
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          ScaleTransition(
+            scale: CurvedAnimation(parent: _c, curve: Curves.elasticOut),
+            child: const Icon(
+              Icons.check_circle_rounded,
+              color: VipColors.success,
+              size: 22,
+            ),
+          ),
+          const SizedBox(width: 8),
+          Text(
+            context.l10n.ticketAdded,
+            style: body(
+              size: 15,
+              weight: FontWeight.w800,
+              color: VipColors.success,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _DashedRule extends StatelessWidget {
+  const _DashedRule();
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(height: 1, child: CustomPaint(painter: _DashPainter()));
+  }
+}
+
+class _DashPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final p = Paint()
+      ..color = VipColors.borderStrong
+      ..strokeWidth = 1;
+    for (double x = 0; x < size.width; x += 6) {
+      canvas.drawLine(Offset(x, 0.5), Offset(x + 3, 0.5), p);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}

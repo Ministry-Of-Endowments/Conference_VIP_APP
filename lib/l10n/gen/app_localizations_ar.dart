@@ -1,0 +1,1614 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Arabic (`ar`).
+class AppLocalizationsAr extends AppLocalizations {
+  AppLocalizationsAr([String locale = 'ar']) : super(locale);
+
+  @override
+  String get appTitle => 'المؤتمر الدولي';
+
+  @override
+  String get langToggle => 'English';
+
+  @override
+  String get langName => 'العربية';
+
+  @override
+  String get comingSoon => 'قريبًا';
+
+  @override
+  String get navHome => 'الرئيسية';
+
+  @override
+  String get navProgram => 'البرنامج';
+
+  @override
+  String get navLibrary => 'المكتبة';
+
+  @override
+  String get navAccount => 'حسابي';
+
+  @override
+  String get splashVip => 'كبار الزوار';
+
+  @override
+  String get homeWelcome => 'أهلًا بكم في القاهرة · اليوم الأول';
+
+  @override
+  String get homeGuestOfHonour => 'ضيف شرف · VIP';
+
+  @override
+  String get homeYourDay => 'يومكم';
+
+  @override
+  String get homeDaySummary => '٤ فعاليات · كلمة واحدة لكم';
+
+  @override
+  String get homeAtYourService => 'في خدمتكم';
+
+  @override
+  String get homeManuscriptTitle =>
+      'الجامع بين العلم والعمل النافع في صناعة الحيل';
+
+  @override
+  String get homeNoNotifications => 'لا توجد إشعارات جديدة';
+
+  @override
+  String get homeMinutes => 'دقيقة';
+
+  @override
+  String get homeNextEvent => 'الفعالية التالية';
+
+  @override
+  String get homeNextTime => '٠٩:٠٠ ص · الثلاثاء ٢٦ يناير';
+
+  @override
+  String get homeOpeningSession => 'الجلسة الافتتاحية';
+
+  @override
+  String get homeSeatInfo => 'القاعة الرئيسية · الصف ٣ · مقعد ١٢';
+
+  @override
+  String get homeEntryTicket => 'تذكرة الدخول';
+
+  @override
+  String get homeRailOpening => 'الافتتاح';
+
+  @override
+  String get homeRailYourTalk => 'كلمتكم';
+
+  @override
+  String get homeRailWorkshop => 'ورشة عمل';
+
+  @override
+  String get homeRailBookFair => 'معرض الكتاب';
+
+  @override
+  String get homeMyCar => 'سيارتي';
+
+  @override
+  String get homeCarWaiting => 'في انتظاركم';
+
+  @override
+  String get homeMyTrip => 'رحلتي';
+
+  @override
+  String get homeFair => 'المعرض';
+
+  @override
+  String get homeStay => 'الإقامة';
+
+  @override
+  String get homeManuscriptEyebrow => 'من مخطوطات المخترعين';
+
+  @override
+  String get homeManuscriptAuthor => 'الجزري · ١٢٠٦م';
+
+  @override
+  String get ticketTitle => 'تذكرة الدخول';
+
+  @override
+  String get ticketAdding => 'جارٍ الإضافة…';
+
+  @override
+  String get ticketAddToWallet => 'إضافة إلى المحفظة';
+
+  @override
+  String get ticketOffline => 'التذكرة متاحة بدون إنترنت';
+
+  @override
+  String ticketShowAtGate(String invitation) {
+    return 'اعرض الرمز عند البوابة · رقم الدعوة $invitation';
+  }
+
+  @override
+  String get ticketGate => 'البوابة';
+
+  @override
+  String get ticketGateValue => '[٢] كبار الزوار';
+
+  @override
+  String get ticketRow => 'الصف';
+
+  @override
+  String get ticketSeat => 'المقعد';
+
+  @override
+  String get ticketOrganizedBy => 'بتنظيم وزارة الأوقاف';
+
+  @override
+  String get ticketCouncil => 'المجلس الأعلى للشئون الإسلامية';
+
+  @override
+  String get ticketAdded => 'تمت الإضافة إلى المحفظة';
+
+  @override
+  String get profileEyebrow => 'الملف الشخصي';
+
+  @override
+  String get profileTitle => 'بياناتي';
+
+  @override
+  String get profileContactInfo => 'بيانات التواصل';
+
+  @override
+  String get profileEdit => 'تعديل';
+
+  @override
+  String get profileStayPrefs => 'تفضيلات الإقامة';
+
+  @override
+  String get profilePrefMeal => 'حلال · نباتي';
+
+  @override
+  String get profilePrefHighFloor => 'طابق مرتفع';
+
+  @override
+  String get profilePrefCompanion => 'مرافق واحد';
+
+  @override
+  String get profileRequestEdit => 'طلب تعديل البيانات';
+
+  @override
+  String get profileCardEyebrow => 'بطاقة ضيف المؤتمر';
+
+  @override
+  String get profileShownAtGates => 'تُعرض عند البوابات';
+
+  @override
+  String get profilePhone => 'الهاتف';
+
+  @override
+  String get profileEmail => 'البريد الإلكتروني';
+
+  @override
+  String get profileCountry => 'الدولة';
+
+  @override
+  String get accountTitle => 'حسابي';
+
+  @override
+  String get accountMenuProfile => 'بياناتي الشخصية';
+
+  @override
+  String get accountMenuCertificate => 'إفادة المشاركة';
+
+  @override
+  String get accountMenuNotifications => 'الإشعارات';
+
+  @override
+  String get accountMenuContact => 'تواصل معنا';
+
+  @override
+  String get accountSignOut => 'تسجيل الخروج';
+
+  @override
+  String accountStatDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'يوم',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String accountStatEvents(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'فعاليات',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String accountStatSpeeches(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'كلمة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get stayEyebrow => 'إقامتكم';
+
+  @override
+  String get stayHotelServices => 'خدمات الفندق';
+
+  @override
+  String get stayRestaurant => 'المطعم';
+
+  @override
+  String get stayRestaurantHours => '٧ ص – ١١ م';
+
+  @override
+  String get stayRestaurantToast => 'المطعم مفتوح الآن حتى ١١ مساءً';
+
+  @override
+  String get stayRoomService => 'خدمة الغرف';
+
+  @override
+  String get stayRoomServiceSub => 'اتصل ٠';
+
+  @override
+  String get stayRoomServiceToast => 'جارٍ الاتصال بخدمة الغرف';
+
+  @override
+  String get stayCar => 'السيارة';
+
+  @override
+  String get stayCarSub => 'البوابة ٢';
+
+  @override
+  String get stayBreakfast => 'الإفطار';
+
+  @override
+  String get stayBreakfastHours => '٦:٣٠ – ١٠:٣٠';
+
+  @override
+  String get stayBreakfastToast => 'الإفطار في المطعم الرئيسي · الطابق الأرضي';
+
+  @override
+  String get stayMapButton => 'الموقع على الخريطة';
+
+  @override
+  String get stayYourRoom => 'غرفتكم';
+
+  @override
+  String staySuiteFloor(String floor) {
+    return 'جناح تنفيذي · $floor';
+  }
+
+  @override
+  String get stayCheckedIn => 'تم تسجيل الدخول';
+
+  @override
+  String get stayCheckInLabel => 'الوصول';
+
+  @override
+  String get stayCheckOutLabel => 'المغادرة';
+
+  @override
+  String get stayNights => 'الليالي';
+
+  @override
+  String get stayReceptionTitle => 'مكتب استقبال المؤتمر';
+
+  @override
+  String get stayReceptionSub => 'بهو الفندق · ٧ ص – ١٠ م';
+
+  @override
+  String get stayReceptionToast => 'جارٍ الاتصال بمكتب الاستقبال';
+
+  @override
+  String get tripEyebrow => 'السفر والوصول';
+
+  @override
+  String get tripTitle => 'رحلتي';
+
+  @override
+  String get tripOnArrival => 'عند الوصول';
+
+  @override
+  String get tripBoardingPdf => 'بطاقة الصعود PDF';
+
+  @override
+  String get tripPdfSaved => 'تم حفظ بطاقة الصعود في الملفات';
+
+  @override
+  String tripAirline(String flightNo) {
+    return 'مصر للطيران · $flightNo';
+  }
+
+  @override
+  String get tripConfirmed => 'مؤكدة';
+
+  @override
+  String get tripCairo => 'القاهرة';
+
+  @override
+  String get tripDuration => '٤ س ٥٠ د';
+
+  @override
+  String get tripDeparture => 'الإقلاع';
+
+  @override
+  String get tripDepartureTime => '٨:٤٠ ص';
+
+  @override
+  String get tripArrival => 'الوصول';
+
+  @override
+  String get tripArrivalTime => '٢:٣٠ م';
+
+  @override
+  String get tripDate => 'التاريخ';
+
+  @override
+  String get tripSeat => 'المقعد';
+
+  @override
+  String get tripClass => 'الدرجة';
+
+  @override
+  String get tripBusiness => 'رجال الأعمال';
+
+  @override
+  String get tripGate => 'البوابة';
+
+  @override
+  String get tripStepVip => 'استقبال كبار الزوار';
+
+  @override
+  String get tripStepVipSub => 'صالة ٢ · مندوب المؤتمر بانتظاركم';
+
+  @override
+  String get tripStepVipToast => 'مندوب المؤتمر بانتظاركم في صالة ٢';
+
+  @override
+  String get tripStepCar => 'السيارة إلى الفندق';
+
+  @override
+  String tripStepCarSub(String plate, String driver) {
+    return '$plate · السائق $driver';
+  }
+
+  @override
+  String get tripStepCarTime => '٣:٠٠ م';
+
+  @override
+  String get tripStepCheckIn => 'تسجيل الدخول';
+
+  @override
+  String tripStepCheckInSub(String hotel) {
+    return '$hotel · جاهز مسبقًا';
+  }
+
+  @override
+  String get tripStepCheckInTime => '٣:٤٠ م';
+
+  @override
+  String get loginErrUsername => 'أدخلوا اسم المستخدم أو البريد الإلكتروني.';
+
+  @override
+  String get loginErrPassword => 'أدخلوا كلمة المرور.';
+
+  @override
+  String get loginTitle => 'الدخول بالدعوة الشخصية';
+
+  @override
+  String get loginUsernameLabel => 'اسم المستخدم أو البريد الإلكتروني';
+
+  @override
+  String get loginUsernameHint => 'كما ورد في رسالة الدعوة';
+
+  @override
+  String get loginPasswordLabel => 'كلمة المرور';
+
+  @override
+  String get loginChecking => 'جارٍ التحقق…';
+
+  @override
+  String get loginButton => 'الدخول';
+
+  @override
+  String get loginNoCredentials => 'لم تصلك بيانات الدخول؟';
+
+  @override
+  String get loginContactUs => 'تواصل معنا';
+
+  @override
+  String get brandConference => 'المؤتمر الدولي السابع والثلاثون';
+
+  @override
+  String get brandCouncil => 'للمجلس الأعلى للشؤون الإسلامية';
+
+  @override
+  String get brandTitle => 'المخترعون في الإسلام';
+
+  @override
+  String get brandTagline => 'عبقريات الماضي وصُنّاع المستقبل';
+
+  @override
+  String get brandDate => '٢٦ – ٢٧ يناير ٢٠٢٧ · القاهرة';
+
+  @override
+  String get serverTitle => 'عنوان الخادم';
+
+  @override
+  String get serverHint =>
+      'مثال: http://192.168.1.20:5088 — اتركوه فارغًا للعودة إلى الافتراضي.';
+
+  @override
+  String get cancel => 'إلغاء';
+
+  @override
+  String get save => 'حفظ';
+
+  @override
+  String serverSaved(String url) {
+    return 'الخادم: $url';
+  }
+
+  @override
+  String get serverInvalid => 'العنوان غير صالح. ابدؤوا بـ http:// أو https://';
+
+  @override
+  String get programTitle => 'البرنامج';
+
+  @override
+  String get programAm => 'ص';
+
+  @override
+  String get programPm => 'م';
+
+  @override
+  String get programOpeningSession => 'الجلسة الافتتاحية';
+
+  @override
+  String get programMainHall => 'القاعة الرئيسية';
+
+  @override
+  String get programScientificSession1 => 'الجلسة العلمية الأولى';
+
+  @override
+  String get programIncludesYourTalk => 'تتضمن كلمتكم · ١١:٢٠';
+
+  @override
+  String get programLunchBreak => 'استراحة الغداء';
+
+  @override
+  String get programNileHall => 'قاعة النيل';
+
+  @override
+  String get programWorkshopDevices => 'ورشة عمل: الحيل والآلات';
+
+  @override
+  String get programHallB => 'القاعة ب';
+
+  @override
+  String get programBookFairVisit => 'زيارة معرض الكتاب';
+
+  @override
+  String get programEgyptExhibitionCenter => 'مركز مصر للمعارض';
+
+  @override
+  String get programScientificSession3 => 'الجلسة العلمية الثالثة';
+
+  @override
+  String get programScientificSession4 => 'الجلسة العلمية الرابعة';
+
+  @override
+  String get programClosingSession => 'الجلسة الختامية والتوصيات';
+
+  @override
+  String get programHonoringCeremony => 'حفل التكريم';
+
+  @override
+  String get programDay1Name => 'الثلاثاء';
+
+  @override
+  String get programDay1Sub => 'اليوم الأول · يناير';
+
+  @override
+  String get programDay2Name => 'الأربعاء';
+
+  @override
+  String get programDay2Sub => 'اليوم الثاني · يناير';
+
+  @override
+  String get programNow => 'يجري الآن';
+
+  @override
+  String get programYourTalk => 'كلمتكم';
+
+  @override
+  String get sessionTitle => 'تفاصيل الجلسة';
+
+  @override
+  String get sessionSpeakers => 'المتحدثون';
+
+  @override
+  String sessionSpeakerCount(int count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$n متحدثًا',
+      few: '$n متحدثين',
+      two: 'متحدثان',
+      one: 'متحدث واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get sessionEntryTicket => 'تذكرة الدخول';
+
+  @override
+  String get sessionCarAfter => 'سيارة بعد الجلسة';
+
+  @override
+  String get sessionScientific => 'جلسة علمية';
+
+  @override
+  String get sessionDate => 'الثلاثاء ٢٦ يناير';
+
+  @override
+  String get sessionEndTime => '— ١٢:٣٠ ص';
+
+  @override
+  String get sessionChairLine => 'رئيس الجلسة: د. رامي الحسيني';
+
+  @override
+  String get sessionTalkLine => '١١:٢٠ ص · ١٠ دقائق · المنصة الرئيسية';
+
+  @override
+  String get sessionCountdown => '٢ س';
+
+  @override
+  String get sessionYourOrder => 'ترتيبكم بين المتحدثين';
+
+  @override
+  String get sessionFirst => 'الأول';
+
+  @override
+  String get sessionYouThird => 'أنتم · الثالث';
+
+  @override
+  String get sessionYou => 'أنتم';
+
+  @override
+  String get sessionSpeaker1Initial => 'ر';
+
+  @override
+  String get sessionSpeaker1Name => 'أ.د. رامي الحسيني';
+
+  @override
+  String get sessionSpeaker1Sub => 'رئيس الجلسة';
+
+  @override
+  String get sessionSpeaker2Initial => 'ع';
+
+  @override
+  String get sessionSpeaker2Name => 'د. عمر الشافعي';
+
+  @override
+  String get sessionSpeaker2Sub => 'بحث: فقه الأولويات في العصر الرقمي';
+
+  @override
+  String get sessionYourTalkSub => 'كلمة · ١٠ دقائق';
+
+  @override
+  String get sessionSpeaker4Initial => 'س';
+
+  @override
+  String get sessionSpeaker4Name => 'أ.د. سامي النجار';
+
+  @override
+  String get sessionSpeaker4Sub => 'بحث: مقاصد الشريعة والتنمية';
+
+  @override
+  String get libraryBook1Title => 'ملخصات الأبحاث';
+
+  @override
+  String get libraryBook1Caption => 'عربي · English';
+
+  @override
+  String get libraryBook2Title => 'الاجتهاد المقاصدي وقضايا العصر';
+
+  @override
+  String get libraryBook2Caption => 'سلسلة قضايا إسلامية';
+
+  @override
+  String get libraryBook3Title => 'البيان الختامي';
+
+  @override
+  String get libraryBook3Caption => 'يتاح بعد الختام';
+
+  @override
+  String get libraryBook4Title => 'الجزري';
+
+  @override
+  String get libraryBook4Caption => 'الجامع بين العلم والعمل';
+
+  @override
+  String get libraryEyebrow => 'إصدارات المجلس';
+
+  @override
+  String get libraryTitle => 'المكتبة';
+
+  @override
+  String get libraryFeaturedTitle => 'كتاب أبحاث المؤتمر';
+
+  @override
+  String get libraryOnShelf => 'على الرف';
+
+  @override
+  String get libraryAllOnShelf => 'كل إصدارات المجلس معروضة على الرف';
+
+  @override
+  String get libraryViewAll => 'عرض الكل';
+
+  @override
+  String get libraryNoResults => 'لا توجد نتائج';
+
+  @override
+  String get libraryLockedToast => 'يتاح البيان الختامي بعد ختام المؤتمر';
+
+  @override
+  String get libraryFromConference => 'من المؤتمر';
+
+  @override
+  String get libraryTileRecs => 'توصيات المؤتمر';
+
+  @override
+  String get libraryTileCertificate => 'إفادتي';
+
+  @override
+  String get libraryTileHonorees => 'المكرَّمون';
+
+  @override
+  String get librarySearchHint => 'ابحث في الإصدارات';
+
+  @override
+  String get libraryNew => 'جديد';
+
+  @override
+  String libraryVolumeLine(int count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'المجلد الأول · $n بحث',
+      many: 'المجلد الأول · $n بحثًا',
+      few: 'المجلد الأول · $n أبحاث',
+      two: 'المجلد الأول · بحثان',
+      one: 'المجلد الأول · بحث واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get libraryReadNow => 'اقرأ الآن';
+
+  @override
+  String get libraryCoverLabel => 'أبحاث المؤتمر';
+
+  @override
+  String get readerDownloaded => 'تم تحميل البحث إلى الملفات';
+
+  @override
+  String get readerDownloading => 'جارٍ التحميل…';
+
+  @override
+  String get readerDownload => 'تحميل البحث (PDF)';
+
+  @override
+  String readerPageOf(String page, String total) {
+    return 'صفحة $page من $total';
+  }
+
+  @override
+  String get readerPaper1Title => 'فقه الأولويات في الخطاب المعاصر';
+
+  @override
+  String get readerPaper1Byline => 'د. سلمى الراشد · كلية الدراسات الإسلامية';
+
+  @override
+  String get readerPaper1Para1 =>
+      'يتناول هذا البحث منهج ترتيب الأولويات في الخطاب الديني المعاصر، ويبيّن أثره في تقديم ما حقّه التقديم وتأخير ما حقّه التأخير، بما يحقق مقاصد الشريعة في حفظ الدين والنفس والعقل والنسل والمال.';
+
+  @override
+  String get readerPaper1Para2 =>
+      'ويعرض الباحث نماذج تطبيقية من قضايا الأسرة والتعليم والعمل العام، مبيّنًا كيف يسهم فقه الموازنات في معالجة النوازل، وكيف يُبنى الخطاب على التيسير والوضوح دون إخلال بالثوابت.';
+
+  @override
+  String get readerPaper1Para3 =>
+      'وتخلص الدراسة إلى أن تجديد الخطاب يبدأ من فهم الواقع فهمًا دقيقًا، ثم تنزيل الأحكام عليه تنزيلًا رشيدًا يراعي المآلات والأعراف واختلاف الأحوال.';
+
+  @override
+  String get readerPaper2Title => 'الاجتهاد المقاصدي وقضايا العصر';
+
+  @override
+  String get readerPaper2Byline => 'د. عمر الحسيني · مركز البحوث الشرعية';
+
+  @override
+  String get readerPaper2Para1 =>
+      'تسعى هذه الورقة إلى بيان مكانة المقاصد في عملية الاجتهاد، وإبراز الضوابط التي تحفظ للنظر المقاصدي انضباطه، فلا يتحول إلى ذريعة لتعطيل النصوص أو تجاوزها.';
+
+  @override
+  String get readerPaper2Para2 =>
+      'وتقف الورقة عند قضايا مستجدة في المعاملات المالية والتقنيات الحديثة، وتقترح إطارًا منهجيًا يجمع بين النص والمصلحة والواقع، ويستأنس بتجارب المجامع الفقهية.';
+
+  @override
+  String get readerPaper2Para3 =>
+      'وتوصي بإنشاء وحدات بحثية مشتركة تُعنى بالدراسات البينية، وتربط بين المتخصصين في العلوم الشرعية والعلوم الإنسانية والتطبيقية.';
+
+  @override
+  String get readerPaper3Title => 'العلماء المسلمون وصناعة الآلة';
+
+  @override
+  String get readerPaper3Byline => 'د. ياسر النجار · قسم تاريخ العلوم';
+
+  @override
+  String get readerPaper3Para1 =>
+      'يستعرض البحث إسهامات العلماء المسلمين في علم الحيل النافعة، ومنهم بديع الزمان الجزري الذي جمع بين العلم والعمل، فوصف آلاته وصفًا دقيقًا يمكّن من صنعها وإعادة بنائها.';
+
+  @override
+  String get readerPaper3Para2 =>
+      'ويحلّل الباحث منهج التأليف في كتب الآلات، وكيف اعتمد على الرسم والتجربة والقياس، مما يكشف عن روح علمية مبكرة سبقت كثيرًا من النهضات اللاحقة.';
+
+  @override
+  String get readerPaper3Para3 =>
+      'ويختم بالدعوة إلى إحياء هذا التراث في المناهج التعليمية، وربطه بمجالات الهندسة الحديثة والابتكار.';
+
+  @override
+  String get readerPaper4Title => 'الوسطية منهجًا للتعايش';
+
+  @override
+  String get readerPaper4Byline => 'د. هالة عبد الرحمن · كلية أصول الدين';
+
+  @override
+  String get readerPaper4Para1 =>
+      'تبحث هذه الدراسة في مفهوم الوسطية بوصفه منهجًا جامعًا للفكر والسلوك، وتؤصّل له من نصوص الكتاب والسنة وأقوال الأئمة، وتبيّن أثره في بناء مجتمعات متماسكة.';
+
+  @override
+  String get readerPaper4Para2 =>
+      'وتعالج الدراسة مظاهر الغلو والتفريط، وتقترح وسائل عملية لنشر ثقافة الحوار واحترام التنوع، عبر المؤسسات الدينية والتعليمية والإعلامية.';
+
+  @override
+  String get readerPaper4Para3 =>
+      'وتنتهي إلى أن الوسطية ليست موقفًا توفيقيًا بين طرفين، بل هي العدل والخيرية التي وصف الله بها هذه الأمة.';
+
+  @override
+  String get recsFilterAll => 'الكل';
+
+  @override
+  String get recsFilterScientific => 'علمية';
+
+  @override
+  String get recsFilterCultural => 'ثقافية';
+
+  @override
+  String get recsFilterInstitutional => 'مؤسسية';
+
+  @override
+  String get recsItem1 =>
+      'إنشاء قاعدة بيانات رقمية موحّدة لمخطوطات العلوم والآلات في الحضارة الإسلامية.';
+
+  @override
+  String get recsItem2 =>
+      'إدراج سِيَر المخترعين المسلمين في المناهج الدراسية وربطها بالابتكار المعاصر.';
+
+  @override
+  String get recsItem3 =>
+      'دعم إعادة بناء الآلات التاريخية ونماذجها العاملة في الجامعات ومراكز البحث.';
+
+  @override
+  String get recsItem4 =>
+      'تأسيس جائزة سنوية باسم المؤتمر للمبتكرين الشباب في العالم الإسلامي.';
+
+  @override
+  String get recsSaved => 'تم حفظ وثيقة التوصيات';
+
+  @override
+  String get recsEyebrow => 'الجلسة الختامية · ٢٧ يناير';
+
+  @override
+  String get recsTitle => 'توصيات المؤتمر';
+
+  @override
+  String get recsDownload => 'تحميل الوثيقة PDF';
+
+  @override
+  String get recsShare => 'مشاركة';
+
+  @override
+  String get recsLinkCopied => 'تم نسخ رابط التوصيات';
+
+  @override
+  String get recsIssuedBy => 'توصية صدرت عن';
+
+  @override
+  String get recsConferenceName => 'المؤتمر الدولي السابع والثلاثين';
+
+  @override
+  String get recsConferenceTheme => '«المخترعون في الإسلام»';
+
+  @override
+  String recsItemCopied(String number) {
+    return 'تم نسخ نص التوصية $number';
+  }
+
+  @override
+  String get certSaved => 'تم حفظ إفادة المشاركة';
+
+  @override
+  String get certEyebrow => 'وثيقة رسمية';
+
+  @override
+  String get certTitle => 'إفادة المشاركة';
+
+  @override
+  String get certAvailableAfter => 'متاحة بعد الجلسة الختامية';
+
+  @override
+  String get certDownload => 'تحميل الإفادة PDF';
+
+  @override
+  String get certLinkCopied => 'تم نسخ رابط الإفادة';
+
+  @override
+  String get certCouncil => 'المجلس الأعلى للشؤون الإسلامية';
+
+  @override
+  String get certHeading => 'إفادة مشاركة';
+
+  @override
+  String get certCertifies => 'يشهد المجلس بأن';
+
+  @override
+  String get certBody =>
+      'قد شارك في المؤتمر الدولي السابع والثلاثين «المخترعون في الإسلام» المنعقد بالقاهرة يومي ٢٦ و٢٧ يناير ٢٠٢٧م، بكلمة في الجلسة العلمية.';
+
+  @override
+  String get certSignatory => 'الأمين العام للمجلس';
+
+  @override
+  String get certRefNo => 'رقم: ٣٧/٠٤١٢';
+
+  @override
+  String get teamEyebrow => 'على مدار الساعة';
+
+  @override
+  String get teamTitle => 'فريق خدمتكم';
+
+  @override
+  String teamCalling(String who) {
+    return 'جارٍ الاتصال بـ$who';
+  }
+
+  @override
+  String teamChatOpened(String who) {
+    return 'تم فتح المحادثة مع $who';
+  }
+
+  @override
+  String get teamWhoCoordinator => 'منسقكم';
+
+  @override
+  String get teamWhoDriver => 'السائق';
+
+  @override
+  String get teamWhoReception => 'الاستقبال';
+
+  @override
+  String get teamWhoOps => 'غرفة العمليات';
+
+  @override
+  String get teamOthers => 'باقي الفريق';
+
+  @override
+  String get teamReceptionistName => 'أ. ضياء الدين فؤاد';
+
+  @override
+  String get teamDriverInitial => 'م';
+
+  @override
+  String get teamReceptionInitial => 'ض';
+
+  @override
+  String get teamOpsInitial => 'ع';
+
+  @override
+  String teamDriverSub(String plate) {
+    return 'السائق · سيارة $plate';
+  }
+
+  @override
+  String teamReceptionSub(String hotel) {
+    return 'الاستقبال · $hotel';
+  }
+
+  @override
+  String get teamOpsName => 'غرفة العمليات';
+
+  @override
+  String get teamOpsSub => 'لكل الطلبات والاستفسارات';
+
+  @override
+  String get teamDriverLabel => 'السائق';
+
+  @override
+  String get teamReceptionLabel => 'الاستقبال';
+
+  @override
+  String get teamOpsLabel => 'العمليات';
+
+  @override
+  String get teamCoordinatorRole => 'منسقكم الشخصي';
+
+  @override
+  String get teamAvailableNow => 'متاح الآن';
+
+  @override
+  String get teamDirectContact => 'تواصل مباشر مع منسقكم';
+
+  @override
+  String get teamRepliesInMinutes => 'يرد خلال دقائق';
+
+  @override
+  String get chatEyebrow => 'التواصل';
+
+  @override
+  String get chatTitle => 'الدردشة';
+
+  @override
+  String get chatGeneralChip => 'عامة';
+
+  @override
+  String get chatOpsChip => 'مباشر';
+
+  @override
+  String get chatOpsPreview => 'للطلبات العاجلة والاستفسارات على مدار الساعة';
+
+  @override
+  String get chatCoordinatorChip => 'منسقكم';
+
+  @override
+  String get chatNote =>
+      'الدردشة العامة تجمع ضيوف المؤتمر واللجنة المنظمة. تُراجع الرسائل من فريق المؤتمر، ويمكنكم كتم الإشعارات من الإعدادات.';
+
+  @override
+  String get opsTitle => 'غرفة العمليات';
+
+  @override
+  String get opsSubtitle => 'متاحة على مدار الساعة · يرد عادة خلال دقائق';
+
+  @override
+  String get opsReply1 => 'تم استلام رسالتكم، ويتابعها أحد أعضاء الفريق الآن.';
+
+  @override
+  String get opsReply2 =>
+      'تم رفع الطلب إلى الجهة المختصة، وسنوافيكم بالتحديث خلال دقائق.';
+
+  @override
+  String get opsReply3 => 'شكرًا لكم. تمت إضافة الملاحظة إلى طلبكم.';
+
+  @override
+  String get opsGeneralTitle => 'الدردشة العامة للمؤتمر';
+
+  @override
+  String get opsGeneralSubtitle => 'ضيوف المؤتمر واللجنة المنظمة';
+
+  @override
+  String get opsCommittee => 'اللجنة المنظمة';
+
+  @override
+  String get opsGeneralReply1 =>
+      'شكرًا لمشاركتكم، تمت مراجعة الرسالة من فريق المؤتمر.';
+
+  @override
+  String get opsGeneralReply2 =>
+      'أهلًا بكم. سيُعلن عن أي تحديث في البرنامج هنا.';
+
+  @override
+  String get opsCoordinatorSubtitle => 'منسقكم الشخصي · متصل الآن';
+
+  @override
+  String get opsCoordinatorReply1 => 'حاضر، سأتابع ذلك فورًا وأوافيكم.';
+
+  @override
+  String get opsCoordinatorReply2 => 'أنا في الطريق إليكم، دقائق وأكون عندكم.';
+
+  @override
+  String get opsTypeStay => 'استفسار عن الإقامة';
+
+  @override
+  String get opsTypeTransport => 'استفسار عن النقل';
+
+  @override
+  String get opsTypeProgram => 'استفسار عن البرنامج';
+
+  @override
+  String get opsTypeSpecial => 'طلب خاص';
+
+  @override
+  String get opsQuickUrgent => 'طلب عاجل';
+
+  @override
+  String get opsQuickCar => 'مشكلة في السيارة';
+
+  @override
+  String get opsSeedOps1 =>
+      'السلام عليكم، هل يمكن تمديد الإقامة ليلة إضافية بعد المؤتمر؟';
+
+  @override
+  String get opsSeedOps2 =>
+      'وعليكم السلام معالي الضيف. تم رفع طلبكم إلى إدارة الفندق، وسنوافيكم بالرد خلال ساعة.';
+
+  @override
+  String get opsSeedOpsStatus => 'حالة الطلب: قيد المتابعة · رقم ٢٠٤';
+
+  @override
+  String opsSeedOps3(String room) {
+    return 'تمت الموافقة على التمديد حتى ٢٩ يناير، $room كما هو.';
+  }
+
+  @override
+  String get opsSeedGeneral1 => 'مرحبًا بضيوف المؤتمر الدولي السابع والثلاثين.';
+
+  @override
+  String get opsSeedGeneral2 =>
+      'تبدأ الجلسة الافتتاحية ١٠:٠٠ ص بالقاعة الرئيسية';
+
+  @override
+  String get opsSeedCoordinator1 => 'متى تصل السيارة؟';
+
+  @override
+  String get opsSeedCoordinator2 => 'السيارة في انتظاركم عند البوابة ٢';
+
+  @override
+  String get opsTyping => 'يكتب الآن…';
+
+  @override
+  String get opsInquiryType => 'نوع الاستفسار';
+
+  @override
+  String get opsAttachUnavailable => 'إرفاق الملفات غير متاح في العرض التجريبي';
+
+  @override
+  String get opsComposerHint => 'اكتب رسالة…';
+
+  @override
+  String get contactEyebrow => 'نحن هنا لخدمتكم';
+
+  @override
+  String get contactTitle => 'تواصل معنا';
+
+  @override
+  String get contactHotlineTitle => 'الخط الساخن لكبار الزوار';
+
+  @override
+  String get contactHotlineHours => 'متاح ٢٤ ساعة طوال أيام المؤتمر';
+
+  @override
+  String get contactCallingHotline => 'جارٍ الاتصال بالخط الساخن ١٦٠٠٠';
+
+  @override
+  String get contactChannelsHeading => 'أو اختاروا القناة';
+
+  @override
+  String get contactOpsTitle => 'استفسار لغرفة العمليات';
+
+  @override
+  String get contactOpsSub => 'يُرد خلال ١٠ دقائق';
+
+  @override
+  String get contactCoordinatorTitle => 'منسقكم الشخصي';
+
+  @override
+  String get contactEmailTitle => 'البريد الإلكتروني';
+
+  @override
+  String get contactEmailCopied => 'تم نسخ البريد الإلكتروني';
+
+  @override
+  String get contactFaqTitle => 'أسئلة شائعة';
+
+  @override
+  String get contactFaq1Q => 'كيف أطلب سيارة لوجهة خاصة؟';
+
+  @override
+  String get contactFaq1A =>
+      'من الشاشة الرئيسية اختاروا «طلب سيارة»، وحددوا الوجهة والموعد، وتتولى غرفة العمليات تخصيص أقرب سيارة.';
+
+  @override
+  String get contactFaq2Q => 'أين أجد مكان مقعدي؟';
+
+  @override
+  String get contactFaq2A =>
+      'يظهر رقم المقعد وموقعه في بطاقة الدعوة، ويمكنكم فتح الخريطة لمعرفة الطريق إليه.';
+
+  @override
+  String get contactFaq3Q => 'متى تصدر إفادة المشاركة؟';
+
+  @override
+  String get contactFaq3A =>
+      'تتاح إفادة المشاركة بعد الجلسة الختامية، ويمكن تحميلها من قسم «إفادة المشاركة».';
+
+  @override
+  String get honoreesEyebrow => 'حفل التكريم · الجلسة الختامية';
+
+  @override
+  String get honoreesTitle => 'الشخصيات المكرمة';
+
+  @override
+  String get honoreesListHeading => 'المكرَّمون';
+
+  @override
+  String honoreesCount(int count, String countText) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countText شخصية',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get honoreesAwardCreativity => 'جائزة الإبداع';
+
+  @override
+  String get honoreesAwardLeadership => 'الريادة العلمية';
+
+  @override
+  String get honoreesAwardHeritage => 'خدمة التراث';
+
+  @override
+  String get honoreesSpecialChip => 'تكريم خاص';
+
+  @override
+  String get honoreesSpecialLetter => 'أ';
+
+  @override
+  String get honoreesSpecialName => 'أ.د. أحمد الفاروقي';
+
+  @override
+  String get honoreesSpecialOrg => 'رئيس جمعية تاريخ العلوم · مصر';
+
+  @override
+  String get honoreesSpecialCitation =>
+      'تقديرًا لإسهامه في إحياء تراث المخترعين المسلمين';
+
+  @override
+  String honoreesCitation(String award) {
+    return 'تقديرًا لعطائه في مجال $award';
+  }
+
+  @override
+  String get honoree1Letter => 'م';
+
+  @override
+  String get honoree1Name => 'د. مازن الشريف';
+
+  @override
+  String get honoree1Org => 'مخترع · مصر';
+
+  @override
+  String get honoree2Letter => 'ع';
+
+  @override
+  String get honoree2Name => 'أ.د. عائشة البدري';
+
+  @override
+  String get honoree2Org => 'تاريخ العلوم · تونس';
+
+  @override
+  String get honoree3Letter => 'ف';
+
+  @override
+  String get honoree3Name => 'د. فهد العتيبي';
+
+  @override
+  String get honoree3Org => 'تحقيق المخطوطات · السعودية';
+
+  @override
+  String get honoree4Letter => 'ح';
+
+  @override
+  String get honoree4Name => 'م. حسن الأمين';
+
+  @override
+  String get honoree4Org => 'هندسة الآلات · السودان';
+
+  @override
+  String get honoree5Letter => 'س';
+
+  @override
+  String get honoree5Name => 'أ.د. سلمى النقيب';
+
+  @override
+  String get honoree5Org => 'تاريخ الطب · الأردن';
+
+  @override
+  String get honoree6Letter => 'ي';
+
+  @override
+  String get honoree6Name => 'د. يحيى الزهراني';
+
+  @override
+  String get honoree6Org => 'مكتبات المخطوطات · اليمن';
+
+  @override
+  String get fairEyebrow => 'زيارة مصاحبة · معرض القاهرة الدولي';
+
+  @override
+  String get fairTitle => 'معرض الكتاب';
+
+  @override
+  String get fairDateMonth => 'يناير';
+
+  @override
+  String get fairDateDay => '٢٦';
+
+  @override
+  String get fairDateWeekday => 'الثلاثاء';
+
+  @override
+  String get fairHeroTimePlace => '٤:٣٠ م · مركز مصر للمعارض';
+
+  @override
+  String get fairHeroTitle => 'جولة خاصة لضيوف المؤتمر';
+
+  @override
+  String get fairProgramHeading => 'برنامج الزيارة';
+
+  @override
+  String get fairStep1Title => 'الوصول والاستقبال';
+
+  @override
+  String get fairStep1Sub => 'بوابة كبار الزوار';
+
+  @override
+  String get fairStep2Title => 'جناح المجلس الأعلى';
+
+  @override
+  String get fairStep2Sub => 'إصدارات المؤتمر ومخطوطات مختارة';
+
+  @override
+  String get fairStep3Title => 'ركن المخترعين';
+
+  @override
+  String get fairStep3Sub => 'معرض نماذج آلات الجزري';
+
+  @override
+  String get fairStep4Title => 'العودة إلى الفندق';
+
+  @override
+  String get fairStep4Sub => 'السيارة بانتظاركم';
+
+  @override
+  String get fairGiftToast => 'ستُسلَّم الهدية في جناح المجلس';
+
+  @override
+  String get fairConfirm => 'تأكيد الحضور';
+
+  @override
+  String get fairConfirmedToast => 'تم تأكيد حضوركم الجولة';
+
+  @override
+  String get fairMap => 'الخريطة';
+
+  @override
+  String get fairConfirmed => 'تم تأكيد الحضور';
+
+  @override
+  String get fairGiftTitle => 'هدية المؤتمر';
+
+  @override
+  String get fairGiftDesc => 'نسخة من «الجامع بين العلم والعمل» بتحقيق المجلس';
+
+  @override
+  String get carReqMyRequests => 'طلباتي';
+
+  @override
+  String get carReqService => 'خدمة النقل';
+
+  @override
+  String get carReqWhereTo => 'إلى أين نأخذكم؟';
+
+  @override
+  String get carReqPlaceVenue => 'مقر المؤتمر';
+
+  @override
+  String get carReqPlaceBookFair => 'معرض الكتاب';
+
+  @override
+  String get carReqPlaceAirport => 'المطار';
+
+  @override
+  String get carReqWhen => 'متى؟';
+
+  @override
+  String get carReqNow => 'الآن';
+
+  @override
+  String get carReqMinutes => 'دقيقة';
+
+  @override
+  String get carReqHour => 'ساعة';
+
+  @override
+  String get carReqLater => 'وقت آخر';
+
+  @override
+  String get carReqCompanions => 'المرافقون';
+
+  @override
+  String carReqCompanionsExtra(String count) {
+    return 'بالإضافة إليكم: $count';
+  }
+
+  @override
+  String get carReqNotes => 'ملاحظات للسائق (اختياري)';
+
+  @override
+  String get carReqInfo =>
+      'تراجع غرفة العمليات الطلب وتخصص أقرب سيارة متاحة، ويصلكم إشعار بالبيانات.';
+
+  @override
+  String get carReqSending => 'جارٍ الإرسال…';
+
+  @override
+  String get carReqConfirm => 'تأكيد الطلب';
+
+  @override
+  String get carReqFrom => 'من';
+
+  @override
+  String get carReqTo => 'إلى';
+
+  @override
+  String get carReqVenueGate => 'مقر المؤتمر · بوابة كبار الزوار';
+
+  @override
+  String carReqHotelEntrance(String hotel) {
+    return '$hotel · المدخل الرئيسي';
+  }
+
+  @override
+  String get carReqYou => 'أنتم';
+
+  @override
+  String get reqSentTitle => 'طلب سيارة';
+
+  @override
+  String get reqSentHeadline => 'تم إرسال طلبكم';
+
+  @override
+  String get reqSentBody =>
+      'تراجع غرفة العمليات طلبكم الآن، وسيصلكم إشعار ببيانات السيارة والسائق.';
+
+  @override
+  String get reqSentTrack => 'متابعة الطلب';
+
+  @override
+  String get reqSentBackHome => 'العودة إلى الرئيسية';
+
+  @override
+  String get reqSentRequestNo => 'رقم الطلب';
+
+  @override
+  String get reqSentNow => 'الآن';
+
+  @override
+  String get reqSentOneCompanion => '+ مرافق واحد';
+
+  @override
+  String get reqSentStepReview => 'مراجعة الطلب';
+
+  @override
+  String get reqSentStepAssign => 'تخصيص السيارة';
+
+  @override
+  String get reqSentStepNotify => 'إشعار بالسائق';
+
+  @override
+  String get myReqSection => 'النقل والتنقلات';
+
+  @override
+  String get myReqTitle => 'طلباتي';
+
+  @override
+  String get myReqPast => 'الطلبات السابقة';
+
+  @override
+  String myReqFromVenue(String hotel) {
+    return 'من مقر المؤتمر إلى $hotel';
+  }
+
+  @override
+  String myReqFromAirport(String hotel) {
+    return 'من المطار إلى $hotel';
+  }
+
+  @override
+  String get myReqPast1When => 'اليوم · ٠٨:٤٥ ص';
+
+  @override
+  String get myReqPast2When => 'الأحد ٢٤ يناير · ١٥:٢٠';
+
+  @override
+  String myReqCompletedToast(String no) {
+    return 'الطلب $no مكتمل';
+  }
+
+  @override
+  String get myReqNewCar => 'طلب سيارة جديد';
+
+  @override
+  String get myReqStatTotal => 'إجمالي الطلبات';
+
+  @override
+  String get myReqStatActive => 'نشط الآن';
+
+  @override
+  String get myReqStatDone => 'مكتملة';
+
+  @override
+  String myReqActiveNo(String no) {
+    return 'طلب رقم $no';
+  }
+
+  @override
+  String get myReqOnTheWay => 'في الطريق إليكم';
+
+  @override
+  String myReqLastUpdate(String time) {
+    return 'آخر تحديث $time · يدويًا من غرفة العمليات';
+  }
+
+  @override
+  String get myReqStepAssigned => 'تم التخصيص';
+
+  @override
+  String get myReqStepOnWay => 'في الطريق';
+
+  @override
+  String get myReqStepArrived => 'وصلت';
+
+  @override
+  String get myReqDone => 'مكتمل';
+
+  @override
+  String get myCarSection => 'سيارتكم المخصصة';
+
+  @override
+  String get myCarTitle => 'سيارتي';
+
+  @override
+  String get myCarWaitingChip => 'في انتظاركم';
+
+  @override
+  String get myCarCalling => 'جارٍ الاتصال بالسائق…';
+
+  @override
+  String get myCarChatOpened => 'تم فتح المحادثة مع السائق';
+
+  @override
+  String get myCarTrack => 'تتبع السيارة';
+
+  @override
+  String get myCarOtherDestination => 'طلب سيارة لوجهة أخرى';
+
+  @override
+  String get myCarPlateBand => 'مصر EGYPT';
+
+  @override
+  String get myCarDriverInitial => 'م';
+
+  @override
+  String get myCarDriverRole => 'سائقكم طوال أيام المؤتمر';
+
+  @override
+  String get myCarWaitSpot => 'مكان الانتظار';
+
+  @override
+  String myCarWaitPlace(String hotel) {
+    return '$hotel · البوابة ٢';
+  }
+
+  @override
+  String myCarLastUpdate(String time) {
+    return 'آخر تحديث $time';
+  }
+
+  @override
+  String get myCarWalk => '٣ دقائق سيرًا';
+
+  @override
+  String get carTrackTitle => 'تتبع السيارة';
+
+  @override
+  String get carTrackShareSpot => 'مشاركة موقع الانتظار';
+
+  @override
+  String get carTrackShared => 'تمت مشاركة موقع الانتظار مع السائق';
+
+  @override
+  String carTrackMinutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'دقيقة',
+      few: 'دقائق',
+      two: 'دقيقتان',
+      one: 'دقيقة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get carTrackOnTheWay => 'في الطريق إليكم';
+
+  @override
+  String carTrackArrives(String time) {
+    return 'تصل $time';
+  }
+
+  @override
+  String get carTrackDistance => '٢٫٤ كم · عبر كورنيش النيل';
+
+  @override
+  String get carTrackManualNote => 'الموقع يُحدَّث يدويًا من غرفة العمليات';
+
+  @override
+  String get mapTitle => 'خريطة المقر';
+
+  @override
+  String get mapTabVenue => 'مقر المؤتمر';
+
+  @override
+  String get mapTabHotel => 'الفندق';
+
+  @override
+  String get mapTabExhibition => 'المعرض';
+
+  @override
+  String get mapComingSoon => 'الخريطة قريبًا';
+
+  @override
+  String mapYourSeat(String row, String seat) {
+    return 'مقعدكم: الصف $row · مقعد $seat';
+  }
+
+  @override
+  String mapVipGate(String gate) {
+    return 'بوابة كبار الزوار [$gate]';
+  }
+
+  @override
+  String get mapDirections => 'الاتجاهات إلى مقعدي';
+
+  @override
+  String get mapMainHall => 'القاعة الرئيسية';
+
+  @override
+  String mapHall(String number) {
+    return 'قاعة $number';
+  }
+
+  @override
+  String get mapVipHall => 'قاعة كبار الزوار';
+
+  @override
+  String get mapLounge => 'الاستراحة والصلاة';
+}
