@@ -69,6 +69,25 @@ The profile type must match the export method: an Ad Hoc profile lists the
 iPhones it can be installed on; an App Store profile is for TestFlight and the
 App Store.
 
+### Email after each build
+
+The `notify` job emails the download links from a Gmail account after every
+run where at least one build succeeded (the email says which ones).
+
+| Where | Name | Value |
+|---|---|---|
+| Secret | `GMAIL_USERNAME` | the Gmail address that sends the email |
+| Secret | `GMAIL_APP_PASSWORD` | a Gmail **App Password** for that account (not its normal password) |
+| Variable | `BUILD_NOTIFY_TO` | recipient address(es), comma-separated |
+
+To get an App Password: turn on 2-Step Verification for the Gmail account,
+then create one at https://myaccount.google.com/apppasswords. On a Google
+Workspace account, the admin must allow App Passwords.
+
+The files are linked, not attached: the APK is ~56 MB and Gmail's attachment
+limit is 25 MB. Opening a link needs a GitHub login with access to this
+repository.
+
 ## Notes
 
 - Flutter version is pinned in the workflow (`FLUTTER_VERSION`). Change it

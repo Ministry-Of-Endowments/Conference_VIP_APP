@@ -27,6 +27,9 @@ jobs:
     name: Android APK
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    outputs:
+      url: ${{ steps.upload.outputs.artifact-url }}
+      file: ${{ steps.name.outputs.file }}
     steps:
       - uses: actions/checkout@v4
 
@@ -74,12 +77,15 @@ jobs:
             --obfuscate --split-debug-info=build/symbols/android
 
       - name: Name the APK
+        id: name
         run: |
           mkdir -p out
-          cp build/app/outputs/flutter-apk/app-release.apk \
-            "out/international-conference-${{ github.run_number }}-${GITHUB_SHA::7}.apk"
+          FILE="international-conference-${{ github.run_number }}-${GITHUB_SHA::7}.apk"
+          cp build/app/outputs/flutter-apk/app-release.apk "out/$FILE"
+          echo "file=$FILE" >> "$GITHUB_OUTPUT"
 
       - uses: actions/upload-artifact@v4
+        id: upload
         with:
           name: android-apk
           path: out/*.apk
@@ -95,6 +101,10 @@ jobs:
     name: iOS IPA
     runs-on: macos-latest
     timeout-minutes: 60
+    outputs:
+      url: ${{ steps.upload.outputs.artifact-url }}
+      file: ${{ steps.name_signed.outputs.file || steps.name_unsigned.outputs.file }}
+      signed: ${{ steps.signing.outputs.signed }}
     steps:
       - uses: actions/checkout@v4
 
@@ -170,6 +180,7 @@ jobs:
             ios/Runner.xcodeproj/project.pbxproj
 
       - name: Build signed IPA
+        id: name_signed
         if: steps.signing.outputs.signed == 'true'
         run: |
           flutter build ipa --release \
@@ -179,8 +190,10 @@ jobs:
             --export-options-plist="$RUNNER_TEMP/ExportOptions.plist"
           mkdir -p out
           cp build/ios/ipa/*.ipa "out/international-conference-${{ github.run_number }}-${GITHUB_SHA::7}.ipa"
+          echo "file=international-conference-${{ github.run_number }}-${GITHUB_SHA::7}.ipa" >> "$GITHUB_OUTPUT"
 
       - name: Build unsigned IPA
+        id: name_unsigned
         if: steps.signing.outputs.signed != 'true'
         run: |
           flutter build ios --release --no-codesign \
@@ -190,8 +203,10 @@ jobs:
           mkdir -p out Payload
           cp -R build/ios/iphoneos/Runner.app Payload/
           zip -qr "out/international-conference-${{ github.run_number }}-${GITHUB_SHA::7}-unsigned.ipa" Payload
+          echo "file=international-conference-${{ github.run_number }}-${GITHUB_SHA::7}-unsigned.ipa" >> "$GITHUB_OUTPUT"
 
       - uses: actions/upload-artifact@v4
+        id: upload
         with:
           name: ios-ipa
           path: out/*.ipa
@@ -206,3 +221,59 @@ jobs:
       - name: Remove signing keychain
         if: always() && steps.signing.outputs.signed == 'true'
         run: security delete-keychain "$RUNNER_TEMP/build.keychain-db" || true
+
+  notify:
+    name: Email the build
+    needs: [android, ios]
+    # Sends when at least one build succeeded; the email says which ones.
+    if: always() && (needs.android.result == 'success' || needs.ios.result == 'success')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check mail settings
+        id: mail
+        env:
+          GMAIL_USERNAME: ${{ secrets.GMAIL_USERNAME }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+          TO: ${{ vars.BUILD_NOTIFY_TO }}
+        run: |
+          if [ -z "$GMAIL_USERNAME" ] || [ -z "$GMAIL_APP_PASSWORD" ] || [ -z "$TO" ]; then
+            echo "::warning::Set GMAIL_USERNAME, GMAIL_APP_PASSWORD (secrets) and BUILD_NOTIFY_TO (variable) to email builds."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Send email
+        if: steps.mail.outputs.ready == 'true'
+        uses: dawidd6/action-send-mail@v3
+        with:
+          server_address: smtp.gmail.com
+          server_port: 465
+          secure: true
+          username: ${{ secrets.GMAIL_USERNAME }}
+          password: ${{ secrets.GMAIL_APP_PASSWORD }}
+          from: المؤتمر الدولي - البناء التلقائي <${{ secrets.GMAIL_USERNAME }}>
+          to: ${{ vars.BUILD_NOTIFY_TO }}
+          subject: "نسخة جديدة من تطبيق المؤتمر الدولي · #${{ github.run_number }}"
+          html_body: |
+            <div dir="rtl" style="font-family:Tahoma,Arial,sans-serif;font-size:14px;line-height:1.8;color:#1b2335">
+              <h2 style="color:#0a1222;margin:0 0 8px">نسخة جديدة جاهزة · رقم ${{ github.run_number }}</h2>
+              <p style="margin:0 0 12px">الفرع: <b dir="ltr">${{ github.ref_name }}</b> · الكوميت: <b dir="ltr">${{ github.sha }}</b></p>
+              <table cellpadding="8" style="border-collapse:collapse;border:1px solid #e2e5eb">
+                <tr style="background:#0a1222;color:#f4eede"><th align="right">النسخة</th><th align="right">الحالة</th><th align="right">التحميل</th></tr>
+                <tr>
+                  <td>Android (APK)</td>
+                  <td>${{ needs.android.result == 'success' && '✅ نجحت' || '❌ فشلت' }}</td>
+                  <td>${{ needs.android.result == 'success' && format('<a href="{0}">{1}</a>', needs.android.outputs.url, needs.android.outputs.file) || '—' }}</td>
+                </tr>
+                <tr>
+                  <td>iOS (IPA)</td>
+                  <td>${{ needs.ios.result == 'success' && (needs.ios.outputs.signed == 'true' && '✅ نجحت' || '✅ نجحت (غير موقّعة)') || '❌ فشلت' }}</td>
+                  <td>${{ needs.ios.result == 'success' && format('<a href="{0}">{1}</a>', needs.ios.outputs.url, needs.ios.outputs.file) || '—' }}</td>
+                </tr>
+              </table>
+              <p style="margin:12px 0 0">روابط التحميل تحتاج تسجيل الدخول إلى GitHub بحساب له صلاحية على المستودع، وتبقى متاحة ١٤ يومًا.</p>
+              <p style="margin:4px 0 0"><a href="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}">تفاصيل البناء على GitHub</a></p>
+            </div>
+          convert_markdown: false
