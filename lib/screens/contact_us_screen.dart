@@ -77,7 +77,7 @@ class ContactUsScreen extends StatelessWidget {
             const PositionedDirectional(
               start: -120,
               top: -120,
-              child: IgnorePointer(child: VipIcon('lattice', size: 320)),
+              child: LatticeMotif(size: 320, lightOpacity: 0.16),
             ),
             Column(
               children: [
@@ -272,7 +272,7 @@ class _Hotline extends StatelessWidget {
               const PositionedDirectional(
                 end: -52,
                 top: -22,
-                child: IgnorePointer(child: VipIcon('lattice', size: 190)),
+                child: LatticeMotif(size: 190, lightOpacity: 0.35),
               ),
               PositionedDirectional(
                 start: 16,
@@ -319,20 +319,20 @@ class _Hotline extends StatelessWidget {
                     height: 64,
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
-                      color: VipColors.gold,
+                      color: VipColors.action,
                       shape: BoxShape.circle,
                       boxShadow: [
                         BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.25),
+                          color: VipColors.shadow,
                           blurRadius: 12,
                           offset: const Offset(0, 8),
                         ),
                       ],
                     ),
-                    child: const VipIcon(
+                    child: VipIcon(
                       'phone',
                       size: 24,
-                      color: VipColors.ink,
+                      color: VipColors.onAction,
                     ),
                   ),
                 ),

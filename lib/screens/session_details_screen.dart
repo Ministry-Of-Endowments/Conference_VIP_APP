@@ -132,7 +132,7 @@ BoxDecoration _cardDecoration({
   border: border == null ? null : Border.all(color: border),
   boxShadow: [
     BoxShadow(
-      color: Colors.black.withValues(alpha: 0.25),
+      color: VipColors.shadow,
       blurRadius: 24,
       spreadRadius: -6,
       offset: const Offset(0, 8),

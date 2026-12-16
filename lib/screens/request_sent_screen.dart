@@ -260,7 +260,7 @@ class _CheckPainter extends CustomPainter {
     canvas.drawPath(
       m.extractPath(0, m.length * t),
       Paint()
-        ..color = VipColors.ink
+        ..color = VipColors.onAction
         ..style = PaintingStyle.stroke
         ..strokeWidth = 2 * s
         ..strokeCap = StrokeCap.round
@@ -289,7 +289,7 @@ class _Stub extends StatelessWidget {
         border: Border.all(color: VipColors.borderSubtle),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.25),
+            color: VipColors.shadow,
             blurRadius: 24,
             spreadRadius: -6,
             offset: const Offset(0, 8),
@@ -350,7 +350,7 @@ class _Stub extends StatelessWidget {
               child: Container(
                 width: 24,
                 height: 24,
-                decoration: const BoxDecoration(
+                decoration: BoxDecoration(
                   color: VipColors.bgBase,
                   shape: BoxShape.circle,
                 ),

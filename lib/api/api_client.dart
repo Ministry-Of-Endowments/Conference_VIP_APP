@@ -42,6 +42,22 @@ class ApiClient {
     );
     Session.accessToken = tokens['accessToken'] as String?;
     Session.refreshToken = tokens['refreshToken'] as String?;
+    await _loadGuest();
+  }
+
+  /// Signs in again with a [refreshToken] kept from an earlier sign-in.
+  static Future<void> resume(String refreshToken) async {
+    Session.refreshToken = refreshToken;
+    try {
+      await _refresh();
+    } catch (_) {
+      Session.clear();
+      rethrow;
+    }
+    await _loadGuest();
+  }
+
+  static Future<void> _loadGuest() async {
     try {
       final me = await get('/api/auth/me');
       final roles = ((me['roles'] as List?) ?? const []).cast<String>();

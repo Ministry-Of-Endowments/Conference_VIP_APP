@@ -1629,4 +1629,59 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mapLounge => 'Lounge & Prayer';
+
+  @override
+  String get accountMenuLightMode => 'Light Mode';
+
+  @override
+  String get bioFingerprint => 'fingerprint';
+
+  @override
+  String get bioFaceId => 'Face ID';
+
+  @override
+  String bioLogin(String method) {
+    return 'Sign in with $method';
+  }
+
+  @override
+  String bioPromptTitle(String method) {
+    return 'Turn on $method sign-in?';
+  }
+
+  @override
+  String bioPromptBody(String method) {
+    return 'Next time you can sign in with your $method instead of typing your password. You can turn it off at any time in My Account.';
+  }
+
+  @override
+  String get bioEnable => 'Turn on';
+
+  @override
+  String get bioNotNow => 'Not now';
+
+  @override
+  String get bioReason => 'Confirm it is you to sign in';
+
+  @override
+  String bioEnabled(String method) {
+    return 'Sign-in with $method is on';
+  }
+
+  @override
+  String bioDisabled(String method) {
+    return 'Sign-in with $method is off';
+  }
+
+  @override
+  String get bioExpired =>
+      'To keep your account safe, please sign in with your password this time.';
+
+  @override
+  String get bioLocked =>
+      'Too many failed attempts. Unlock your phone with its passcode, then try again.';
+
+  @override
+  String get bioFailed =>
+      'We could not confirm your identity. Try again or use your password.';
 }

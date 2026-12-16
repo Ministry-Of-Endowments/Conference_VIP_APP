@@ -260,7 +260,7 @@ class _DayTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const d = Duration(milliseconds: 320);
-    final fg = selected ? VipColors.ink : VipColors.textPrimary;
+    final fg = selected ? VipColors.onAction : VipColors.textPrimary;
     return PressScale(
       onTap: onTap,
       child: AnimatedContainer(
@@ -268,15 +268,15 @@ class _DayTab extends StatelessWidget {
         curve: Curves.easeOutCubic,
         height: 84,
         decoration: BoxDecoration(
-          color: selected ? VipColors.gold : VipColors.surfaceCard,
+          color: selected ? VipColors.action : VipColors.surfaceCard,
           borderRadius: BorderRadius.circular(22),
           border: Border.all(
-            color: selected ? VipColors.gold : VipColors.borderSubtle,
+            color: selected ? VipColors.action : VipColors.borderSubtle,
           ),
           boxShadow: [
             if (selected)
               BoxShadow(
-                color: VipColors.gold.withValues(alpha: 0.18),
+                color: VipColors.action.withValues(alpha: 0.18),
                 blurRadius: 18,
                 offset: const Offset(0, 6),
               ),
@@ -309,7 +309,7 @@ class _DayTab extends StatelessWidget {
                 duration: d,
                 style: body(
                   size: 11,
-                  color: selected ? VipColors.ink : VipColors.textTertiary,
+                  color: selected ? VipColors.onAction : VipColors.textTertiary,
                 ),
                 child: Text(sub),
               ),
@@ -558,7 +558,7 @@ class _SessionCard extends StatelessWidget {
         border: Border.all(color: border),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.25),
+            color: VipColors.shadow,
             blurRadius: 24,
             spreadRadius: -6,
             offset: const Offset(0, 8),
@@ -610,7 +610,7 @@ class _SessionCard extends StatelessWidget {
               child: GoldChip(
                 label: context.l10n.programNow,
                 color: VipColors.gold,
-                textColor: VipColors.ink,
+                textColor: VipColors.onAction,
               ),
             ),
           if (kind == _Kind.talk)

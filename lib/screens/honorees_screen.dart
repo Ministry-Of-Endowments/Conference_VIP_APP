@@ -217,7 +217,7 @@ class _Featured extends StatelessWidget {
               const PositionedDirectional(
                 start: -60,
                 top: -42,
-                child: IgnorePointer(child: VipIcon('lattice', size: 240)),
+                child: LatticeMotif(size: 240, lightOpacity: 0.3),
               ),
               PositionedDirectional(
                 start: 32,
@@ -310,7 +310,9 @@ class _Featured extends StatelessWidget {
                                 style: body(
                                   size: 11,
                                   weight: FontWeight.w800,
-                                  color: special ? Colors.white : VipColors.ink,
+                                  color: special
+                                      ? Colors.white
+                                      : VipColors.onAction,
                                 ),
                               ),
                             ),
@@ -410,15 +412,11 @@ class _MedalState extends State<_Medal> with SingleTickerProviderStateMixin {
               gradient: LinearGradient(
                 begin: Alignment(x - 0.5, -1),
                 end: Alignment(x + 0.5, 1),
-                colors: const [
-                  VipColors.gold,
-                  VipColors.goldAccent,
-                  VipColors.gold,
-                ],
+                colors: [VipColors.gold, VipColors.goldAccent, VipColors.gold],
               ),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.25),
+                  color: VipColors.shadow,
                   blurRadius: 10,
                   offset: const Offset(0, 4),
                 ),
@@ -464,7 +462,7 @@ class _HonoreeCard extends StatelessWidget {
             ),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withValues(alpha: 0.25),
+                color: VipColors.shadow,
                 blurRadius: 18,
                 offset: const Offset(0, 8),
               ),

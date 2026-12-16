@@ -105,7 +105,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
             child: FadeTransition(opacity: a, child: c),
           ),
           child: _searching
-              ? const Icon(
+              ? Icon(
                   Icons.close_rounded,
                   key: ValueKey('x'),
                   size: 20,
@@ -436,7 +436,7 @@ class _FeaturedBookState extends State<_FeaturedBook>
           border: Border.all(color: VipColors.goldA(0.35)),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withValues(alpha: 0.25),
+              color: VipColors.shadow,
               blurRadius: 24,
               spreadRadius: -6,
               offset: const Offset(0, 8),
@@ -507,7 +507,7 @@ class _FeaturedBookState extends State<_FeaturedBook>
                 height: 36,
                 padding: const EdgeInsetsDirectional.only(start: 16, end: 12),
                 decoration: BoxDecoration(
-                  color: VipColors.gold,
+                  color: VipColors.action,
                   borderRadius: BorderRadius.circular(18),
                 ),
                 child: Row(
@@ -518,7 +518,7 @@ class _FeaturedBookState extends State<_FeaturedBook>
                       style: body(
                         size: 12,
                         weight: FontWeight.w800,
-                        color: VipColors.ink,
+                        color: VipColors.onAction,
                       ),
                     ),
                     const SizedBox(width: 6),
@@ -545,12 +545,12 @@ class _Cover extends StatelessWidget {
       height: 156,
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        color: const Color(0xFF182848),
+        color: VipColors.navy,
         borderRadius: BorderRadius.circular(6),
         border: Border.all(color: VipColors.goldA(0.55)),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.25),
+            color: VipColors.shadow,
             blurRadius: 12,
             offset: const Offset(0, 8),
           ),
@@ -638,7 +638,7 @@ class _ShelfBook extends StatelessWidget {
                 border: Border.all(color: VipColors.goldA(0.35)),
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.25),
+                    color: VipColors.shadow,
                     blurRadius: 12,
                     offset: const Offset(0, 8),
                   ),

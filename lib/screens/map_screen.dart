@@ -36,7 +36,7 @@ class _MapScreenState extends State<MapScreen> with TickerProviderStateMixin {
     final l = context.l10n;
     final tabs = [l.mapTabVenue, l.mapTabHotel, l.mapTabExhibition];
     return Scaffold(
-      body: SafeArea(
+      body: VipHeaderBand(
         child: Stack(
           children: [
             // Figma Motif/Lattice: 380 square at x 100, y 480.
@@ -47,7 +47,7 @@ class _MapScreenState extends State<MapScreen> with TickerProviderStateMixin {
             ),
             Column(
               children: [
-                VipTopBar(title: l.mapTitle),
+                VipTopBar(title: l.mapTitle, accentBack: true),
                 Expanded(
                   child: CustomScrollView(
                     slivers: [
@@ -87,7 +87,7 @@ class _MapScreenState extends State<MapScreen> with TickerProviderStateMixin {
                                             child: Center(
                                               child: Text(
                                                 l.mapComingSoon,
-                                                style: const TextStyle(
+                                                style: TextStyle(
                                                   color: VipColors.textMuted,
                                                 ),
                                               ),
@@ -165,7 +165,7 @@ class _Tabs extends StatelessWidget {
         borderRadius: BorderRadius.circular(18),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.25),
+            color: VipColors.shadow,
             blurRadius: 12,
             offset: const Offset(0, 8),
           ),
@@ -183,7 +183,7 @@ class _Tabs extends StatelessWidget {
               heightFactor: 1,
               child: Container(
                 decoration: BoxDecoration(
-                  color: VipColors.gold,
+                  color: VipColors.action,
                   borderRadius: BorderRadius.circular(14),
                 ),
               ),
@@ -204,7 +204,7 @@ class _Tabs extends StatelessWidget {
                               ? FontWeight.w800
                               : FontWeight.w700,
                           color: selected == i
-                              ? VipColors.ink
+                              ? VipColors.onAction
                               : VipColors.textSecondary,
                         ),
                         child: Text(labels[i]),

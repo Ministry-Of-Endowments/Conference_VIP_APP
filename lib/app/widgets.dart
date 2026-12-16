@@ -2,12 +2,14 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import 'theme.dart';
 
 /// Icon exported from the Figma file (assets/icons/<name>.svg).
-/// Colors are baked into the SVG; pass [color] only to re-tint it (e.g. nav states).
+/// Colors are baked into the SVG as the dark-mode values and swapped for the
+/// ones of the mode in use; pass [color] only to re-tint it (e.g. nav states).
 class VipIcon extends StatelessWidget {
   const VipIcon(
     this.name, {
@@ -16,6 +18,7 @@ class VipIcon extends StatelessWidget {
     this.width,
     this.height,
     this.color,
+    this.palette,
   });
 
   final String name;
@@ -24,14 +27,22 @@ class VipIcon extends StatelessWidget {
   final double? height;
   final Color? color;
 
+  /// Set only inside parts that stay dark in light mode.
+  final VipPalette? palette;
+
   /// Icons drawn for right-to-left (back, chevrons, send). They are mirrored
   /// when the app is left to right.
   static const _directional = {'back', 'b_chev', 'c_chev', 'b_next', 'send'};
 
   @override
   Widget build(BuildContext context) {
-    final svg = SvgPicture.asset(
-      'assets/icons/$name.svg',
+    final svg = SvgPicture(
+      SvgAssetLoader(
+        'assets/icons/$name.svg',
+        colorMapper: (palette ?? AppTheme.palette).isLight
+            ? const _LightIconColors()
+            : null,
+      ),
       width: width ?? size,
       height: height ?? size,
       fit: BoxFit.contain,
@@ -45,6 +56,64 @@ class VipIcon extends StatelessWidget {
     }
     return svg;
   }
+}
+
+/// Still lattice motif. Dark mode draws it as exported; on the light
+/// background Figma fades it to [lightOpacity].
+class LatticeMotif extends StatelessWidget {
+  const LatticeMotif({
+    super.key,
+    required this.size,
+    required this.lightOpacity,
+    this.darkOpacity = 1,
+  });
+
+  final double size;
+  final double lightOpacity;
+  final double darkOpacity;
+
+  @override
+  Widget build(BuildContext context) => IgnorePointer(
+    child: Opacity(
+      opacity: AppTheme.isLight ? lightOpacity : darkOpacity,
+      child: VipIcon('lattice', size: size),
+    ),
+  );
+}
+
+/// The back chevron: gold in dark mode, ink in light mode. [accent] keeps it
+/// gold in both (ticket and map).
+class BackIcon extends StatelessWidget {
+  const BackIcon({super.key, this.accent = false});
+
+  final bool accent;
+
+  @override
+  Widget build(BuildContext context) => VipIcon(
+    'back',
+    size: 22,
+    color: AppTheme.isLight && !accent ? VipColors.textPrimary : null,
+  );
+}
+
+/// Swaps the dark-mode colours baked into the icons for the light ones.
+class _LightIconColors extends ColorMapper {
+  const _LightIconColors();
+
+  static const _light = VipPalette.light;
+  static final _swaps = {
+    VipPalette.dark.goldAccent: _light.goldAccent,
+    VipPalette.dark.textPrimary: _light.textPrimary,
+    VipPalette.dark.textSecondary: _light.textSecondary,
+    VipPalette.dark.textTertiary: _light.textTertiary,
+    VipPalette.dark.textMuted: _light.textMuted,
+    VipPalette.dark.danger: _light.danger,
+    VipPalette.dark.onAction: _light.onAction,
+  };
+
+  @override
+  Color substitute(String? id, String element, String attribute, Color color) =>
+      _swaps[color.withValues(alpha: 1)]?.withValues(alpha: color.a) ?? color;
 }
 
 /// Fades and slides its child in after [delay]. Used for staggered entrances.
@@ -276,7 +345,12 @@ class _VipChipState extends State<VipChip> with SingleTickerProviderStateMixin {
               shaderCallback: (rect) => LinearGradient(
                 begin: Alignment(x - 0.4, 0),
                 end: Alignment(x + 0.4, 0),
-                colors: [fg, Colors.white, fg],
+                // White would vanish on the pale chip of light mode.
+                colors: [
+                  fg,
+                  AppTheme.isLight ? VipColors.gold : Colors.white,
+                  fg,
+                ],
               ).createShader(rect),
               child: Text(
                 widget.label,
@@ -326,16 +400,26 @@ class GoldChip extends StatelessWidget {
   }
 }
 
-/// Primary gold action button with press feedback.
+/// Primary action button with press feedback: gold in dark mode, navy in light.
 class GoldButton extends StatelessWidget {
-  const GoldButton({super.key, required this.label, this.icon, this.onTap});
+  const GoldButton({
+    super.key,
+    required this.label,
+    this.icon,
+    this.onTap,
+    this.palette,
+  });
 
   final String label;
   final String? icon;
   final VoidCallback? onTap;
 
+  /// Set only inside parts that stay dark in light mode.
+  final VipPalette? palette;
+
   @override
   Widget build(BuildContext context) {
+    final p = palette ?? AppTheme.palette;
     return PressScale(
       onTap: onTap,
       child: Container(
@@ -343,11 +427,11 @@ class GoldButton extends StatelessWidget {
         width: double.infinity,
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: VipColors.gold,
+          color: p.action,
           borderRadius: BorderRadius.circular(14),
           boxShadow: [
             BoxShadow(
-              color: VipColors.gold.withValues(alpha: 0.18),
+              color: p.action.withValues(alpha: 0.18),
               blurRadius: 18,
               offset: const Offset(0, 6),
             ),
@@ -358,15 +442,11 @@ class GoldButton extends StatelessWidget {
           children: [
             Text(
               label,
-              style: body(
-                size: 16,
-                weight: FontWeight.w800,
-                color: VipColors.ink,
-              ),
+              style: body(size: 16, weight: FontWeight.w800, color: p.onAction),
             ),
             if (icon != null) ...[
               const SizedBox(width: 8),
-              VipIcon(icon!, size: 18),
+              VipIcon(icon!, size: 18, palette: p),
             ],
           ],
         ),
@@ -375,21 +455,21 @@ class GoldButton extends StatelessWidget {
   }
 }
 
-/// Dark card with subtle gold-tinted border, matching the Figma cards.
+/// Card with a subtle gold-tinted border, matching the Figma cards.
 class VipCard extends StatelessWidget {
   const VipCard({
     super.key,
     required this.child,
     this.padding = EdgeInsets.zero,
-    this.color = VipColors.surfaceCard,
-    this.borderColor = VipColors.borderSubtle,
+    this.color,
+    this.borderColor,
     this.radius = 22,
   });
 
   final Widget child;
   final EdgeInsetsGeometry padding;
-  final Color color;
-  final Color borderColor;
+  final Color? color;
+  final Color? borderColor;
   final double radius;
 
   @override
@@ -397,12 +477,12 @@ class VipCard extends StatelessWidget {
     return Container(
       padding: padding,
       decoration: BoxDecoration(
-        color: color,
+        color: color ?? VipColors.surfaceCard,
         borderRadius: BorderRadius.circular(radius),
-        border: Border.all(color: borderColor),
+        border: Border.all(color: borderColor ?? VipColors.borderSubtle),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.25),
+            color: VipColors.shadow,
             blurRadius: 18,
             offset: const Offset(0, 8),
           ),
@@ -413,13 +493,80 @@ class VipCard extends StatelessWidget {
   }
 }
 
+/// Figma "header band", in light mode only (in dark mode it has the colour of
+/// the page): fills the top [height] behind [child] and reaches up under the
+/// status bar. Takes the place of the SafeArea of a page.
+class VipHeaderBand extends StatelessWidget {
+  const VipHeaderBand({super.key, required this.child, this.height = 62});
+
+  final Widget child;
+  final double height;
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        if (AppTheme.isLight)
+          Positioned(top: 0, left: 0, right: 0, child: _band(context)),
+        SafeArea(key: const ValueKey('page'), child: child),
+      ],
+    );
+  }
+
+  Widget _band(BuildContext context) {
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle(
+        statusBarColor: VipColors.bgHeader,
+        statusBarIconBrightness: Brightness.dark,
+        statusBarBrightness: Brightness.light, // iOS
+        systemNavigationBarColor: VipColors.bgBase,
+        systemNavigationBarIconBrightness: Brightness.dark,
+      ),
+      child: Container(
+        height: MediaQuery.paddingOf(context).top + height,
+        width: double.infinity,
+        clipBehavior: Clip.antiAlias,
+        decoration: BoxDecoration(
+          color: VipColors.bgHeader,
+          borderRadius: const BorderRadius.vertical(
+            bottom: Radius.circular(32),
+          ),
+        ),
+        // Figma pattern: 276 across, starting at (-78, -108).
+        child: const Stack(
+          clipBehavior: Clip.none,
+          children: [
+            PositionedDirectional(
+              end: -78,
+              top: -108,
+              child: Opacity(
+                opacity: 0.35,
+                child: VipIcon('bg_icon', size: 276),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 /// Figma top bar: 62 tall with its row centred at y 34; back chevron 19 from
 /// the start edge, optional title centred on the screen, trailing 16 from the end.
 class VipTopBar extends StatelessWidget {
-  const VipTopBar({super.key, this.title, this.trailing});
+  const VipTopBar({
+    super.key,
+    this.title,
+    this.trailing,
+    this.accentBack = false,
+  });
 
   final String? title;
   final Widget? trailing;
+
+  /// Keeps the back chevron gold in light mode.
+  final bool accentBack;
 
   @override
   Widget build(BuildContext context) {
@@ -438,7 +585,7 @@ class VipTopBar extends StatelessWidget {
               start: 19,
               child: PressScale(
                 onTap: () => Navigator.of(context).maybePop(),
-                child: const VipIcon('back', size: 22),
+                child: BackIcon(accent: accentBack),
               ),
             ),
             if (trailing != null)
@@ -600,7 +747,7 @@ class _VipToastState extends State<_VipToast>
             border: Border.all(color: VipColors.goldA(0.35)),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withValues(alpha: 0.25),
+                color: VipColors.shadow,
                 blurRadius: 24,
                 spreadRadius: -6,
                 offset: const Offset(0, 8),

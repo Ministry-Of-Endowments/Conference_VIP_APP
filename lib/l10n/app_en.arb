@@ -741,5 +741,54 @@
     }
   },
   "mapVipHall": "VIP Hall",
-  "mapLounge": "Lounge & Prayer"
+  "mapLounge": "Lounge & Prayer",
+  "accountMenuLightMode": "Light Mode",
+  "bioFingerprint": "fingerprint",
+  "bioFaceId": "Face ID",
+  "bioLogin": "Sign in with {method}",
+  "@bioLogin": {
+    "placeholders": {
+      "method": {
+        "type": "String"
+      }
+    }
+  },
+  "bioPromptTitle": "Turn on {method} sign-in?",
+  "@bioPromptTitle": {
+    "placeholders": {
+      "method": {
+        "type": "String"
+      }
+    }
+  },
+  "bioPromptBody": "Next time you can sign in with your {method} instead of typing your password. You can turn it off at any time in My Account.",
+  "@bioPromptBody": {
+    "placeholders": {
+      "method": {
+        "type": "String"
+      }
+    }
+  },
+  "bioEnable": "Turn on",
+  "bioNotNow": "Not now",
+  "bioReason": "Confirm it is you to sign in",
+  "bioEnabled": "Sign-in with {method} is on",
+  "@bioEnabled": {
+    "placeholders": {
+      "method": {
+        "type": "String"
+      }
+    }
+  },
+  "bioDisabled": "Sign-in with {method} is off",
+  "@bioDisabled": {
+    "placeholders": {
+      "method": {
+        "type": "String"
+      }
+    }
+  },
+  "bioExpired": "To keep your account safe, please sign in with your password this time.",
+  "bioLocked": "Too many failed attempts. Unlock your phone with its passcode, then try again.",
+  "bioFailed": "We could not confirm your identity. Try again or use your password."
 }

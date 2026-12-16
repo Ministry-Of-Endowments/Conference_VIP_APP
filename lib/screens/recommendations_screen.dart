@@ -14,7 +14,7 @@ class RecommendationsScreen extends StatefulWidget {
   State<RecommendationsScreen> createState() => _RecommendationsScreenState();
 }
 
-const _navy = Color(0xFF182848);
+const _navy = VipColors.navy;
 
 class _RecommendationsScreenState extends State<RecommendationsScreen> {
   static List<String> _filtersOf(AppLocalizations l) => [
@@ -208,12 +208,12 @@ class _Hero extends StatelessWidget {
     return Container(
       height: 150,
       decoration: BoxDecoration(
-        color: VipColors.cream,
+        color: VipColors.plateBg,
         borderRadius: BorderRadius.circular(8),
         border: Border.all(color: VipColors.goldA(0.55)),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.25),
+            color: VipColors.shadow,
             blurRadius: 24,
             spreadRadius: -6,
             offset: const Offset(0, 8),
@@ -389,10 +389,10 @@ class _FilterChip extends StatelessWidget {
         height: 32,
         padding: const EdgeInsets.symmetric(horizontal: 10),
         decoration: BoxDecoration(
-          color: selected ? VipColors.gold : VipColors.goldA(0.16),
+          color: selected ? VipColors.action : VipColors.goldA(0.16),
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
-            color: selected ? VipColors.gold : VipColors.borderDefault,
+            color: selected ? VipColors.action : VipColors.borderDefault,
           ),
         ),
         child: Center(
@@ -402,7 +402,7 @@ class _FilterChip extends StatelessWidget {
             style: body(
               size: 12,
               weight: FontWeight.w800,
-              color: selected ? VipColors.ink : VipColors.textSecondary,
+              color: selected ? VipColors.onAction : VipColors.textSecondary,
             ),
             child: Text(label),
           ),
@@ -496,11 +496,11 @@ class _GoldAction extends StatelessWidget {
         height: 54,
         padding: const EdgeInsets.symmetric(horizontal: 12),
         decoration: BoxDecoration(
-          color: VipColors.gold,
+          color: VipColors.action,
           borderRadius: BorderRadius.circular(14),
           boxShadow: [
             BoxShadow(
-              color: VipColors.gold.withValues(alpha: 0.18),
+              color: VipColors.action.withValues(alpha: 0.18),
               blurRadius: 18,
               offset: const Offset(0, 6),
             ),
@@ -519,7 +519,7 @@ class _GoldAction extends StatelessWidget {
                   style: body(
                     size: 16,
                     weight: FontWeight.w800,
-                    color: VipColors.ink,
+                    color: VipColors.onAction,
                   ),
                 ),
               ),
@@ -528,9 +528,9 @@ class _GoldAction extends StatelessWidget {
                 width: 18,
                 height: 18,
                 child: busy
-                    ? const CircularProgressIndicator(
+                    ? CircularProgressIndicator(
                         strokeWidth: 2,
-                        color: VipColors.ink,
+                        color: VipColors.onAction,
                       )
                     : const VipIcon('c_download', size: 18),
               ),
@@ -573,7 +573,7 @@ class _OutlineButton extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 8),
-              const VipIcon('send', size: 18, color: VipColors.goldAccent),
+              VipIcon('send', size: 18, color: VipColors.goldAccent),
             ],
           ),
         ),

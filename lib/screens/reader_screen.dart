@@ -22,7 +22,7 @@ class ReaderScreen extends StatefulWidget {
 
 class _ReaderScreenState extends State<ReaderScreen> {
   static const _total = 120;
-  static const _navy = Color(0xFF182848);
+  static const _navy = VipColors.navy;
 
   int _page = 3; // Figma opens on page 3
   bool _forward = true;
@@ -144,11 +144,11 @@ class _ReaderScreenState extends State<ReaderScreen> {
       child: Container(
         clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(
-          color: VipColors.cream,
+          color: VipColors.plateBg,
           borderRadius: BorderRadius.circular(10),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withValues(alpha: 0.25),
+              color: VipColors.shadow,
               blurRadius: 24,
               spreadRadius: -6,
               offset: const Offset(0, 8),
@@ -226,7 +226,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
                 borderRadius: BorderRadius.circular(1),
                 child: Stack(
                   children: [
-                    const Positioned.fill(
+                    Positioned.fill(
                       child: ColoredBox(color: VipColors.borderSubtle),
                     ),
                     Positioned.fill(

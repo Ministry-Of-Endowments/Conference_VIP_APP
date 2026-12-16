@@ -308,11 +308,10 @@ class _OpsInquiryScreenState extends State<OpsInquiryScreen> {
           PositionedDirectional(
             end: -40,
             top: topPad + 180,
-            child: const IgnorePointer(
-              child: Opacity(
-                opacity: 0.6,
-                child: VipIcon('lattice', size: 470),
-              ),
+            child: const LatticeMotif(
+              size: 470,
+              lightOpacity: 0.07,
+              darkOpacity: 0.6,
             ),
           ),
           PositionedDirectional(
@@ -417,7 +416,7 @@ class _Header extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: EdgeInsetsDirectional.only(top: topPad),
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         color: VipColors.surfaceCard,
         border: Border(bottom: BorderSide(color: VipColors.borderSubtle)),
       ),
@@ -430,7 +429,7 @@ class _Header extends StatelessWidget {
               top: 27,
               child: PressScale(
                 onTap: () => Navigator.of(context).maybePop(),
-                child: const VipIcon('back', size: 22),
+                child: const BackIcon(),
               ),
             ),
             PositionedDirectional(
@@ -596,7 +595,7 @@ class _Bubble extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final inc = msg.incoming;
-    final fg = inc ? VipColors.textPrimary : VipColors.ink;
+    final fg = inc ? VipColors.textPrimary : VipColors.onAction;
     return Align(
       alignment: inc
           ? AlignmentDirectional.centerStart
@@ -610,7 +609,7 @@ class _Bubble extends StatelessWidget {
           inc ? 7 : 8,
         ),
         decoration: BoxDecoration(
-          color: inc ? VipColors.surfaceCard : VipColors.gold,
+          color: inc ? VipColors.surfaceCard : VipColors.action,
           border: inc ? Border.all(color: VipColors.borderSubtle) : null,
           borderRadius: BorderRadiusDirectional.only(
             topEnd: const Radius.circular(18),
@@ -642,7 +641,7 @@ class _Bubble extends StatelessWidget {
                 size: 10,
                 color: inc
                     ? VipColors.textMuted
-                    : VipColors.ink.withValues(alpha: 0.7),
+                    : VipColors.onAction.withValues(alpha: 0.7),
               ),
             ),
           ],
@@ -863,7 +862,7 @@ class _Composer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         color: VipColors.surfaceCard,
         border: Border(top: BorderSide(color: VipColors.borderSubtle)),
       ),
@@ -898,7 +897,7 @@ class _Composer extends StatelessWidget {
                       end: 15,
                     ),
                     decoration: BoxDecoration(
-                      color: VipColors.bgBase,
+                      color: VipColors.fieldBg,
                       borderRadius: BorderRadius.circular(23),
                       border: Border.all(
                         color: active
@@ -940,7 +939,7 @@ class _Composer extends StatelessWidget {
                       height: 44,
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
-                        color: VipColors.gold,
+                        color: VipColors.action,
                         shape: BoxShape.circle,
                         boxShadow: [
                           if (active)

@@ -36,7 +36,8 @@ class GuestProfile {
 }
 
 /// Tokens and profile for this run of the app. Kept in memory only: the
-/// guest signs in again after the app is closed.
+/// guest signs in again after the app is closed, with the password or with
+/// the fingerprint (see BiometricLogin).
 class Session {
   Session._();
 

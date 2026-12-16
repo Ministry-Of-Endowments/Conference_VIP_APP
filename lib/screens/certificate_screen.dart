@@ -13,7 +13,7 @@ class CertificateScreen extends StatefulWidget {
   State<CertificateScreen> createState() => _CertificateScreenState();
 }
 
-const _navy = Color(0xFF182848);
+const _navy = VipColors.navy;
 
 class _CertificateScreenState extends State<CertificateScreen> {
   bool _downloading = false;
@@ -185,11 +185,11 @@ class _CertificateState extends State<_Certificate>
     return Container(
       height: 460,
       decoration: BoxDecoration(
-        color: VipColors.cream,
+        color: VipColors.plateBg,
         borderRadius: BorderRadius.circular(6),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.25),
+            color: VipColors.shadow,
             blurRadius: 24,
             spreadRadius: -6,
             offset: const Offset(0, 8),
@@ -221,9 +221,7 @@ class _CertificateState extends State<_Certificate>
             end: 0,
             start: 0,
             top: 160,
-            child: Center(
-              child: IgnorePointer(child: VipIcon('lattice', size: 200)),
-            ),
+            child: Center(child: LatticeMotif(size: 200, lightOpacity: 0.12)),
           ),
           // Council logo (58 wide) and Awqaf letterhead (56) at y 24, 8 apart.
           PositionedDirectional(
@@ -457,11 +455,11 @@ class _GoldAction extends StatelessWidget {
         height: 54,
         padding: const EdgeInsets.symmetric(horizontal: 12),
         decoration: BoxDecoration(
-          color: VipColors.gold,
+          color: VipColors.action,
           borderRadius: BorderRadius.circular(14),
           boxShadow: [
             BoxShadow(
-              color: VipColors.gold.withValues(alpha: 0.18),
+              color: VipColors.action.withValues(alpha: 0.18),
               blurRadius: 18,
               offset: const Offset(0, 6),
             ),
@@ -480,7 +478,7 @@ class _GoldAction extends StatelessWidget {
                   style: body(
                     size: 16,
                     weight: FontWeight.w800,
-                    color: VipColors.ink,
+                    color: VipColors.onAction,
                   ),
                 ),
               ),
@@ -489,9 +487,9 @@ class _GoldAction extends StatelessWidget {
                 width: 18,
                 height: 18,
                 child: busy
-                    ? const CircularProgressIndicator(
+                    ? CircularProgressIndicator(
                         strokeWidth: 2,
-                        color: VipColors.ink,
+                        color: VipColors.onAction,
                       )
                     : const VipIcon('c_download', size: 18),
               ),
@@ -534,7 +532,7 @@ class _OutlineButton extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 8),
-              const VipIcon('send', size: 18, color: VipColors.goldAccent),
+              VipIcon('send', size: 18, color: VipColors.goldAccent),
             ],
           ),
         ),

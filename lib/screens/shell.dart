@@ -1,5 +1,8 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
+import '../app/biometric_prompt.dart';
 import '../app/locale.dart';
 import '../app/theme.dart';
 import '../app/widgets.dart';
@@ -18,6 +21,24 @@ class VipShell extends StatefulWidget {
 
 class _VipShellState extends State<VipShell> {
   int _index = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    // The shell opens right after a sign-in: let it fade in, then offer the
+    // fingerprint (only the first time).
+    _offer = Timer(const Duration(milliseconds: 900), () {
+      if (mounted) offerBiometricLogin(context);
+    });
+  }
+
+  late final Timer _offer;
+
+  @override
+  void dispose() {
+    _offer.cancel();
+    super.dispose();
+  }
 
   List<(String, String)> _items(BuildContext context) => [
     ('nav_home', context.l10n.navHome),

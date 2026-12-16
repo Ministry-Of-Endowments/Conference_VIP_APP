@@ -90,13 +90,14 @@ class _GuestChatScreenState extends State<GuestChatScreen> {
     // Spacing follows Figma 38: eyebrow y 64, title y 80, threads card y 144,
     // note y 412; content 16 from the edges, headings 20.
     return Scaffold(
-      body: SafeArea(
+      body: VipHeaderBand(
+        height: 180,
         child: Stack(
           children: [
             const PositionedDirectional(
               start: -120,
               top: -150,
-              child: IgnorePointer(child: VipIcon('lattice', size: 340)),
+              child: LatticeMotif(size: 340, lightOpacity: 0.13),
             ),
             Column(
               children: [
@@ -182,7 +183,7 @@ class _GuestChatScreenState extends State<GuestChatScreen> {
                               height: 74,
                               child: Stack(
                                 children: [
-                                  const PositionedDirectional(
+                                  PositionedDirectional(
                                     start: 16,
                                     top: 14,
                                     child: VipIcon(
@@ -251,7 +252,7 @@ class _ThreadRow extends StatelessWidget {
         height: divider && !last ? 84 : 83,
         decoration: BoxDecoration(
           border: divider
-              ? const Border(top: BorderSide(color: VipColors.borderSubtle))
+              ? Border(top: BorderSide(color: VipColors.borderSubtle))
               : null,
         ),
         child: Stack(
@@ -413,7 +414,11 @@ class _UnreadBadgeState extends State<_UnreadBadge>
       ),
       child: Text(
         label,
-        style: body(size: 11, weight: FontWeight.w800, color: VipColors.ink),
+        style: body(
+          size: 11,
+          weight: FontWeight.w800,
+          color: VipColors.onAction,
+        ),
       ),
     );
   }

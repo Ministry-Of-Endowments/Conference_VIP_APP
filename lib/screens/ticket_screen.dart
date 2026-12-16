@@ -44,11 +44,13 @@ class _TicketScreenState extends State<TicketScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: SafeArea(
+      body: VipHeaderBand(
+        height: 66,
         child: Column(
           children: [
             VipTopBar(
               title: context.l10n.ticketTitle,
+              accentBack: true,
               trailing: PressScale(
                 onTap: () =>
                     Navigator.of(context).push(vipRoute(const MapScreen())),
@@ -129,6 +131,7 @@ class _TicketScreenState extends State<TicketScreen>
   }
 }
 
+/// Figma keeps the ticket dark in both modes.
 class _TicketCard extends StatelessWidget {
   const _TicketCard({required this.scan});
 
@@ -140,12 +143,12 @@ class _TicketCard extends StatelessWidget {
       height: 450.5,
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        color: VipColors.surfaceCard,
+        color: VipPalette.dark.surfaceCard,
         borderRadius: BorderRadius.circular(28),
         border: Border.all(color: VipColors.goldA(0.55)),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.25),
+            color: VipColors.shadow,
             blurRadius: 24,
             spreadRadius: -6,
             offset: const Offset(0, 8),
@@ -181,7 +184,11 @@ class _TicketCard extends StatelessWidget {
                     fit: BoxFit.scaleDown,
                     child: Text(
                       Persona.fullName,
-                      style: display(size: 26, height: 1.3),
+                      style: display(
+                        size: 26,
+                        height: 1.3,
+                        color: VipPalette.dark.textPrimary,
+                      ),
                     ),
                   ),
                 ),
@@ -189,7 +196,7 @@ class _TicketCard extends StatelessWidget {
                   height: 30.75,
                   child: Text(
                     '${Persona.roleShort} · ${Persona.country}',
-                    style: body(size: 13, color: VipColors.textTertiary),
+                    style: body(size: 13, color: VipPalette.dark.textTertiary),
                   ),
                 ),
                 // QR panel with a light sweep that scans back and forth.
@@ -248,7 +255,10 @@ class _TicketCard extends StatelessWidget {
                       alignment: Alignment.topCenter,
                       child: Text(
                         context.l10n.ticketShowAtGate(Persona.invitation),
-                        style: body(size: 12, color: VipColors.textTertiary),
+                        style: body(
+                          size: 12,
+                          color: VipPalette.dark.textTertiary,
+                        ),
                       ),
                     ),
                   ),
@@ -314,8 +324,8 @@ class _SeatCell extends StatelessWidget {
       child: Container(
         decoration: BoxDecoration(
           border: divider
-              ? const Border.symmetric(
-                  vertical: BorderSide(color: VipColors.borderSubtle),
+              ? Border.symmetric(
+                  vertical: BorderSide(color: VipPalette.dark.borderSubtle),
                 )
               : null,
         ),
@@ -327,7 +337,7 @@ class _SeatCell extends StatelessWidget {
               height: 15.25,
               child: Text(
                 label,
-                style: body(size: 11, color: VipColors.textTertiary),
+                style: body(size: 11, color: VipPalette.dark.textTertiary),
               ),
             ),
             Text(
@@ -335,7 +345,9 @@ class _SeatCell extends StatelessWidget {
               style: body(
                 size: accent ? 16 : 16,
                 weight: FontWeight.w800,
-                color: accent ? VipColors.goldAccent : VipColors.textPrimary,
+                color: accent
+                    ? VipPalette.dark.goldAccent
+                    : VipPalette.dark.textPrimary,
               ),
             ),
           ],
@@ -365,7 +377,7 @@ class _Organizer extends StatelessWidget {
               ),
               const SizedBox(width: 14),
               Image.asset(
-                'assets/images/logo_council.png',
+                councilLogo,
                 width: 64,
                 height: 57.29,
                 fit: BoxFit.contain,
@@ -419,7 +431,7 @@ class _AddedStateState extends State<_AddedState>
       width: double.infinity,
       alignment: Alignment.center,
       decoration: BoxDecoration(
-        color: VipColors.success.withValues(alpha: 0.14),
+        color: VipColors.successTint,
         borderRadius: BorderRadius.circular(14),
         border: Border.all(color: VipColors.success.withValues(alpha: 0.5)),
       ),
@@ -428,7 +440,7 @@ class _AddedStateState extends State<_AddedState>
         children: [
           ScaleTransition(
             scale: CurvedAnimation(parent: _c, curve: Curves.elasticOut),
-            child: const Icon(
+            child: Icon(
               Icons.check_circle_rounded,
               color: VipColors.success,
               size: 22,
@@ -462,7 +474,7 @@ class _DashPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final p = Paint()
-      ..color = VipColors.borderStrong
+      ..color = VipPalette.dark.borderStrong
       ..strokeWidth = 1;
     for (double x = 0; x < size.width; x += 6) {
       canvas.drawLine(Offset(x, 0.5), Offset(x + 3, 0.5), p);

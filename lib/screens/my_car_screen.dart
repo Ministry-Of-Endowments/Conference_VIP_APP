@@ -63,9 +63,7 @@ class MyCarScreen extends StatelessWidget {
                                       padding: const EdgeInsets.only(top: 10),
                                       child: GoldChip(
                                         label: l.myCarWaitingChip,
-                                        color: VipColors.success.withValues(
-                                          alpha: 0.14,
-                                        ),
+                                        color: VipColors.successTint,
                                         textColor: VipColors.success,
                                       ),
                                     ),
@@ -156,7 +154,7 @@ BoxDecoration _cardDecoration({
   border: Border.all(color: border),
   boxShadow: [
     BoxShadow(
-      color: Colors.black.withValues(alpha: 0.25),
+      color: VipColors.shadow,
       blurRadius: 24,
       spreadRadius: -6,
       offset: const Offset(0, 8),
@@ -243,7 +241,7 @@ class _Plate extends StatelessWidget {
       height: 44,
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        color: VipColors.cream,
+        color: VipColors.plateBg,
         borderRadius: BorderRadius.circular(8),
       ),
       foregroundDecoration: BoxDecoration(
@@ -351,7 +349,7 @@ class _DriverCard extends StatelessWidget {
             top: 22,
             child: _RoundButton(
               icon: 'a_phone_ink',
-              color: VipColors.gold,
+              color: VipColors.action,
               onTap: onCall,
             ),
           ),

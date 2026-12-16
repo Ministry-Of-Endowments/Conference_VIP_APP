@@ -253,7 +253,7 @@ class _IdCard extends StatelessWidget {
         border: Border.all(color: VipColors.goldA(0.35)),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.25),
+            color: VipColors.shadow,
             blurRadius: 24,
             spreadRadius: -6,
             offset: const Offset(0, 8),
@@ -338,7 +338,7 @@ class _IdCard extends StatelessWidget {
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(8),
               ),
-              child: const VipIcon('qr_id', size: 28),
+              child: const VipIcon('qr_id', size: 28, color: VipColors.ink),
             ),
           ),
           PositionedDirectional(
@@ -408,7 +408,7 @@ class _ContactRow extends StatelessWidget {
       child: Stack(
         children: [
           if (!first)
-            const Positioned(
+            Positioned(
               left: 16,
               right: 16,
               top: 0,

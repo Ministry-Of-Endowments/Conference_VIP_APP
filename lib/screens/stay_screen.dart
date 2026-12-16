@@ -224,7 +224,7 @@ class _KeyCardState extends State<_KeyCard>
         border: Border.all(color: VipColors.goldA(0.35)),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.25),
+            color: VipColors.shadow,
             blurRadius: 24,
             spreadRadius: -6,
             offset: const Offset(0, 8),
@@ -321,11 +321,11 @@ class _KeyCardState extends State<_KeyCard>
             top: 19,
             child: GoldChip(
               label: context.l10n.stayCheckedIn,
-              color: VipColors.success.withValues(alpha: 0.14),
+              color: VipColors.successTint,
               textColor: VipColors.success,
             ),
           ),
-          const Positioned(
+          Positioned(
             left: 15,
             right: 15,
             top: 149,
@@ -503,11 +503,11 @@ class _Reception extends StatelessWidget {
                   width: 40,
                   height: 40,
                   alignment: Alignment.center,
-                  decoration: const BoxDecoration(
-                    color: VipColors.gold,
+                  decoration: BoxDecoration(
+                    color: VipColors.action,
                     shape: BoxShape.circle,
                   ),
-                  child: const VipIcon('phone', size: 20, color: VipColors.ink),
+                  child: VipIcon('phone', size: 20, color: VipColors.onAction),
                 ),
               ),
             ),

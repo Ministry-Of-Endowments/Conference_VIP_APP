@@ -556,7 +556,7 @@ class _GiftCardState extends State<_GiftCard>
                   width: 44,
                   height: 60,
                   decoration: BoxDecoration(
-                    color: const Color(0xFF182848),
+                    color: VipColors.navy,
                     borderRadius: BorderRadius.circular(3),
                   ),
                   clipBehavior: Clip.antiAlias,

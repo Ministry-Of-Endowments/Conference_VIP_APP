@@ -3013,6 +3013,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Lounge & Prayer'**
   String get mapLounge;
+
+  /// No description provided for @accountMenuLightMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Light Mode'**
+  String get accountMenuLightMode;
+
+  /// No description provided for @bioFingerprint.
+  ///
+  /// In en, this message translates to:
+  /// **'fingerprint'**
+  String get bioFingerprint;
+
+  /// No description provided for @bioFaceId.
+  ///
+  /// In en, this message translates to:
+  /// **'Face ID'**
+  String get bioFaceId;
+
+  /// No description provided for @bioLogin.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with {method}'**
+  String bioLogin(String method);
+
+  /// No description provided for @bioPromptTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on {method} sign-in?'**
+  String bioPromptTitle(String method);
+
+  /// No description provided for @bioPromptBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Next time you can sign in with your {method} instead of typing your password. You can turn it off at any time in My Account.'**
+  String bioPromptBody(String method);
+
+  /// No description provided for @bioEnable.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on'**
+  String get bioEnable;
+
+  /// No description provided for @bioNotNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get bioNotNow;
+
+  /// No description provided for @bioReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm it is you to sign in'**
+  String get bioReason;
+
+  /// No description provided for @bioEnabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign-in with {method} is on'**
+  String bioEnabled(String method);
+
+  /// No description provided for @bioDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign-in with {method} is off'**
+  String bioDisabled(String method);
+
+  /// No description provided for @bioExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'To keep your account safe, please sign in with your password this time.'**
+  String get bioExpired;
+
+  /// No description provided for @bioLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many failed attempts. Unlock your phone with its passcode, then try again.'**
+  String get bioLocked;
+
+  /// No description provided for @bioFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'We could not confirm your identity. Try again or use your password.'**
+  String get bioFailed;
 }
 
 class _AppLocalizationsDelegate

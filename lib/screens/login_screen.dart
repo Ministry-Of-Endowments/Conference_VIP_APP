@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 
 import '../api/api_client.dart';
 import '../api/api_config.dart';
+import '../api/biometric_login.dart';
 import '../app/locale.dart';
 import '../app/theme.dart';
 import '../app/widgets.dart';
@@ -18,7 +19,11 @@ import 'shell.dart';
 /// 6-digit code; the API has no code sign-in yet, so the second field is a
 /// password.
 class LoginScreen extends StatefulWidget {
-  const LoginScreen({super.key});
+  const LoginScreen({super.key, this.askBiometric = false});
+
+  /// Asks for the fingerprint at once, if it is on. Used when the app opens,
+  /// not after a sign-out.
+  final bool askBiometric;
 
   @override
   State<LoginScreen> createState() => _LoginScreenState();
@@ -37,6 +42,23 @@ class _LoginScreenState extends State<LoginScreen>
   bool _hidden = true;
   bool _busy = false;
   String? _error;
+
+  /// Set when the guest can sign in with the fingerprint.
+  BiometricKind _biometric = BiometricKind.none;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadBiometric();
+  }
+
+  Future<void> _loadBiometric() async {
+    if (!await BiometricLogin.canSignIn()) return;
+    final kind = await BiometricLogin.kind();
+    if (!mounted) return;
+    setState(() => _biometric = kind);
+    if (widget.askBiometric) _submitBiometric();
+  }
 
   @override
   void dispose() {
@@ -78,7 +100,38 @@ class _LoginScreenState extends State<LoginScreen>
       _fail(e.message);
       return;
     }
+    await BiometricLogin.onPasswordSignIn();
     if (!mounted) return;
+    _enter();
+  }
+
+  Future<void> _submitBiometric() async {
+    if (_busy) return;
+    FocusScope.of(context).unfocus();
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    final l = context.l10n;
+    try {
+      final result = await BiometricLogin.signIn(l);
+      if (!mounted) return;
+      if (result == BiometricResult.ok) return _enter();
+      setState(() => _busy = false);
+      final message = result.message(l);
+      if (message != null) _fail(message);
+    } on ApiException catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _busy = false;
+        // The stored token has ended: only the password works now.
+        if (e.statusCode == 401) _biometric = BiometricKind.none;
+      });
+      _fail(e.message);
+    }
+  }
+
+  void _enter() {
     setState(() => _busy = false);
     Navigator.of(context).pushReplacement(
       PageRouteBuilder(
@@ -126,12 +179,12 @@ class _LoginScreenState extends State<LoginScreen>
   }
 
   Widget _sheet(BuildContext context) {
-    // Figma sheet: 390 wide, 28 top radius, gold hairline on top; content
+    // Dark in both modes. Figma sheet: 390 wide, 28 top radius, gold hairline on top; content
     // 20 from the edges.
     return Container(
       width: double.infinity,
       decoration: BoxDecoration(
-        color: VipColors.surfaceCard,
+        color: VipPalette.dark.surfaceCard,
         borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
         border: Border(top: BorderSide(color: VipColors.goldA(0.35))),
       ),
@@ -144,7 +197,11 @@ class _LoginScreenState extends State<LoginScreen>
           children: [
             Text(
               context.l10n.loginTitle,
-              style: body(size: 16, weight: FontWeight.w800),
+              style: body(
+                size: 16,
+                weight: FontWeight.w800,
+                color: VipPalette.dark.textPrimary,
+              ),
             ),
             const SizedBox(height: 14),
             _Label(context.l10n.loginUsernameLabel),
@@ -189,7 +246,11 @@ class _LoginScreenState extends State<LoginScreen>
                   onTap: () => setState(() => _hidden = !_hidden),
                   child: Padding(
                     padding: const EdgeInsets.all(4),
-                    child: VipIcon(_hidden ? 'eye' : 'eye_off', size: 20),
+                    child: VipIcon(
+                      _hidden ? 'eye' : 'eye_off',
+                      size: 20,
+                      palette: VipPalette.dark,
+                    ),
                   ),
                 ),
               ),
@@ -207,12 +268,19 @@ class _LoginScreenState extends State<LoginScreen>
                         children: [
                           const Padding(
                             padding: EdgeInsetsDirectional.only(top: 1, end: 6),
-                            child: VipIcon('alert', size: 14),
+                            child: VipIcon(
+                              'alert',
+                              size: 14,
+                              palette: VipPalette.dark,
+                            ),
                           ),
                           Expanded(
                             child: Text(
                               _error!,
-                              style: body(size: 12, color: _danger),
+                              style: body(
+                                size: 12,
+                                color: VipPalette.dark.danger,
+                              ),
                             ),
                           ),
                         ],
@@ -220,11 +288,45 @@ class _LoginScreenState extends State<LoginScreen>
                     ),
             ),
             const SizedBox(height: 12),
-            GoldButton(
-              label: _busy
-                  ? context.l10n.loginChecking
-                  : context.l10n.loginButton,
-              onTap: _busy ? null : _submit,
+            Row(
+              children: [
+                Expanded(
+                  child: GoldButton(
+                    palette: VipPalette.dark,
+                    label: _busy
+                        ? context.l10n.loginChecking
+                        : context.l10n.loginButton,
+                    onTap: _busy ? null : _submit,
+                  ),
+                ),
+                if (_biometric != BiometricKind.none) ...[
+                  const SizedBox(width: 10),
+                  Semantics(
+                    button: true,
+                    label: context.l10n.bioLogin(
+                      _biometric.label(context.l10n),
+                    ),
+                    child: PressScale(
+                      onTap: _busy ? null : _submitBiometric,
+                      child: Container(
+                        width: 54,
+                        height: 54,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: VipColors.goldA(0.12),
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(color: VipColors.goldA(0.45)),
+                        ),
+                        child: VipIcon(
+                          _biometric.icon,
+                          size: 28,
+                          palette: VipPalette.dark,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ],
             ),
             const SizedBox(height: 22),
             Center(
@@ -237,13 +339,13 @@ class _LoginScreenState extends State<LoginScreen>
                     children: [
                       TextSpan(
                         text: '${context.l10n.loginNoCredentials} ',
-                        style: body(color: VipColors.textSecondary),
+                        style: body(color: VipPalette.dark.textSecondary),
                       ),
                       TextSpan(
                         text: context.l10n.loginContactUs,
                         style: body(
                           weight: FontWeight.w800,
-                          color: VipColors.goldAccent,
+                          color: VipPalette.dark.goldAccent,
                         ),
                       ),
                     ],
@@ -258,8 +360,6 @@ class _LoginScreenState extends State<LoginScreen>
     );
   }
 }
-
-const _danger = Color(0xFFF09A7A);
 
 /// Figma y values (frame 390 wide): language pill (20, 16), logos at 106,
 /// conference lines 232 / 253, title 281, tagline 330, date chip 374.
@@ -311,7 +411,7 @@ class _Brand extends StatelessWidget {
             child: GestureDetector(
               onLongPress: () => _editServer(context),
               child: Image.asset(
-                'assets/images/logo_council.png',
+                councilLogo,
                 width: 112,
                 height: 100,
                 fit: BoxFit.contain,
@@ -417,7 +517,7 @@ class _Label extends StatelessWidget {
       style: body(
         size: 12,
         weight: FontWeight.w700,
-        color: VipColors.textSecondary,
+        color: VipPalette.dark.textSecondary,
       ),
     );
   }
@@ -463,10 +563,10 @@ class _Field extends StatelessWidget {
       height: 52,
       padding: const EdgeInsetsDirectional.only(start: 16, end: 12),
       decoration: BoxDecoration(
-        color: VipColors.bgBase,
+        color: VipPalette.dark.fieldBg,
         borderRadius: BorderRadius.circular(14),
         border: Border.all(
-          color: error ? _danger : VipColors.borderStrong,
+          color: error ? VipPalette.dark.danger : VipPalette.dark.borderStrong,
           width: error ? 1.5 : 1,
         ),
       ),
@@ -488,12 +588,12 @@ class _Field extends StatelessWidget {
               onChanged: onChanged,
               onSubmitted: onSubmitted,
               cursorColor: VipColors.gold,
-              style: body(size: 15),
+              style: body(size: 15, color: VipPalette.dark.textPrimary),
               decoration: InputDecoration(
                 isCollapsed: true,
                 border: InputBorder.none,
                 hintText: hint,
-                hintStyle: body(size: 15, color: VipColors.textMuted),
+                hintStyle: body(size: 15, color: VipPalette.dark.textMuted),
               ),
             ),
           ),

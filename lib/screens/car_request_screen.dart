@@ -63,7 +63,7 @@ class _CarRequestScreenState extends State<CarRequestScreen> {
                   height: 32,
                   padding: const EdgeInsetsDirectional.only(start: 15, end: 13),
                   decoration: BoxDecoration(
-                    color: VipColors.gold,
+                    color: VipColors.action,
                     borderRadius: BorderRadius.circular(16),
                     border: Border.all(color: VipColors.borderDefault),
                   ),
@@ -78,12 +78,12 @@ class _CarRequestScreenState extends State<CarRequestScreen> {
                             style: body(
                               size: 12,
                               weight: FontWeight.w800,
-                              color: VipColors.ink,
+                              color: VipColors.onAction,
                             ),
                           ),
                         ),
                       ),
-                      const VipIcon('file', size: 18, color: VipColors.ink),
+                      VipIcon('file', size: 18, color: VipColors.onAction),
                     ],
                   ),
                 ),
@@ -229,7 +229,7 @@ class _CarRequestScreenState extends State<CarRequestScreen> {
                                 end: 16,
                               ),
                               decoration: BoxDecoration(
-                                color: VipColors.bgBase,
+                                color: VipColors.fieldBg,
                                 border: Border.all(
                                   color: VipColors.borderDefault,
                                 ),
@@ -547,11 +547,11 @@ class _WhenPicker extends StatelessWidget {
               width: 66,
               height: 66,
               decoration: BoxDecoration(
-                color: selected == i ? VipColors.gold : VipColors.surfaceCard,
+                color: selected == i ? VipColors.action : VipColors.surfaceCard,
                 borderRadius: BorderRadius.circular(18),
                 border: Border.all(
                   color: selected == i
-                      ? VipColors.gold
+                      ? VipColors.action
                       : VipColors.borderSubtle,
                 ),
               ),
@@ -580,7 +580,7 @@ class _WhenLabel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ink = selected ? VipColors.ink : null;
+    final ink = selected ? VipColors.onAction : null;
     final sub = body(size: 10, color: ink ?? VipColors.textTertiary);
     if (label.$2 != null) {
       // Number at y 7 (22px heading face), unit at y 41.
@@ -731,7 +731,7 @@ class _SeatChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bg = switch (tone) {
-      _SeatTone.solid => VipColors.gold,
+      _SeatTone.solid => VipColors.action,
       _SeatTone.gold => VipColors.goldA(0.35),
       _SeatTone.plain => Colors.transparent,
     };
@@ -762,7 +762,7 @@ class _SeatChip extends StatelessWidget {
               size: 10,
               weight: FontWeight.w800,
               color: tone == _SeatTone.solid
-                  ? VipColors.ink
+                  ? VipColors.onAction
                   : (filled ? VipColors.textPrimary : VipColors.textMuted),
             ),
           ),

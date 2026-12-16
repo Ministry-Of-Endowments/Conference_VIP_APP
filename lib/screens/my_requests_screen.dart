@@ -229,7 +229,7 @@ class _ActiveRequest extends StatelessWidget {
         border: Border.all(color: VipColors.goldA(0.35)),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.25),
+            color: VipColors.shadow,
             blurRadius: 24,
             spreadRadius: -6,
             offset: const Offset(0, 8),
@@ -262,7 +262,7 @@ class _ActiveRequest extends StatelessWidget {
             top: 15,
             child: GoldChip(
               label: l.myReqOnTheWay,
-              color: VipColors.success.withValues(alpha: 0.14),
+              color: VipColors.successTint,
               textColor: VipColors.success,
             ),
           ),
@@ -493,7 +493,7 @@ class _PastRequest extends StatelessWidget {
           border: Border.all(color: VipColors.borderSubtle),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withValues(alpha: 0.25),
+              color: VipColors.shadow,
               blurRadius: 24,
               spreadRadius: -6,
               offset: const Offset(0, 8),

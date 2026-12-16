@@ -79,7 +79,7 @@ class CarTrackingScreen extends StatelessWidget {
 }
 
 BoxShadow get _shadow => BoxShadow(
-  color: Colors.black.withValues(alpha: 0.25),
+  color: VipColors.shadow,
   blurRadius: 24,
   spreadRadius: -6,
   offset: const Offset(0, 8),
@@ -133,7 +133,7 @@ class _MapCardState extends State<_MapCard> with TickerProviderStateMixin {
       height: 330,
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        color: VipColors.bgBase,
+        color: VipColors.bgInset,
         borderRadius: BorderRadius.circular(26),
         boxShadow: [_shadow],
       ),
@@ -214,7 +214,7 @@ class _MapCardState extends State<_MapCard> with TickerProviderStateMixin {
                   width: 36,
                   height: 36,
                   alignment: Alignment.center,
-                  decoration: const BoxDecoration(
+                  decoration: BoxDecoration(
                     color: VipColors.success,
                     shape: BoxShape.circle,
                   ),
@@ -375,7 +375,7 @@ class _EtaCardState extends State<_EtaCard>
             top: 17,
             child: GoldChip(
               label: l.carTrackOnTheWay,
-              color: VipColors.success.withValues(alpha: 0.14),
+              color: VipColors.successTint,
               textColor: VipColors.success,
             ),
           ),
@@ -516,7 +516,7 @@ class _DriverCard extends StatelessWidget {
             top: 15,
             child: _RoundButton(
               icon: 'a_phone_ink',
-              color: VipColors.gold,
+              color: VipColors.action,
               onTap: onCall,
             ),
           ),

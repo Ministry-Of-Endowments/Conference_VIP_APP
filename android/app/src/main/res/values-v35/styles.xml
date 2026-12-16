@@ -2,16 +2,20 @@
 <resources>
     <!-- Android 15+: keep the app out from under the status and navigation bars,
          so bottom buttons never sit behind the 3-button navigation bar. -->
-    <style name="LaunchTheme" parent="@android:style/Theme.Light.NoTitleBar">
+    <style name="LaunchTheme" parent="Theme.AppCompat.Light.NoActionBar">
         <item name="android:windowBackground">@drawable/launch_background</item>
         <item name="android:windowOptOutEdgeToEdgeEnforcement">true</item>
-        <item name="android:navigationBarColor">#0A1222</item>
-        <item name="android:statusBarColor">#0A1222</item>
+        <item name="android:navigationBarColor">#F8F5EE</item>
+        <item name="android:statusBarColor">#F8F5EE</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
     </style>
-    <style name="NormalTheme" parent="@android:style/Theme.Light.NoTitleBar">
+    <style name="NormalTheme" parent="Theme.AppCompat.Light.NoActionBar">
         <item name="android:windowBackground">?android:colorBackground</item>
         <item name="android:windowOptOutEdgeToEdgeEnforcement">true</item>
-        <item name="android:navigationBarColor">#0A1222</item>
-        <item name="android:statusBarColor">#0A1222</item>
+        <item name="android:navigationBarColor">#F8F5EE</item>
+        <item name="android:statusBarColor">#F8F5EE</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
     </style>
 </resources>

@@ -235,7 +235,7 @@ class _TeamOrbitState extends State<_TeamOrbit>
                   ),
                   child: Text(
                     Persona.coordinatorInitial,
-                    style: display(size: 26.4, color: VipColors.ink),
+                    style: display(size: 26.4, color: VipColors.onAction),
                   ),
                 ),
               ),
@@ -272,7 +272,7 @@ class _TeamOrbitState extends State<_TeamOrbit>
                 top: 4,
                 child: GoldChip(
                   label: l.teamAvailableNow,
-                  color: VipColors.success.withValues(alpha: 0.14),
+                  color: VipColors.successTint,
                   textColor: VipColors.success,
                 ),
               ),
@@ -329,10 +329,10 @@ class _OrbitPainter extends CustomPainter {
 
 /// 40 avatar with a gold-tinted fill and initial (Figma "avatar").
 class _Avatar extends StatelessWidget {
-  const _Avatar({required this.initial, this.base = VipColors.bgBase});
+  const _Avatar({required this.initial, this.base});
 
   final String initial;
-  final Color base;
+  final Color? base;
 
   @override
   Widget build(BuildContext context) {
@@ -342,7 +342,10 @@ class _Avatar extends StatelessWidget {
       alignment: Alignment.center,
       decoration: BoxDecoration(
         // Opaque so the orbit line does not run through the avatar.
-        color: Color.alphaBlend(VipColors.goldA(0.08), base),
+        color: Color.alphaBlend(
+          VipColors.goldA(0.08),
+          base ?? VipColors.bgBase,
+        ),
         shape: BoxShape.circle,
         border: Border.all(color: VipColors.goldA(0.45)),
       ),
@@ -406,7 +409,7 @@ class _CoordinatorCard extends StatelessWidget {
         border: Border.all(color: VipColors.goldA(0.35)),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.25),
+            color: VipColors.shadow,
             blurRadius: 24,
             spreadRadius: -6,
             offset: const Offset(0, 8),
@@ -442,8 +445,8 @@ class _CoordinatorCard extends StatelessWidget {
             top: 15,
             child: _RoundAction(
               icon: 'phone',
-              fill: VipColors.gold,
-              iconColor: VipColors.ink,
+              fill: VipColors.action,
+              iconColor: VipColors.onAction,
               onTap: onCall,
             ),
           ),

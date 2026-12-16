@@ -14,6 +14,7 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await ApiConfig.load();
   await AppLocale.load();
+  await AppTheme.load();
   runApp(const VipApp());
 }
 
@@ -29,7 +30,7 @@ class VipApp extends StatelessWidget {
       builder: (context, locale, _) => MaterialApp(
         onGenerateTitle: (context) => context.l10n.appTitle,
         debugShowCheckedModeBanner: false,
-        theme: buildVipTheme(),
+        builder: (context, child) => VipThemeScope(child: child!),
         locale: locale,
         supportedLocales: AppLocale.supported,
         localizationsDelegates: const [
@@ -66,7 +67,7 @@ class _SplashState extends State<_Splash> with SingleTickerProviderStateMixin {
         Navigator.of(context).pushReplacement(
           PageRouteBuilder(
             transitionDuration: const Duration(milliseconds: 500),
-            pageBuilder: (_, _, _) => const LoginScreen(),
+            pageBuilder: (_, _, _) => const LoginScreen(askBiometric: true),
             transitionsBuilder: (_, a, __, child) =>
                 FadeTransition(opacity: a, child: child),
           ),

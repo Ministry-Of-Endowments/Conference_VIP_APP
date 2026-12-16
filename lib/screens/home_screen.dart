@@ -163,7 +163,7 @@ class _TopRow extends StatelessWidget {
           ),
           const SizedBox(width: 4),
           Image.asset(
-            'assets/images/logo_council.png',
+            councilLogo,
             width: 52,
             height: 46.5,
             fit: BoxFit.contain,
@@ -294,7 +294,7 @@ class _NextSessionHeroState extends State<_NextSessionHero> {
               border: Border.all(color: VipColors.goldA(0.35)),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.25),
+                  color: VipColors.shadow,
                   blurRadius: 24,
                   spreadRadius: -6,
                   offset: const Offset(0, 8),
@@ -323,7 +323,9 @@ class _NextSessionHeroState extends State<_NextSessionHero> {
                         painter: RingPainter(
                           progress: value,
                           color: VipColors.gold,
-                          track: VipColors.borderStrong,
+                          track: AppTheme.isLight
+                              ? VipColors.goldA(0.16)
+                              : VipColors.borderStrong,
                         ),
                         child: Center(
                           child: TweenAnimationBuilder<int>(
@@ -409,7 +411,7 @@ class _NextSessionHeroState extends State<_NextSessionHero> {
                         end: 18,
                       ),
                       decoration: BoxDecoration(
-                        color: VipColors.gold,
+                        color: VipColors.action,
                         borderRadius: BorderRadius.circular(17),
                       ),
                       child: Row(
@@ -426,7 +428,7 @@ class _NextSessionHeroState extends State<_NextSessionHero> {
                                   style: body(
                                     size: 12,
                                     weight: FontWeight.w800,
-                                    color: VipColors.ink,
+                                    color: VipColors.onAction,
                                   ),
                                 ),
                               ),
@@ -788,7 +790,7 @@ class _CarTile extends StatelessWidget {
                 top: 40,
                 child: GoldChip(
                   label: context.l10n.homeCarWaiting,
-                  color: Color(0x248FC46A),
+                  color: VipColors.successTint,
                   textColor: VipColors.success,
                 ),
               ),
@@ -800,7 +802,7 @@ class _CarTile extends StatelessWidget {
                   height: 32,
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
-                    color: VipColors.textPrimary,
+                    color: VipColors.plateBg,
                     borderRadius: BorderRadius.circular(6),
                     border: Border.all(color: VipColors.borderStrong),
                   ),

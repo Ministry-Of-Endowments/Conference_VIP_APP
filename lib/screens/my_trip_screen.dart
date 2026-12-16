@@ -186,7 +186,7 @@ class _BoardingPassState extends State<_BoardingPass>
         border: Border.all(color: VipColors.goldA(0.35)),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.25),
+            color: VipColors.shadow,
             blurRadius: 24,
             spreadRadius: -6,
             offset: const Offset(0, 8),
@@ -221,7 +221,7 @@ class _BoardingPassState extends State<_BoardingPass>
                 top: 15,
                 child: GoldChip(
                   label: l10n.tripConfirmed,
-                  color: VipColors.success.withValues(alpha: 0.14),
+                  color: VipColors.successTint,
                   textColor: VipColors.success,
                 ),
               ),
@@ -375,10 +375,7 @@ class _Notch extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     width: 24,
     height: 24,
-    decoration: const BoxDecoration(
-      color: VipColors.bgBase,
-      shape: BoxShape.circle,
-    ),
+    decoration: BoxDecoration(color: VipColors.bgBase, shape: BoxShape.circle),
   );
 }
 
@@ -461,15 +458,15 @@ class _BarcodePainter extends CustomPainter {
     if (p > 0 && p < 1) {
       final x = size.width * (rtl ? 1 - p : p);
       final glow = Rect.fromLTWH(x - 18, -3, 36, size.height + 6);
+      final light = AppTheme.isLight;
+      final glowColor = light ? VipColors.gold : VipColors.goldAccent;
+      // Fading through transparent black would leave a grey smudge on light.
+      final edge = light ? glowColor.withValues(alpha: 0) : Colors.transparent;
       canvas.drawRect(
         glow,
         Paint()
           ..shader = LinearGradient(
-            colors: [
-              Colors.transparent,
-              VipColors.goldAccent.withValues(alpha: 0.35),
-              Colors.transparent,
-            ],
+            colors: [edge, glowColor.withValues(alpha: 0.35), edge],
           ).createShader(glow),
       );
     }
@@ -520,7 +517,7 @@ class _ArrivalTimelineState extends State<_ArrivalTimeline>
         clipBehavior: Clip.none,
         children: [
           // Rail: x 345 (11 from the start edge), y 10, 170 tall.
-          const PositionedDirectional(
+          PositionedDirectional(
             start: 11,
             top: 10,
             width: 2,

@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../api/biometric_login.dart';
 import '../api/session.dart';
 import '../app/locale.dart';
 import '../app/persona.dart';
@@ -20,7 +21,6 @@ class AccountScreen extends StatelessWidget {
   final bool showBack;
 
   static const _step = Duration(milliseconds: 60);
-  static const _danger = Color(0xFFF09A7A);
 
   void _push(BuildContext context, Widget page) =>
       Navigator.of(context).push(vipRoute(page));
@@ -159,8 +159,15 @@ class AccountScreen extends StatelessWidget {
                               _MenuRow(
                                 icon: 'b_info',
                                 label: l10n.langToggle,
-                                last: true,
                                 onTap: _switchLanguage,
+                              ),
+                              const _BiometricRow(),
+                              _MenuRow(
+                                icon: 'sun',
+                                label: l10n.accountMenuLightMode,
+                                last: true,
+                                onTap: AppTheme.toggle,
+                                isOn: AppTheme.isLight,
                               ),
                             ],
                           ),
@@ -183,7 +190,7 @@ class AccountScreen extends StatelessWidget {
                                 style: body(
                                   size: 13,
                                   weight: FontWeight.w800,
-                                  color: _danger,
+                                  color: VipColors.danger,
                                 ),
                               ),
                             ),
@@ -306,7 +313,7 @@ class _Stats extends StatelessWidget {
           children: [
             for (var i = 0; i < items.length; i++) ...[
               if (i > 0)
-                const SizedBox(
+                SizedBox(
                   width: 1,
                   height: 44,
                   child: ColoredBox(color: VipColors.borderDefault),
@@ -354,6 +361,107 @@ class _Stats extends StatelessWidget {
   }
 }
 
+/// Turns fingerprint sign-in on or off. Hidden on phones without one.
+class _BiometricRow extends StatefulWidget {
+  const _BiometricRow();
+
+  @override
+  State<_BiometricRow> createState() => _BiometricRowState();
+}
+
+class _BiometricRowState extends State<_BiometricRow> {
+  BiometricKind _kind = BiometricKind.none;
+  bool _on = false;
+  bool _busy = false;
+
+  @override
+  void initState() {
+    super.initState();
+    BiometricLogin.enabled.addListener(_load);
+    _load();
+  }
+
+  @override
+  void dispose() {
+    BiometricLogin.enabled.removeListener(_load);
+    super.dispose();
+  }
+
+  Future<void> _load() async {
+    final kind = await BiometricLogin.kind();
+    final on = await BiometricLogin.isEnabled();
+    if (!mounted) return;
+    setState(() {
+      _kind = kind;
+      _on = on;
+    });
+  }
+
+  Future<void> _toggle() async {
+    if (_busy) return;
+    _busy = true;
+    final l = context.l10n;
+    final method = _kind.label(l);
+    final String? message;
+    if (_on) {
+      await BiometricLogin.disable();
+      message = l.bioDisabled(method);
+    } else {
+      final result = await BiometricLogin.enable(l);
+      message = result == BiometricResult.ok
+          ? l.bioEnabled(method)
+          : result.message(l);
+    }
+    _busy = false;
+    if (mounted && message != null) showVipToast(context, message);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_kind == BiometricKind.none) return const SizedBox.shrink();
+    final l = context.l10n;
+    return _MenuRow(
+      icon: _kind.icon,
+      label: l.bioLogin(_kind.label(l)),
+      onTap: _toggle,
+      isOn: _on,
+    );
+  }
+}
+
+/// The switch at the end of a menu row; the whole row is the button.
+class _Switch extends StatelessWidget {
+  const _Switch({required this.on});
+
+  final bool on;
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 220),
+      curve: Curves.easeOutCubic,
+      width: 40,
+      height: 24,
+      padding: const EdgeInsets.all(3),
+      alignment: on
+          ? AlignmentDirectional.centerEnd
+          : AlignmentDirectional.centerStart,
+      decoration: BoxDecoration(
+        color: on ? VipColors.action : VipColors.borderStrong,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Container(
+        width: 18,
+        height: 18,
+        decoration: BoxDecoration(
+          color: on ? VipColors.onAction : VipColors.surfaceCard,
+          shape: BoxShape.circle,
+        ),
+      ),
+    );
+  }
+}
+
 /// Menu row (Figma 52 tall). The first and last rows lose 1 px to the card
 /// border, so content there sits 1 higher, matching the Figma −1 offset.
 class _MenuRow extends StatelessWidget {
@@ -363,6 +471,7 @@ class _MenuRow extends StatelessWidget {
     this.first = false,
     this.last = false,
     this.onTap,
+    this.isOn,
   });
 
   final String icon;
@@ -371,54 +480,63 @@ class _MenuRow extends StatelessWidget {
   final bool last;
   final VoidCallback? onTap;
 
+  /// Shows a switch in this state in place of the chevron.
+  final bool? isOn;
+
   @override
   Widget build(BuildContext context) {
     final o = first ? -1.0 : 0.0;
-    return PressScale(
-      onTap: onTap,
-      scale: 0.98,
-      child: SizedBox(
-        height: first || last ? 51 : 52,
-        child: Stack(
-          children: [
-            if (!first)
-              const Positioned(
-                left: 15,
-                right: 15,
-                top: 0,
-                child: SizedBox(
-                  height: 1,
-                  child: ColoredBox(color: VipColors.borderSubtle),
+    return Semantics(
+      button: true,
+      toggled: isOn,
+      child: PressScale(
+        onTap: onTap,
+        scale: 0.98,
+        child: SizedBox(
+          height: first || last ? 51 : 52,
+          child: Stack(
+            children: [
+              if (!first)
+                Positioned(
+                  left: 15,
+                  right: 15,
+                  top: 0,
+                  child: SizedBox(
+                    height: 1,
+                    child: ColoredBox(color: VipColors.borderSubtle),
+                  ),
+                ),
+              PositionedDirectional(
+                start: 15,
+                top: 10 + o,
+                child: Container(
+                  width: 32,
+                  height: 32,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: VipColors.goldA(0.12),
+                    shape: BoxShape.circle,
+                  ),
+                  child: VipIcon(icon, size: 18),
                 ),
               ),
-            PositionedDirectional(
-              start: 15,
-              top: 10 + o,
-              child: Container(
-                width: 32,
-                height: 32,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: VipColors.goldA(0.12),
-                  shape: BoxShape.circle,
+              PositionedDirectional(
+                start: 59,
+                top: 16 + o,
+                child: Text(
+                  label,
+                  style: body(size: 14, weight: FontWeight.w700),
                 ),
-                child: VipIcon(icon, size: 18),
               ),
-            ),
-            PositionedDirectional(
-              start: 59,
-              top: 16 + o,
-              child: Text(
-                label,
-                style: body(size: 14, weight: FontWeight.w700),
+              PositionedDirectional(
+                end: 15,
+                top: (isOn == null ? 16 : 14) + o,
+                child: isOn == null
+                    ? const VipIcon('b_chev', size: 20)
+                    : _Switch(on: isOn!),
               ),
-            ),
-            PositionedDirectional(
-              end: 15,
-              top: 16 + o,
-              child: const VipIcon('b_chev', size: 20),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

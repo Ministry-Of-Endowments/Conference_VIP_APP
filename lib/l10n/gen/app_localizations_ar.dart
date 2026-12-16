@@ -1611,4 +1611,59 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get mapLounge => 'الاستراحة والصلاة';
+
+  @override
+  String get accountMenuLightMode => 'الوضع الفاتح';
+
+  @override
+  String get bioFingerprint => 'البصمة';
+
+  @override
+  String get bioFaceId => 'بصمة الوجه';
+
+  @override
+  String bioLogin(String method) {
+    return 'الدخول بواسطة $method';
+  }
+
+  @override
+  String bioPromptTitle(String method) {
+    return 'تفعيل الدخول بواسطة $method؟';
+  }
+
+  @override
+  String bioPromptBody(String method) {
+    return 'في المرة القادمة يمكنكم الدخول بواسطة $method دون كتابة كلمة المرور. يمكنكم إيقافها في أي وقت من «حسابي».';
+  }
+
+  @override
+  String get bioEnable => 'تفعيل';
+
+  @override
+  String get bioNotNow => 'ليس الآن';
+
+  @override
+  String get bioReason => 'أكدوا هويتكم للدخول إلى التطبيق';
+
+  @override
+  String bioEnabled(String method) {
+    return 'تم تفعيل الدخول بواسطة $method';
+  }
+
+  @override
+  String bioDisabled(String method) {
+    return 'تم إيقاف الدخول بواسطة $method';
+  }
+
+  @override
+  String get bioExpired =>
+      'للحفاظ على أمان حسابكم، سجّلوا الدخول هذه المرة بكلمة المرور.';
+
+  @override
+  String get bioLocked =>
+      'محاولات كثيرة غير ناجحة. افتحوا قفل الهاتف بالرمز السري ثم حاولوا مرة أخرى.';
+
+  @override
+  String get bioFailed =>
+      'تعذّر التحقق من الهوية. حاولوا مرة أخرى أو استخدموا كلمة المرور.';
 }
