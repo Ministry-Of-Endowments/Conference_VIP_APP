@@ -145,25 +145,39 @@ class _LoginScreenState extends State<LoginScreen>
 
   @override
   Widget build(BuildContext context) {
+    // Read above the Scaffold, which hides the keyboard height from its body.
+    final keyboardOpen = MediaQuery.viewInsetsOf(context).bottom > 0;
     return Scaffold(
       body: GestureDetector(
         behavior: HitTestBehavior.translucent,
         onTap: () => FocusScope.of(context).unfocus(),
         child: Column(
           children: [
-            // Brand block: Figma y 0–410, scaled down on short screens or
-            // while the keyboard is open.
+            // Brand block: Figma y 0–410, scaled down on short screens. While
+            // the keyboard is open only the two logos stay, at a readable size.
             Expanded(
               child: SafeArea(
                 bottom: false,
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: Alignment.topCenter,
-                  child: SizedBox(
-                    width: 390,
-                    height: 410,
-                    child: _Brand(onLanguage: AppLocale.toggle),
-                  ),
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    _FadeWhen(
+                      visible: !keyboardOpen,
+                      child: const FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.topCenter,
+                        child: SizedBox(
+                          width: 390,
+                          height: 410,
+                          child: _Brand(onLanguage: AppLocale.toggle),
+                        ),
+                      ),
+                    ),
+                    _FadeWhen(
+                      visible: keyboardOpen,
+                      child: const _BrandLogos(),
+                    ),
+                  ],
                 ),
               ),
             ),
@@ -359,6 +373,55 @@ class _LoginScreenState extends State<LoginScreen>
       ),
     );
   }
+}
+
+class _FadeWhen extends StatelessWidget {
+  const _FadeWhen({required this.visible, required this.child});
+
+  final bool visible;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => IgnorePointer(
+    ignoring: !visible,
+    child: AnimatedOpacity(
+      opacity: visible ? 1 : 0,
+      duration: const Duration(milliseconds: 200),
+      child: child,
+    ),
+  );
+}
+
+/// The two logos alone, shown above the sheet while the keyboard is open.
+/// Same sizes and gap as in [_Brand], scaled down to the room left.
+class _BrandLogos extends StatelessWidget {
+  const _BrandLogos();
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 6),
+    child: FittedBox(
+      fit: BoxFit.scaleDown,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Image.asset(
+            'assets/images/logo_awqaf.png',
+            width: 104,
+            height: 100,
+            fit: BoxFit.contain,
+          ),
+          const SizedBox(width: 20),
+          Image.asset(
+            councilLogo,
+            width: 112,
+            height: 100,
+            fit: BoxFit.contain,
+          ),
+        ],
+      ),
+    ),
+  );
 }
 
 /// Figma y values (frame 390 wide): language pill (20, 16), logos at 106,
