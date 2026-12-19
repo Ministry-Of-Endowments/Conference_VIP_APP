@@ -49,7 +49,7 @@ class MyTripScreen extends StatelessWidget {
                                       style: body(
                                         size: 12,
                                         weight: FontWeight.w800,
-                                        color: VipColors.gold,
+                                        color: VipColors.goldText,
                                       ),
                                     ),
                                   ),
@@ -243,7 +243,11 @@ class _BoardingPassState extends State<_BoardingPass>
                 top: 47,
                 child: Text(
                   'CAI',
-                  style: display(size: 40, color: VipColors.gold, height: 1.2),
+                  style: display(
+                    size: 40,
+                    color: VipColors.goldText,
+                    height: 1.2,
+                  ),
                 ),
               ),
               PositionedDirectional(

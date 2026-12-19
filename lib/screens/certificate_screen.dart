@@ -60,7 +60,7 @@ class _CertificateScreenState extends State<CertificateScreen> {
                                   style: body(
                                     size: 12,
                                     weight: FontWeight.w800,
-                                    color: VipColors.gold,
+                                    color: VipColors.goldText,
                                   ),
                                 ),
                               ),
@@ -95,7 +95,7 @@ class _CertificateScreenState extends State<CertificateScreen> {
                                   horizontal: 10,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: VipColors.goldA(0.12),
+                                  color: VipColors.goldFill(0.12),
                                   borderRadius: BorderRadius.circular(12),
                                 ),
                                 child: Center(

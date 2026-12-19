@@ -102,7 +102,7 @@ class ContactUsScreen extends StatelessWidget {
                                 style: body(
                                   size: 12,
                                   weight: FontWeight.w800,
-                                  color: VipColors.gold,
+                                  color: VipColors.goldText,
                                 ),
                               ),
                             ),
@@ -190,7 +190,7 @@ class ContactUsScreen extends StatelessWidget {
                             height: 110,
                             child: VipCard(
                               radius: 20,
-                              color: VipColors.goldA(0.08),
+                              color: VipColors.goldFill(0.08),
                               borderColor: VipColors.goldA(0.35),
                               child: Stack(
                                 children: [
@@ -282,7 +282,7 @@ class _Hotline extends StatelessWidget {
                   style: body(
                     size: 12,
                     weight: FontWeight.w800,
-                    color: VipColors.gold,
+                    color: VipColors.goldText,
                   ),
                 ),
               ),
@@ -479,7 +479,7 @@ class _Channel extends StatelessWidget {
                   height: 40,
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
-                    color: VipColors.goldA(0.12),
+                    color: VipColors.goldFill(0.12),
                     shape: BoxShape.circle,
                   ),
                   child: VipIcon(icon, size: 20),

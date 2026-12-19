@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../api/biometric_login.dart';
 import '../api/session.dart';
+import '../app/glass.dart';
 import '../app/locale.dart';
 import '../app/persona.dart';
 import '../app/theme.dart';
@@ -165,9 +166,15 @@ class AccountScreen extends StatelessWidget {
                               _MenuRow(
                                 icon: 'sun',
                                 label: l10n.accountMenuLightMode,
-                                last: true,
                                 onTap: AppTheme.toggle,
                                 isOn: AppTheme.isLight,
+                              ),
+                              _MenuRow(
+                                icon: 'b_star',
+                                label: l10n.accountMenuGlassMode,
+                                last: true,
+                                onTap: AppGlass.toggle,
+                                isOn: AppGlass.enabled,
                               ),
                             ],
                           ),
@@ -248,7 +255,7 @@ class _AvatarState extends State<_Avatar> with SingleTickerProviderStateMixin {
             ),
             child: Text(
               Persona.initial,
-              style: display(size: 52, color: VipColors.gold),
+              style: display(size: 52, color: VipColors.goldText),
             ),
           ),
           Positioned.fill(
@@ -334,7 +341,7 @@ class _Stats extends StatelessWidget {
                           textAlign: TextAlign.center,
                           style: display(
                             size: 28,
-                            color: VipColors.gold,
+                            color: VipColors.goldText,
                             height: 1.25,
                           ),
                         ),
@@ -514,7 +521,7 @@ class _MenuRow extends StatelessWidget {
                   height: 32,
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
-                    color: VipColors.goldA(0.12),
+                    color: VipColors.goldFill(0.12),
                     shape: BoxShape.circle,
                   ),
                   child: VipIcon(icon, size: 18),

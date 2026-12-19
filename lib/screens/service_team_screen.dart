@@ -54,7 +54,7 @@ class ServiceTeamScreen extends StatelessWidget {
                               style: body(
                                 size: 12,
                                 weight: FontWeight.w800,
-                                color: VipColors.gold,
+                                color: VipColors.goldText,
                               ),
                             ),
                           ),
@@ -235,7 +235,7 @@ class _TeamOrbitState extends State<_TeamOrbit>
                   ),
                   child: Text(
                     Persona.coordinatorInitial,
-                    style: display(size: 26.4, color: VipColors.onAction),
+                    style: display(size: 26.4, color: VipColors.ink),
                   ),
                 ),
               ),
@@ -256,7 +256,7 @@ class _TeamOrbitState extends State<_TeamOrbit>
                 child: Text(
                   l.teamCoordinatorRole,
                   textAlign: TextAlign.center,
-                  style: body(size: 11, color: VipColors.gold),
+                  style: body(size: 11, color: VipColors.goldText),
                 ),
               ),
               // Satellites at −150°, −30° and 90° on the outer orbit.
@@ -344,7 +344,7 @@ class _Avatar extends StatelessWidget {
         // Opaque so the orbit line does not run through the avatar.
         color: Color.alphaBlend(
           VipColors.goldA(0.08),
-          base ?? VipColors.bgBase,
+          base ?? VipColors.tintBase,
         ),
         shape: BoxShape.circle,
         border: Border.all(color: VipColors.goldA(0.45)),

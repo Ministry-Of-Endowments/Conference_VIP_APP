@@ -263,7 +263,7 @@ class _FloorPlan extends StatelessWidget {
                 height: 170,
                 child: Container(
                   decoration: BoxDecoration(
-                    color: VipColors.goldA(0.12),
+                    color: VipColors.goldFill(0.12),
                     border: Border.all(color: VipColors.gold, width: 1.5),
                     borderRadius: BorderRadius.circular(10),
                   ),

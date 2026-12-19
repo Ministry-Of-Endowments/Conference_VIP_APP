@@ -399,7 +399,7 @@ class _Entry extends StatelessWidget {
   Widget build(BuildContext context) {
     final tall = session.kind != _Kind.normal;
     final timeColor = switch (session.kind) {
-      _Kind.now => VipColors.gold,
+      _Kind.now => VipColors.goldText,
       _Kind.talk => VipColors.orange,
       _Kind.normal => VipColors.textSecondary,
     };
@@ -553,7 +553,7 @@ class _SessionCard extends StatelessWidget {
     return Container(
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        color: kind == _Kind.talk ? VipColors.bgBase : bg,
+        color: kind == _Kind.talk ? VipColors.tintBase : bg,
         borderRadius: BorderRadius.circular(tall ? 22 : 18),
         border: Border.all(color: border),
         boxShadow: [
@@ -610,7 +610,7 @@ class _SessionCard extends StatelessWidget {
               child: GoldChip(
                 label: context.l10n.programNow,
                 color: VipColors.gold,
-                textColor: VipColors.onAction,
+                textColor: VipColors.ink,
               ),
             ),
           if (kind == _Kind.talk)

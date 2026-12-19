@@ -93,7 +93,7 @@ class _HonoreesScreenState extends State<HonoreesScreen> {
                             style: body(
                               size: 12,
                               weight: FontWeight.w800,
-                              color: VipColors.gold,
+                              color: VipColors.goldText,
                             ),
                           ),
                         ),
@@ -226,7 +226,7 @@ class _Featured extends StatelessWidget {
                   width: 120,
                   height: 150,
                   decoration: BoxDecoration(
-                    color: VipColors.goldA(0.12),
+                    color: VipColors.goldFill(0.12),
                     border: Border.all(color: VipColors.goldA(0.55)),
                     borderRadius: const BorderRadiusDirectional.only(
                       topEnd: Radius.circular(60),
@@ -252,7 +252,7 @@ class _Featured extends StatelessWidget {
                           child: Text(
                             letter,
                             key: ValueKey(letter),
-                            style: display(size: 56, color: VipColors.gold),
+                            style: display(size: 56, color: VipColors.goldText),
                           ),
                         ),
                       ),
@@ -310,9 +310,7 @@ class _Featured extends StatelessWidget {
                                 style: body(
                                   size: 11,
                                   weight: FontWeight.w800,
-                                  color: special
-                                      ? Colors.white
-                                      : VipColors.onAction,
+                                  color: special ? Colors.white : VipColors.ink,
                                 ),
                               ),
                             ),
@@ -477,7 +475,7 @@ class _HonoreeCard extends StatelessWidget {
                   width: 44,
                   height: 52,
                   decoration: BoxDecoration(
-                    color: VipColors.goldA(0.08),
+                    color: VipColors.goldFill(0.08),
                     border: Border.all(color: VipColors.goldA(0.45)),
                     borderRadius: const BorderRadiusDirectional.only(
                       topEnd: Radius.circular(22),
@@ -538,7 +536,7 @@ class _HonoreeCard extends StatelessWidget {
                     style: body(
                       size: 10,
                       weight: FontWeight.w700,
-                      color: VipColors.gold,
+                      color: VipColors.goldText,
                     ),
                   ),
                 ),

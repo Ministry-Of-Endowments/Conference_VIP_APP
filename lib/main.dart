@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'api/api_config.dart';
+import 'app/glass.dart';
 import 'app/locale.dart';
 
 import 'app/theme.dart';
@@ -15,6 +16,7 @@ Future<void> main() async {
   await ApiConfig.load();
   await AppLocale.load();
   await AppTheme.load();
+  await AppGlass.load();
   runApp(const VipApp());
 }
 
@@ -119,7 +121,7 @@ class _SplashState extends State<_Splash> with SingleTickerProviderStateMixin {
                         const SizedBox(height: 14),
                         Text(
                           context.l10n.splashVip,
-                          style: display(size: 22, color: VipColors.gold),
+                          style: display(size: 22, color: VipColors.goldText),
                         ),
                       ],
                     ),

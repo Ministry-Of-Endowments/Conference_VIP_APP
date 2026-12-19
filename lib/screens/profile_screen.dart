@@ -51,7 +51,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                   style: body(
                                     size: 12,
                                     weight: FontWeight.w800,
-                                    color: VipColors.gold,
+                                    color: VipColors.goldText,
                                   ),
                                 ),
                               ),
@@ -275,13 +275,13 @@ class _IdCard extends StatelessWidget {
             child: Container(
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                color: VipColors.goldA(0.12),
+                color: VipColors.goldFill(0.12),
                 border: Border.all(color: VipColors.goldA(0.55)),
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Text(
                 Persona.initial,
-                style: display(size: 40, color: VipColors.gold),
+                style: display(size: 40, color: VipColors.goldText),
               ),
             ),
           ),
@@ -293,7 +293,7 @@ class _IdCard extends StatelessWidget {
               style: body(
                 size: 10,
                 weight: FontWeight.w800,
-                color: VipColors.gold,
+                color: VipColors.goldText,
               ),
             ),
           ),

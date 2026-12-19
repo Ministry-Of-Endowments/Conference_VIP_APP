@@ -249,7 +249,7 @@ class _OpsInquiryScreenState extends State<OpsInquiryScreen> {
                           padding: const EdgeInsets.symmetric(horizontal: 15),
                           decoration: BoxDecoration(
                             color: i == _type
-                                ? VipColors.goldA(0.12)
+                                ? VipColors.goldFill(0.12)
                                 : VipColors.bgBase,
                             borderRadius: BorderRadius.circular(14),
                             border: Border.all(
@@ -496,7 +496,7 @@ class _Avatar extends StatelessWidget {
       height: 44,
       alignment: Alignment.center,
       decoration: BoxDecoration(
-        color: VipColors.goldA(0.08),
+        color: VipColors.goldFill(0.08),
         shape: BoxShape.circle,
         border: Border.all(color: VipColors.goldA(0.45)),
       ),
@@ -771,7 +771,7 @@ class _StatusChip extends StatelessWidget {
           height: 24,
           padding: const EdgeInsets.symmetric(horizontal: 10),
           decoration: BoxDecoration(
-            color: VipColors.goldA(0.08),
+            color: VipColors.goldFill(0.08),
             borderRadius: BorderRadius.circular(12),
           ),
           child: Center(
@@ -815,7 +815,7 @@ class _QuickReplies extends StatelessWidget {
                   height: 24,
                   padding: const EdgeInsets.symmetric(horizontal: 10),
                   decoration: BoxDecoration(
-                    color: VipColors.goldA(0.08),
+                    color: VipColors.goldFill(0.08),
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(color: VipColors.borderDefault),
                   ),

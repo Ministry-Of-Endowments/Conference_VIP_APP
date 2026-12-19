@@ -353,7 +353,7 @@ class _EtaCardState extends State<_EtaCard>
                     child: Text(
                       localDigits(6),
                       textAlign: TextAlign.center,
-                      style: display(size: 36, color: VipColors.gold),
+                      style: display(size: 36, color: VipColors.goldText),
                     ),
                   ),
                   Positioned(
@@ -479,7 +479,7 @@ class _DriverCard extends StatelessWidget {
               height: 40,
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                color: VipColors.goldA(0.08),
+                color: VipColors.goldFill(0.08),
                 shape: BoxShape.circle,
                 border: Border.all(color: VipColors.goldA(0.45)),
               ),

@@ -487,6 +487,7 @@
   "mapVipHall": "قاعة كبار الزوار",
   "mapLounge": "الاستراحة والصلاة",
   "accountMenuLightMode": "الوضع الفاتح",
+  "accountMenuGlassMode": "الوضع الزجاجي",
   "bioFingerprint": "البصمة",
   "bioFaceId": "بصمة الوجه",
   "bioLogin": "الدخول بواسطة {method}",

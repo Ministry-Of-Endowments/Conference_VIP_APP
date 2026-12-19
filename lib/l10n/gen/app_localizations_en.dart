@@ -1634,6 +1634,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get accountMenuLightMode => 'Light Mode';
 
   @override
+  String get accountMenuGlassMode => 'Glass Mode';
+
+  @override
   String get bioFingerprint => 'fingerprint';
 
   @override

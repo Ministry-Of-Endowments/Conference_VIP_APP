@@ -131,7 +131,7 @@ class _TicketScreenState extends State<TicketScreen>
   }
 }
 
-/// Figma keeps the ticket dark in both modes.
+/// The ticket follows the mode: navy in dark, white in light.
 class _TicketCard extends StatelessWidget {
   const _TicketCard({required this.scan});
 
@@ -143,7 +143,7 @@ class _TicketCard extends StatelessWidget {
       height: 450.5,
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        color: VipPalette.dark.surfaceCard,
+        color: VipColors.surfaceCard,
         borderRadius: BorderRadius.circular(28),
         border: Border.all(color: VipColors.goldA(0.55)),
         boxShadow: [
@@ -187,7 +187,7 @@ class _TicketCard extends StatelessWidget {
                       style: display(
                         size: 26,
                         height: 1.3,
-                        color: VipPalette.dark.textPrimary,
+                        color: VipColors.textPrimary,
                       ),
                     ),
                   ),
@@ -196,7 +196,7 @@ class _TicketCard extends StatelessWidget {
                   height: 30.75,
                   child: Text(
                     '${Persona.roleShort} · ${Persona.country}',
-                    style: body(size: 13, color: VipPalette.dark.textTertiary),
+                    style: body(size: 13, color: VipColors.textTertiary),
                   ),
                 ),
                 // QR panel with a light sweep that scans back and forth.
@@ -204,7 +204,7 @@ class _TicketCard extends StatelessWidget {
                   width: 316,
                   height: 224,
                   decoration: BoxDecoration(
-                    color: VipColors.cream,
+                    color: VipColors.qrBg,
                     borderRadius: BorderRadius.circular(20),
                   ),
                   child: Stack(
@@ -213,7 +213,7 @@ class _TicketCard extends StatelessWidget {
                       QrImageView(
                         data: Persona.invitation,
                         size: 196,
-                        backgroundColor: VipColors.cream,
+                        backgroundColor: VipColors.qrBg,
                         eyeStyle: const QrEyeStyle(
                           eyeShape: QrEyeShape.square,
                           color: VipColors.ink,
@@ -255,10 +255,7 @@ class _TicketCard extends StatelessWidget {
                       alignment: Alignment.topCenter,
                       child: Text(
                         context.l10n.ticketShowAtGate(Persona.invitation),
-                        style: body(
-                          size: 12,
-                          color: VipPalette.dark.textTertiary,
-                        ),
+                        style: body(size: 12, color: VipColors.textTertiary),
                       ),
                     ),
                   ),
@@ -325,7 +322,7 @@ class _SeatCell extends StatelessWidget {
         decoration: BoxDecoration(
           border: divider
               ? Border.symmetric(
-                  vertical: BorderSide(color: VipPalette.dark.borderSubtle),
+                  vertical: BorderSide(color: VipColors.borderSubtle),
                 )
               : null,
         ),
@@ -337,7 +334,7 @@ class _SeatCell extends StatelessWidget {
               height: 15.25,
               child: Text(
                 label,
-                style: body(size: 11, color: VipPalette.dark.textTertiary),
+                style: body(size: 11, color: VipColors.textTertiary),
               ),
             ),
             Text(
@@ -345,9 +342,7 @@ class _SeatCell extends StatelessWidget {
               style: body(
                 size: accent ? 16 : 16,
                 weight: FontWeight.w800,
-                color: accent
-                    ? VipPalette.dark.goldAccent
-                    : VipPalette.dark.textPrimary,
+                color: accent ? VipColors.goldAccent : VipColors.textPrimary,
               ),
             ),
           ],
@@ -474,7 +469,7 @@ class _DashPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final p = Paint()
-      ..color = VipPalette.dark.borderStrong
+      ..color = VipColors.borderStrong
       ..strokeWidth = 1;
     for (double x = 0; x < size.width; x += 6) {
       canvas.drawLine(Offset(x, 0.5), Offset(x + 3, 0.5), p);

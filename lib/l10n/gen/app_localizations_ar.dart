@@ -1616,6 +1616,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get accountMenuLightMode => 'الوضع الفاتح';
 
   @override
+  String get accountMenuGlassMode => 'الوضع الزجاجي';
+
+  @override
   String get bioFingerprint => 'البصمة';
 
   @override

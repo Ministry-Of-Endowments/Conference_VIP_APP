@@ -91,7 +91,7 @@ class _BiometricPromptSheetState extends State<BiometricPromptSheet> {
               height: 72,
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                color: VipColors.goldA(0.12),
+                color: VipColors.goldFill(0.12),
                 shape: BoxShape.circle,
                 border: Border.all(color: VipColors.goldA(0.35)),
               ),
