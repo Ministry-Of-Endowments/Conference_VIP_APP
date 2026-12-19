@@ -39,33 +39,54 @@ void main() {
     final title = AppLocalizations.of(tester.element(find.byType(LoginScreen)))
         .brandTitle;
     // What the guest sees: every fade above the widget, combined.
-    double opacityAbove(Finder f) => tester
-        .widgetList<FadeTransition>(
-          find.ancestor(of: f, matching: find.byType(FadeTransition)),
-        )
-        .fold(1, (o, w) => o * w.opacity.value);
+    double opacityAbove(Finder f) =>
+        tester
+            .widgetList<FadeTransition>(
+              find.ancestor(of: f, matching: find.byType(FadeTransition)),
+            )
+            .fold<double>(1, (o, w) => o * w.opacity.value) *
+        tester
+            .widgetList<Opacity>(
+              find.ancestor(of: f, matching: find.byType(Opacity)),
+            )
+            .fold<double>(1, (o, w) => o * w.opacity);
     Future<void> keyboard(double height) async {
       // As on a phone, the keyboard covers the bottom system bar.
       tester.view
         ..viewInsets = FakeViewPadding(bottom: height)
         ..padding = FakeViewPadding(top: 42, bottom: height > 0 ? 0 : 44);
       await tester.pump();
-      await tester.pump(const Duration(milliseconds: 300));
+      await tester.pump(const Duration(milliseconds: 500));
     }
 
+    // One pair of logos, which moves: never a second copy fading in.
     final logos = find.byType(Image);
-    expect(logos, findsNWidgets(4));
+    expect(logos, findsNWidgets(2));
     expect(opacityAbove(find.text(title)), 1);
-    expect(opacityAbove(logos.last), 0);
+    expect(opacityAbove(logos.last), 1);
+    final closed = tester.getRect(logos.last);
 
     await keyboard(374);
     expect(opacityAbove(find.text(title)), 0);
     expect(opacityAbove(logos.last), 1);
-    expect(tester.getSize(logos.last).height, greaterThan(0));
+    final open = tester.getRect(logos.last);
+    expect(open.height, greaterThan(0));
+    // Still above the sheet, which now starts above the keyboard.
+    final sheetTop = tester
+        .getTopLeft(
+          find.text(
+            AppLocalizations.of(tester.element(find.byType(LoginScreen)))
+                .loginTitle,
+          ),
+        )
+        .dy;
+    expect(open.bottom, lessThan(sheetTop));
+    expect(closed, isNot(open));
     expect(tester.takeException(), isNull);
 
     // Closing the keyboard brings the text back even if the field keeps focus.
     await keyboard(0);
     expect(opacityAbove(find.text(title)), 1);
+    expect(tester.getRect(logos.last), closed);
   });
 }

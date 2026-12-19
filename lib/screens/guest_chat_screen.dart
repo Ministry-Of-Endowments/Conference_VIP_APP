@@ -122,7 +122,7 @@ class _GuestChatScreenState extends State<GuestChatScreen> {
                                 style: body(
                                   size: 12,
                                   weight: FontWeight.w800,
-                                  color: VipColors.gold,
+                                  color: VipColors.goldText,
                                 ),
                               ),
                             ),
@@ -265,7 +265,7 @@ class _ThreadRow extends StatelessWidget {
                 height: 44,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  color: VipColors.goldA(0.08),
+                  color: VipColors.goldFill(0.08),
                   shape: BoxShape.circle,
                   border: Border.all(color: VipColors.goldA(0.45)),
                 ),
@@ -414,11 +414,7 @@ class _UnreadBadgeState extends State<_UnreadBadge>
       ),
       child: Text(
         label,
-        style: body(
-          size: 11,
-          weight: FontWeight.w800,
-          color: VipColors.onAction,
-        ),
+        style: body(size: 11, weight: FontWeight.w800, color: VipColors.ink),
       ),
     );
   }

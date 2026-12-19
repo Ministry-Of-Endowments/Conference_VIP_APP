@@ -61,7 +61,7 @@ class _BookFairScreenState extends State<BookFairScreen> {
                                   style: body(
                                     size: 12,
                                     weight: FontWeight.w800,
-                                    color: VipColors.gold,
+                                    color: VipColors.goldText,
                                   ),
                                 ),
                               ),
@@ -304,7 +304,7 @@ class _Hero extends StatelessWidget {
                       top: 24,
                       child: Text(
                         l.fairDateDay,
-                        style: display(size: 36, color: VipColors.gold),
+                        style: display(size: 36, color: VipColors.goldText),
                       ),
                     ),
                     Positioned(
@@ -467,7 +467,7 @@ class _Step extends StatelessWidget {
               duration: const Duration(milliseconds: 300),
               style: display(
                 size: 14,
-                color: active ? VipColors.gold : VipColors.textMuted,
+                color: active ? VipColors.goldText : VipColors.textMuted,
               ),
               child: Text(time),
             ),
@@ -506,7 +506,7 @@ class _GiftCardState extends State<_GiftCard>
       height: 96,
       child: VipCard(
         radius: 20,
-        color: VipColors.goldA(0.08),
+        color: VipColors.goldFill(0.08),
         borderColor: VipColors.goldA(0.35),
         child: Stack(
           children: [
@@ -518,7 +518,7 @@ class _GiftCardState extends State<_GiftCard>
                 style: body(
                   size: 13,
                   weight: FontWeight.w800,
-                  color: VipColors.gold,
+                  color: VipColors.goldText,
                 ),
               ),
             ),
@@ -642,7 +642,7 @@ class _ConfirmedPill extends StatelessWidget {
     return Container(
       height: 54,
       decoration: BoxDecoration(
-        color: VipColors.goldA(0.12),
+        color: VipColors.goldFill(0.12),
         borderRadius: BorderRadius.circular(14),
         border: Border.all(color: VipColors.goldA(0.45)),
       ),

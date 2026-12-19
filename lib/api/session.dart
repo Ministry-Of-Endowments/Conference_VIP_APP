@@ -12,6 +12,10 @@ class GuestProfile {
     required this.phoneNumber,
     required this.userName,
     required this.guestCategoryName,
+    this.organization = '',
+    this.assignedCar,
+    this.photoDownloadUrl,
+    this.userPhotoDownloadUrl,
   });
 
   factory GuestProfile.fromJson(Map<String, dynamic> j) => GuestProfile(
@@ -23,7 +27,15 @@ class GuestProfile {
     phoneNumber: j['phoneNumber'] as String? ?? '',
     userName: j['userName'] as String? ?? '',
     guestCategoryName: j['guestCategoryName'] as String? ?? '',
+    organization: j['organization'] as String? ?? '',
+    assignedCar: j['assignedCar'] is Map<String, dynamic>
+        ? AssignedCar.fromJson(j['assignedCar'] as Map<String, dynamic>)
+        : null,
+    photoDownloadUrl: _url(j['photoDownloadUrl']),
+    userPhotoDownloadUrl: _url(j['userPhotoDownloadUrl']),
   );
+
+  static String? _url(Object? v) => v is String && v.isNotEmpty ? v : null;
 
   final int id;
   final String fullName;
@@ -33,6 +45,80 @@ class GuestProfile {
   final String phoneNumber;
   final String userName;
   final String guestCategoryName;
+  final String organization;
+
+  /// The car the operations team assigned, or null when none is assigned.
+  final AssignedCar? assignedCar;
+
+  /// The VIP protocol photo (`GET /api/vip-guests/{id}/photo`), if uploaded.
+  final String? photoDownloadUrl;
+
+  /// The optional account photo (`GET /api/users/{userId}/photo`).
+  final String? userPhotoDownloadUrl;
+}
+
+/// The guest's assigned car and driver, as `assignedCar` in the guest
+/// details. Brand, type and color come in Arabic (`…Name`) and English
+/// (`…NameEn`); car status has a stable `carStatusCode`.
+@immutable
+class AssignedCar {
+  const AssignedCar({
+    required this.id,
+    required this.brandAr,
+    required this.brandEn,
+    required this.typeAr,
+    required this.typeEn,
+    required this.model,
+    required this.colorAr,
+    required this.colorEn,
+    required this.plateLetters,
+    required this.plateNumbers,
+    required this.statusCode,
+    required this.statusName,
+    required this.driverId,
+    required this.driverNameAr,
+    required this.driverNameEn,
+    required this.driverPhone,
+  });
+
+  factory AssignedCar.fromJson(Map<String, dynamic> j) {
+    String s(String k) => (j[k] as String?)?.trim() ?? '';
+    return AssignedCar(
+      id: (j['id'] as num?)?.toInt() ?? 0,
+      brandAr: s('vehicleBrandName'),
+      brandEn: s('vehicleBrandNameEn'),
+      typeAr: s('vehicleTypeName'),
+      typeEn: s('vehicleTypeNameEn'),
+      model: s('model'),
+      colorAr: s('colorName'),
+      colorEn: s('colorNameEn'),
+      plateLetters: s('plateLetters'),
+      plateNumbers: s('plateNumbers'),
+      statusCode: s('carStatusCode'),
+      statusName: s('carStatusName'),
+      driverId: (j['driverId'] as num?)?.toInt(),
+      driverNameAr: s('driverName'),
+      driverNameEn: s('driverNameEn'),
+      driverPhone: s('driverPhoneNumber'),
+    );
+  }
+
+  final int id;
+  final String brandAr;
+  final String brandEn;
+  final String typeAr;
+  final String typeEn;
+  final String model;
+  final String colorAr;
+  final String colorEn;
+  final String plateLetters;
+  final String plateNumbers;
+  final String statusCode;
+  final String statusName;
+  final int? driverId;
+  final String driverNameAr;
+  final String driverNameEn;
+  final String driverPhone;
 }
 
 /// Tokens and profile for this run of the app. Kept in memory only: the
@@ -46,6 +132,10 @@ class Session {
   static List<String> roles = const [];
   static GuestProfile? profile;
 
+  /// The guest's photo bytes: the VIP protocol photo, else the account
+  /// photo, else null. Loaded after sign-in; screens listen to it.
+  static final photo = ValueNotifier<Uint8List?>(null);
+
   static bool get isSignedIn => accessToken != null && profile != null;
 
   static void clear() {
@@ -53,5 +143,6 @@ class Session {
     refreshToken = null;
     roles = const [];
     profile = null;
+    photo.value = null;
   }
 }

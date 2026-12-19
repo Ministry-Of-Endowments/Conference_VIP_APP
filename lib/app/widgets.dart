@@ -5,6 +5,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
+import '../api/session.dart';
+import 'glass.dart';
 import 'theme.dart';
 
 /// Icon exported from the Figma file (assets/icons/<name>.svg).
@@ -335,7 +337,7 @@ class _VipChipState extends State<VipChip> with SingleTickerProviderStateMixin {
           height: widget.height,
           padding: EdgeInsets.symmetric(horizontal: widget.hPad),
           decoration: BoxDecoration(
-            color: widget.solid ? VipColors.gold : VipColors.goldA(0.12),
+            color: widget.solid ? VipColors.gold : VipColors.goldFill(0.12),
             borderRadius: BorderRadius.circular(12),
           ),
           child: Center(
@@ -382,7 +384,7 @@ class GoldChip extends StatelessWidget {
       height: 24,
       padding: const EdgeInsets.symmetric(horizontal: 10),
       decoration: BoxDecoration(
-        color: color ?? VipColors.goldA(0.16),
+        color: color ?? VipColors.goldFill(0.16),
         borderRadius: BorderRadius.circular(12),
       ),
       child: Center(
@@ -474,6 +476,16 @@ class VipCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (AppGlass.enabled) {
+      return GlassSurface(
+        borderRadius: BorderRadius.circular(radius),
+        tint: color,
+        border: borderColor == null ? null : Border.all(color: borderColor!),
+        padding: padding,
+        shadow: true,
+        child: child,
+      );
+    }
     return Container(
       padding: padding,
       decoration: BoxDecoration(
@@ -582,10 +594,20 @@ class VipTopBar extends StatelessWidget {
             if (title != null)
               Text(title!, style: body(size: 14, weight: FontWeight.w800)),
             PositionedDirectional(
-              start: 19,
+              // In glass mode the chevron sits in a 40 round glass button,
+              // centred where the bare 22 chevron was.
+              start: AppGlass.enabled ? 10 : 19,
               child: PressScale(
                 onTap: () => Navigator.of(context).maybePop(),
-                child: BackIcon(accent: accentBack),
+                child: AppGlass.enabled
+                    ? GlassSurface(
+                        borderRadius: BorderRadius.circular(20),
+                        child: SizedBox.square(
+                          dimension: 40,
+                          child: Center(child: BackIcon(accent: accentBack)),
+                        ),
+                      )
+                    : BackIcon(accent: accentBack),
               ),
             ),
             if (trailing != null)
@@ -761,7 +783,7 @@ class _VipToastState extends State<_VipToast>
                 height: 36,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  color: VipColors.goldA(0.12),
+                  color: VipColors.goldFill(0.12),
                   borderRadius: BorderRadius.circular(18),
                 ),
                 child: VipIcon(widget.icon, size: 20),
@@ -779,6 +801,32 @@ class _VipToastState extends State<_VipToast>
           ),
         ),
       ),
+    );
+  }
+}
+
+/// The signed-in guest's photo (VIP protocol photo, else account photo),
+/// filling its parent; shows [fallback] until a photo is loaded or when
+/// there is none.
+class GuestPhoto extends StatelessWidget {
+  const GuestPhoto({super.key, required this.fallback});
+
+  final Widget fallback;
+
+  @override
+  Widget build(BuildContext context) {
+    return ValueListenableBuilder<Uint8List?>(
+      valueListenable: Session.photo,
+      builder: (context, bytes, _) => bytes == null
+          ? fallback
+          : Image.memory(
+              bytes,
+              fit: BoxFit.cover,
+              width: double.infinity,
+              height: double.infinity,
+              gaplessPlayback: true,
+              errorBuilder: (_, _, _) => fallback,
+            ),
     );
   }
 }

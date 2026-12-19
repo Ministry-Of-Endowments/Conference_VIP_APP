@@ -48,7 +48,7 @@ class MyRequestsScreen extends StatelessWidget {
                                       style: body(
                                         size: 12,
                                         weight: FontWeight.w800,
-                                        color: VipColors.gold,
+                                        color: VipColors.goldText,
                                       ),
                                     ),
                                   ),
@@ -204,7 +204,7 @@ class _Stats extends StatelessWidget {
         children: [
           stat(3, l.myReqStatTotal, VipColors.textPrimary),
           rule(),
-          stat(1, l.myReqStatActive, VipColors.gold),
+          stat(1, l.myReqStatActive, VipColors.goldText),
           rule(),
           stat(2, l.myReqStatDone, VipColors.textSecondary),
         ],
@@ -507,7 +507,12 @@ class _PastRequest extends StatelessWidget {
               top: 13,
               child: Text(
                 no,
-                style: display(size: 24, color: VipColors.goldA(0.55)),
+                style: display(
+                  size: 24,
+                  color: AppTheme.isLight
+                      ? VipColors.goldText
+                      : VipColors.goldA(0.55),
+                ),
               ),
             ),
             PositionedDirectional(
@@ -537,7 +542,7 @@ class _PastRequest extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 10),
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  color: VipColors.goldA(0.08),
+                  color: VipColors.goldFill(0.08),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Text(

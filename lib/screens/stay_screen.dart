@@ -42,7 +42,7 @@ class StayScreen extends StatelessWidget {
                                   style: body(
                                     size: 12,
                                     weight: FontWeight.w800,
-                                    color: VipColors.gold,
+                                    color: VipColors.goldText,
                                   ),
                                 ),
                               ),
@@ -296,7 +296,7 @@ class _KeyCardState extends State<_KeyCard>
                       _roomNo[i],
                       style: display(
                         size: 64,
-                        color: VipColors.gold,
+                        color: VipColors.goldText,
                         height: 1.2,
                       ),
                     ),
@@ -454,7 +454,7 @@ class _IconDot extends StatelessWidget {
       height: 36,
       alignment: Alignment.center,
       decoration: BoxDecoration(
-        color: VipColors.goldA(0.12),
+        color: VipColors.goldFill(0.12),
         shape: BoxShape.circle,
       ),
       child: VipIcon(icon, size: 20),

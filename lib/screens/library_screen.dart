@@ -34,7 +34,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
   static const _step = Duration(milliseconds: 60);
 
   static List<_Book> _booksOf(AppLocalizations l) => [
-    _Book(l.libraryBook1Title, l.libraryBook1Caption, VipColors.goldA(0.16)),
+    _Book(l.libraryBook1Title, l.libraryBook1Caption, VipColors.goldFill(0.16)),
     _Book(
       l.libraryBook2Title,
       l.libraryBook2Caption,
@@ -43,7 +43,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
     _Book(
       l.libraryBook3Title,
       l.libraryBook3Caption,
-      VipColors.goldA(0.08),
+      VipColors.goldFill(0.08),
       locked: true,
     ),
     _Book(l.libraryBook4Title, l.libraryBook4Caption, VipColors.surfaceCard),
@@ -155,7 +155,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                               style: body(
                                 size: 12,
                                 weight: FontWeight.w800,
-                                color: VipColors.gold,
+                                color: VipColors.goldText,
                               ),
                             ),
                           ),
@@ -175,6 +175,9 @@ class _LibraryScreenState extends State<LibraryScreen> {
 
     return Scaffold(
       body: SafeArea(
+        // As a tab, the list runs on under the bottom bar; its own bottom
+        // padding keeps the last item clear of it.
+        bottom: !tab,
         child: Column(
           children: [
             if (!tab) VipTopBar(trailing: searchButton),
@@ -740,7 +743,7 @@ class _Tile extends StatelessWidget {
                     height: 40,
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
-                      color: VipColors.goldA(0.12),
+                      color: VipColors.goldFill(0.12),
                       shape: BoxShape.circle,
                     ),
                     child: VipIcon(icon, size: 20),

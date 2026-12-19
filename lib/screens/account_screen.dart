@@ -2,8 +2,10 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../api/api_client.dart';
 import '../api/biometric_login.dart';
 import '../api/session.dart';
+import '../app/glass.dart';
 import '../app/locale.dart';
 import '../app/persona.dart';
 import '../app/theme.dart';
@@ -38,12 +40,13 @@ class AccountScreen extends StatelessWidget {
   // Switches between Arabic and English; the app rebuilds in the new language.
   void _switchLanguage() => AppLocale.toggle();
 
-  void _signOut(BuildContext context) {
+  Future<void> _signOut(BuildContext context) async {
+    final nav = Navigator.of(context, rootNavigator: true);
+    // Fingerprint sign-in keeps this refresh token on the device, so it is
+    // revoked on the server only when fingerprint sign-in is off.
+    if (!await BiometricLogin.isEnabled()) await ApiClient.logout();
     Session.clear();
-    Navigator.of(
-      context,
-      rootNavigator: true,
-    ).pushAndRemoveUntil(vipRoute(const LoginScreen()), (_) => false);
+    nav.pushAndRemoveUntil(vipRoute(const LoginScreen()), (_) => false);
   }
 
   @override
@@ -165,9 +168,15 @@ class AccountScreen extends StatelessWidget {
                               _MenuRow(
                                 icon: 'sun',
                                 label: l10n.accountMenuLightMode,
-                                last: true,
                                 onTap: AppTheme.toggle,
                                 isOn: AppTheme.isLight,
+                              ),
+                              _MenuRow(
+                                icon: 'b_star',
+                                label: l10n.accountMenuGlassMode,
+                                last: true,
+                                onTap: AppGlass.toggle,
+                                isOn: AppGlass.enabled,
                               ),
                             ],
                           ),
@@ -241,14 +250,17 @@ class _AvatarState extends State<_Avatar> with SingleTickerProviderStateMixin {
             width: 120,
             height: 120,
             alignment: Alignment.center,
+            clipBehavior: Clip.antiAlias,
             decoration: BoxDecoration(
               color: VipColors.surfaceHighlight,
               shape: BoxShape.circle,
               border: Border.all(color: VipColors.goldA(0.55), width: 1.5),
             ),
-            child: Text(
-              Persona.initial,
-              style: display(size: 52, color: VipColors.gold),
+            child: GuestPhoto(
+              fallback: Text(
+                Persona.initial,
+                style: display(size: 52, color: VipColors.goldText),
+              ),
             ),
           ),
           Positioned.fill(
@@ -334,7 +346,7 @@ class _Stats extends StatelessWidget {
                           textAlign: TextAlign.center,
                           style: display(
                             size: 28,
-                            color: VipColors.gold,
+                            color: VipColors.goldText,
                             height: 1.25,
                           ),
                         ),
@@ -514,7 +526,7 @@ class _MenuRow extends StatelessWidget {
                   height: 32,
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
-                    color: VipColors.goldA(0.12),
+                    color: VipColors.goldFill(0.12),
                     shape: BoxShape.circle,
                   ),
                   child: VipIcon(icon, size: 18),

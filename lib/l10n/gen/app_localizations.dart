@@ -3020,6 +3020,12 @@ abstract class AppLocalizations {
   /// **'Light Mode'**
   String get accountMenuLightMode;
 
+  /// No description provided for @accountMenuGlassMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Glass Mode'**
+  String get accountMenuGlassMode;
+
   /// No description provided for @bioFingerprint.
   ///
   /// In en, this message translates to:

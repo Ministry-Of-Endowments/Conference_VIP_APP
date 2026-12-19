@@ -268,7 +268,7 @@ class _RoundButton extends StatelessWidget {
         height: 36,
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: VipColors.goldA(0.12),
+          color: VipColors.goldFill(0.12),
           shape: BoxShape.circle,
         ),
         child: VipIcon(icon, size: 18, color: VipColors.goldAccent),

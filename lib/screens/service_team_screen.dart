@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../app/dial.dart';
 import '../app/locale.dart';
 import '../app/persona.dart';
 import '../app/theme.dart';
@@ -54,7 +55,7 @@ class ServiceTeamScreen extends StatelessWidget {
                               style: body(
                                 size: 12,
                                 weight: FontWeight.w800,
-                                color: VipColors.gold,
+                                color: VipColors.goldText,
                               ),
                             ),
                           ),
@@ -100,10 +101,10 @@ class ServiceTeamScreen extends StatelessWidget {
                       FadeSlideIn(
                         delay: _step * 5,
                         child: _Member(
-                          initial: l.teamDriverInitial,
+                          initial: Persona.driverInitial,
                           name: Persona.driver,
                           sub: l.teamDriverSub(Persona.plate),
-                          onCall: () => _call(context, l.teamWhoDriver),
+                          onCall: () => callDriver(context),
                           onMessage: () => _message(context, l.teamWhoDriver),
                         ),
                       ),
@@ -235,7 +236,7 @@ class _TeamOrbitState extends State<_TeamOrbit>
                   ),
                   child: Text(
                     Persona.coordinatorInitial,
-                    style: display(size: 26.4, color: VipColors.onAction),
+                    style: display(size: 26.4, color: VipColors.ink),
                   ),
                 ),
               ),
@@ -256,11 +257,11 @@ class _TeamOrbitState extends State<_TeamOrbit>
                 child: Text(
                   l.teamCoordinatorRole,
                   textAlign: TextAlign.center,
-                  style: body(size: 11, color: VipColors.gold),
+                  style: body(size: 11, color: VipColors.goldText),
                 ),
               ),
               // Satellites at −150°, −30° and 90° on the outer orbit.
-              at(-103.92, -60, 40, _Avatar(initial: l.teamDriverInitial)),
+              at(-103.92, -60, 40, _Avatar(initial: Persona.driverInitial)),
               label(-103.92, 87, l.teamDriverLabel),
               at(103.92, -60, 40, _Avatar(initial: l.teamReceptionInitial)),
               label(103.92, 87, l.teamReceptionLabel),
@@ -344,7 +345,7 @@ class _Avatar extends StatelessWidget {
         // Opaque so the orbit line does not run through the avatar.
         color: Color.alphaBlend(
           VipColors.goldA(0.08),
-          base ?? VipColors.bgBase,
+          base ?? VipColors.tintBase,
         ),
         shape: BoxShape.circle,
         border: Border.all(color: VipColors.goldA(0.45)),

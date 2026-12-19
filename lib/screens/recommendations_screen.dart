@@ -83,7 +83,7 @@ class _RecommendationsScreenState extends State<RecommendationsScreen> {
                                   style: body(
                                     size: 12,
                                     weight: FontWeight.w800,
-                                    color: VipColors.gold,
+                                    color: VipColors.goldText,
                                   ),
                                 ),
                               ),
@@ -389,7 +389,7 @@ class _FilterChip extends StatelessWidget {
         height: 32,
         padding: const EdgeInsets.symmetric(horizontal: 10),
         decoration: BoxDecoration(
-          color: selected ? VipColors.action : VipColors.goldA(0.16),
+          color: selected ? VipColors.action : VipColors.goldFill(0.16),
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
             color: selected ? VipColors.action : VipColors.borderDefault,
@@ -457,7 +457,7 @@ class _RecCard extends StatelessWidget {
                   height: 20,
                   padding: const EdgeInsets.symmetric(horizontal: 10),
                   decoration: BoxDecoration(
-                    color: VipColors.goldA(0.08),
+                    color: VipColors.goldFill(0.08),
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Center(

@@ -743,6 +743,7 @@
   "mapVipHall": "VIP Hall",
   "mapLounge": "Lounge & Prayer",
   "accountMenuLightMode": "Light Mode",
+  "accountMenuGlassMode": "Glass Mode",
   "bioFingerprint": "fingerprint",
   "bioFaceId": "Face ID",
   "bioLogin": "Sign in with {method}",

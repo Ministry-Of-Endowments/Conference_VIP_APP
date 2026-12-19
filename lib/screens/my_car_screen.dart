@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../app/dial.dart';
 import '../app/locale.dart';
 import '../app/persona.dart';
 import '../app/theme.dart';
@@ -40,7 +41,7 @@ class MyCarScreen extends StatelessWidget {
                                   style: body(
                                     size: 12,
                                     weight: FontWeight.w800,
-                                    color: VipColors.gold,
+                                    color: VipColors.goldText,
                                   ),
                                 ),
                               ),
@@ -80,11 +81,7 @@ class MyCarScreen extends StatelessWidget {
                           FadeSlideIn(
                             delay: const Duration(milliseconds: 180),
                             child: _DriverCard(
-                              onCall: () => showVipToast(
-                                context,
-                                l.myCarCalling,
-                                icon: 'phone',
-                              ),
+                              onCall: () => callDriver(context),
                               onChat: () => showVipToast(
                                 context,
                                 l.myCarChatOpened,
@@ -312,12 +309,12 @@ class _DriverCard extends StatelessWidget {
               height: 52,
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                color: VipColors.goldA(0.12),
+                color: VipColors.goldFill(0.12),
                 shape: BoxShape.circle,
                 border: Border.all(color: VipColors.goldA(0.45)),
               ),
               child: Text(
-                l.myCarDriverInitial,
+                Persona.driverInitial,
                 style: display(size: 22.88, color: VipColors.goldAccent),
               ),
             ),

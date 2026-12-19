@@ -47,7 +47,7 @@ class HomeScreen extends StatelessWidget {
                         style: body(
                           size: 12,
                           weight: FontWeight.w800,
-                          color: VipColors.gold,
+                          color: VipColors.goldText,
                         ),
                       ),
                     ),
@@ -339,7 +339,7 @@ class _NextSessionHeroState extends State<_NextSessionHero> {
                                   localDigits(v),
                                   style: display(
                                     size: 40,
-                                    color: VipColors.gold,
+                                    color: VipColors.goldText,
                                   ),
                                 ),
                                 Text(
@@ -845,7 +845,7 @@ class _TripTile extends StatelessWidget {
                 height: 40,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  color: VipColors.goldA(0.12),
+                  color: VipColors.goldFill(0.12),
                   borderRadius: BorderRadius.circular(20),
                 ),
                 child: const VipIcon('plane', size: 20),
@@ -922,7 +922,7 @@ class _ManuscriptBanner extends StatelessWidget {
         height: 72,
         clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(
-          color: VipColors.goldA(0.08),
+          color: VipColors.goldFill(0.08),
           border: Border.all(color: VipColors.goldA(0.35)),
           borderRadius: BorderRadius.circular(18),
         ),
@@ -941,7 +941,7 @@ class _ManuscriptBanner extends StatelessWidget {
                 style: body(
                   size: 10,
                   weight: FontWeight.w800,
-                  color: VipColors.gold,
+                  color: VipColors.goldText,
                 ),
               ),
             ),

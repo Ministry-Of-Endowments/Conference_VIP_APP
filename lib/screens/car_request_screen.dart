@@ -108,7 +108,7 @@ class _CarRequestScreenState extends State<CarRequestScreen> {
                                   style: body(
                                     size: 12,
                                     weight: FontWeight.w800,
-                                    color: VipColors.gold,
+                                    color: VipColors.goldText,
                                   ),
                                 ),
                               ),
@@ -380,7 +380,7 @@ class _RouteCard extends StatelessWidget {
                   width: 44,
                   height: 44,
                   decoration: BoxDecoration(
-                    color: VipColors.goldA(0.12),
+                    color: VipColors.goldFill(0.12),
                     border: Border.all(color: VipColors.goldA(0.35)),
                     borderRadius: BorderRadius.circular(22),
                   ),
@@ -492,7 +492,7 @@ class _QuickPlace extends StatelessWidget {
         height: 32,
         padding: const EdgeInsetsDirectional.only(start: 15, end: 13),
         decoration: BoxDecoration(
-          color: selected ? VipColors.goldA(0.2) : VipColors.goldA(0.08),
+          color: selected ? VipColors.goldFill(0.2) : VipColors.goldFill(0.08),
           border: Border.all(
             color: selected ? VipColors.gold : VipColors.borderDefault,
           ),
@@ -833,7 +833,7 @@ class _StepButton extends StatelessWidget {
           width: 44,
           height: 44,
           decoration: BoxDecoration(
-            color: gold ? VipColors.goldA(0.12) : Colors.transparent,
+            color: gold ? VipColors.goldFill(0.12) : Colors.transparent,
             borderRadius: BorderRadius.circular(22),
             border: Border.all(
               color: gold ? VipColors.goldA(0.35) : VipColors.borderStrong,

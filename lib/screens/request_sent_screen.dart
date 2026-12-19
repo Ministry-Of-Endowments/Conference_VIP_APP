@@ -312,7 +312,7 @@ class _Stub extends StatelessWidget {
             top: 29,
             child: Text(
               localDigits(1032),
-              style: display(size: 34, color: VipColors.gold),
+              style: display(size: 34, color: VipColors.goldText),
             ),
           ),
           PositionedDirectional(

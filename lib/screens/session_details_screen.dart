@@ -184,7 +184,7 @@ class _Hero extends StatelessWidget {
             top: 47,
             child: Text(
               localDigits('11:00'),
-              style: display(size: 44, color: VipColors.gold),
+              style: display(size: 44, color: VipColors.goldText),
             ),
           ),
           PositionedDirectional(
@@ -285,7 +285,7 @@ class _TalkCardState extends State<_TalkCard>
       height: 150,
       clipBehavior: Clip.antiAlias,
       decoration: _cardDecoration(
-        color: Color.alphaBlend(VipColors.goldA(0.08), VipColors.bgBase),
+        color: Color.alphaBlend(VipColors.goldA(0.08), VipColors.tintBase),
         border: VipColors.goldA(0.35),
       ),
       child: AnimatedBuilder(
@@ -416,7 +416,7 @@ class _TalkCardState extends State<_TalkCard>
       flex: flex,
       child: Container(
         decoration: BoxDecoration(
-          color: VipColors.goldA(0.16),
+          color: VipColors.goldFill(0.16),
           borderRadius: BorderRadius.circular(5),
         ),
         alignment: AlignmentDirectional.centerStart,
@@ -584,7 +584,7 @@ class _SpeakerRow extends StatelessWidget {
               height: 40,
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                color: you ? VipColors.orange : VipColors.goldA(0.08),
+                color: you ? VipColors.orange : VipColors.goldFill(0.08),
                 shape: BoxShape.circle,
                 border: Border.all(
                   color: you ? VipColors.orange : VipColors.goldA(0.45),

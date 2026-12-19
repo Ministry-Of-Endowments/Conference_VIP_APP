@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'glass.dart';
 import 'locale.dart';
 
 /// One set of the Figma "Theme" variables. [dark] and [light] are its two modes;
@@ -19,14 +20,17 @@ class VipPalette {
     required this.borderSubtle,
     required this.borderStrong,
     required this.goldAccent,
+    required this.goldText,
     required this.textPrimary,
     required this.textSecondary,
     required this.textTertiary,
     required this.textMuted,
     required this.action,
     required this.success,
+    required this.successTint,
     required this.danger,
     required this.plateBg,
+    required this.qrBg,
     required this.shadow,
   });
 
@@ -42,38 +46,44 @@ class VipPalette {
     borderSubtle: Color(0xFF1C2B48),
     borderStrong: Color(0xFF2A3A5C),
     goldAccent: Color(0xFFE3CF8F),
+    goldText: VipColors.gold,
     textPrimary: Color(0xFFF4EEDF),
     textSecondary: Color(0xFFB8C0CF),
     textTertiary: Color(0xFF9AA3B5),
     textMuted: Color(0xFF8F98AB),
     action: VipColors.gold,
     success: Color(0xFF8FC46A),
+    successTint: Color(0x248FC46A),
     danger: Color(0xFFF09A7A),
     plateBg: Color(0xFFF4EEDF),
+    qrBg: Color(0xFFF4EEDF),
     shadow: Color(0x40000000),
   );
 
   static const light = VipPalette._(
     brightness: Brightness.light,
-    bgBase: Color(0xFFF8F5EE),
-    bgInset: Color(0xFFF3EEE2),
-    bgHeader: Color(0xFFEFE5CB),
+    bgBase: Color(0xFFF7F8FB),
+    bgInset: Color(0xFFEEF1F6),
+    bgHeader: Color(0xFFFFFFFF),
     fieldBg: Color(0xFFFFFFFF),
     surfaceCard: Color(0xFFFFFFFF),
-    surfaceHighlight: Color(0xFFFBF6E8),
-    borderDefault: Color(0xFFE6DFCD),
-    borderSubtle: Color(0xFFE6DFCD),
-    borderStrong: Color(0xFFD9D0BA),
-    goldAccent: Color(0xFF735E25),
+    surfaceHighlight: Color(0xFFFFFCF3),
+    borderDefault: Color(0xFFDDE2EB),
+    borderSubtle: Color(0xFFE8EBF1),
+    borderStrong: Color(0xFFC8D0DD),
+    goldAccent: Color(0xFF7A5C12),
+    goldText: Color(0xFF8A6A14),
     textPrimary: Color(0xFF182848),
-    textSecondary: Color(0xFF4A5368),
-    textTertiary: Color(0xFF5B6272),
-    textMuted: Color(0xFF5B6272),
+    textSecondary: Color(0xFF44506A),
+    textTertiary: Color(0xFF5A6479),
+    textMuted: Color(0xFF5A6479),
     action: VipColors.navy,
     success: Color(0xFF2E7D4F),
+    successTint: Color(0x1A2E7D4F),
     danger: Color(0xFFA63A14),
     plateBg: Color(0xFFFFFFFF),
-    shadow: Color(0x1A182848),
+    qrBg: Color(0xFFF4F6FA),
+    shadow: Color(0x14182848),
   );
 
   final Brightness brightness;
@@ -93,6 +103,10 @@ class VipPalette {
 
   /// `text/accent`.
   final Color goldAccent;
+
+  /// `text/gold`: gold headings and numbers. Brand gold in dark, a deeper gold
+  /// in light so it stays readable on white.
+  final Color goldText;
   final Color textPrimary;
   final Color textSecondary;
   final Color textTertiary;
@@ -101,23 +115,24 @@ class VipPalette {
   /// `action/primary`: buttons and selected tabs. Gold in dark, navy in light.
   final Color action;
   final Color success;
+  final Color successTint;
   final Color danger;
 
   /// Paper: documents and number plates.
   final Color plateBg;
+
+  /// Panel behind the ticket QR code.
+  final Color qrBg;
   final Color shadow;
 
   bool get isLight => brightness == Brightness.light;
 
-  /// Text and icons on [action] or on gold. Figma binds them to `bg/base`.
+  /// Text and icons on [action]; on gold use [VipColors.ink]. Figma binds them to `bg/base`.
   Color get onAction => bgBase;
 }
 
 /// The colours of the mode in use. They are read when a widget builds, so they
 /// are not constants; [AppTheme] rebuilds the app when the mode changes.
-///
-/// Parts that Figma keeps dark in both modes (the sign-in sheet, the ticket)
-/// read [VipPalette.dark] directly.
 class VipColors {
   static VipPalette get _p => AppTheme.palette;
 
@@ -131,6 +146,7 @@ class VipColors {
   static Color get borderSubtle => _p.borderSubtle;
   static Color get borderStrong => _p.borderStrong;
   static Color get goldAccent => _p.goldAccent;
+  static Color get goldText => _p.goldText;
   static Color get textPrimary => _p.textPrimary;
   static Color get textSecondary => _p.textSecondary;
   static Color get textTertiary => _p.textTertiary;
@@ -138,8 +154,10 @@ class VipColors {
   static Color get action => _p.action;
   static Color get onAction => _p.onAction;
   static Color get success => _p.success;
+  static Color get successTint => _p.successTint;
   static Color get danger => _p.danger;
   static Color get plateBg => _p.plateBg;
+  static Color get qrBg => _p.qrBg;
   static Color get shadow => _p.shadow;
 
   // The same in both modes.
@@ -148,9 +166,16 @@ class VipColors {
   static const navy = Color(0xFF182848);
   static const cream = Color(0xFFF4EEDF);
   static const ink = Color(0xFF0A1222);
-  static const successTint = Color(0x248FC46A);
 
   static Color goldA(double a) => gold.withValues(alpha: a);
+
+  /// Opaque base under a gold tint: white in light, the page in dark.
+  static Color get tintBase => _p.isLight ? _p.surfaceCard : _p.bgBase;
+
+  /// Gold tint for filled areas. In light mode it is laid over white, so the
+  /// page and shadows do not show through and turn it grey.
+  static Color goldFill(double a) =>
+      _p.isLight ? Color.alphaBlend(goldA(a), _p.surfaceCard) : goldA(a);
 }
 
 /// Light or dark mode. Follows the phone until the guest picks one in
@@ -207,11 +232,13 @@ class _VipThemeScopeState extends State<VipThemeScope>
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     AppTheme.notifier.addListener(_update);
+    AppGlass.notifier.addListener(_refreshAll);
   }
 
   @override
   void dispose() {
     AppTheme.notifier.removeListener(_update);
+    AppGlass.notifier.removeListener(_refreshAll);
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
@@ -222,6 +249,11 @@ class _VipThemeScopeState extends State<VipThemeScope>
   void _update() {
     if (_light == AppTheme.isLight) return;
     _light = AppTheme.isLight;
+    _refreshAll();
+  }
+
+  /// Rebuilds and repaints every widget below, for a new mode or glass setting.
+  void _refreshAll() {
     void refresh(Element e) {
       e.markNeedsBuild();
       // Painters read the colours while painting.

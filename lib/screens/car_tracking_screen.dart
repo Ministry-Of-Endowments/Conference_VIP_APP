@@ -3,6 +3,7 @@ import 'dart:ui' show PathMetric;
 
 import 'package:flutter/material.dart';
 
+import '../app/dial.dart';
 import '../app/locale.dart';
 import '../app/persona.dart';
 import '../app/theme.dart';
@@ -41,11 +42,7 @@ class CarTrackingScreen extends StatelessWidget {
                           FadeSlideIn(
                             delay: const Duration(milliseconds: 120),
                             child: _DriverCard(
-                              onCall: () => showVipToast(
-                                context,
-                                l.myCarCalling,
-                                icon: 'phone',
-                              ),
+                              onCall: () => callDriver(context),
                               onChat: () => showVipToast(
                                 context,
                                 l.myCarChatOpened,
@@ -353,7 +350,7 @@ class _EtaCardState extends State<_EtaCard>
                     child: Text(
                       localDigits(6),
                       textAlign: TextAlign.center,
-                      style: display(size: 36, color: VipColors.gold),
+                      style: display(size: 36, color: VipColors.goldText),
                     ),
                   ),
                   Positioned(
@@ -479,12 +476,12 @@ class _DriverCard extends StatelessWidget {
               height: 40,
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                color: VipColors.goldA(0.08),
+                color: VipColors.goldFill(0.08),
                 shape: BoxShape.circle,
                 border: Border.all(color: VipColors.goldA(0.45)),
               ),
               child: Text(
-                context.l10n.myCarDriverInitial,
+                Persona.driverInitial,
                 style: display(size: 17.6, color: VipColors.goldAccent),
               ),
             ),
