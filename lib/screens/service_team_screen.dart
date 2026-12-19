@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../app/dial.dart';
 import '../app/locale.dart';
 import '../app/persona.dart';
 import '../app/theme.dart';
@@ -100,10 +101,10 @@ class ServiceTeamScreen extends StatelessWidget {
                       FadeSlideIn(
                         delay: _step * 5,
                         child: _Member(
-                          initial: l.teamDriverInitial,
+                          initial: Persona.driverInitial,
                           name: Persona.driver,
                           sub: l.teamDriverSub(Persona.plate),
-                          onCall: () => _call(context, l.teamWhoDriver),
+                          onCall: () => callDriver(context),
                           onMessage: () => _message(context, l.teamWhoDriver),
                         ),
                       ),
@@ -260,7 +261,7 @@ class _TeamOrbitState extends State<_TeamOrbit>
                 ),
               ),
               // Satellites at −150°, −30° and 90° on the outer orbit.
-              at(-103.92, -60, 40, _Avatar(initial: l.teamDriverInitial)),
+              at(-103.92, -60, 40, _Avatar(initial: Persona.driverInitial)),
               label(-103.92, 87, l.teamDriverLabel),
               at(103.92, -60, 40, _Avatar(initial: l.teamReceptionInitial)),
               label(103.92, 87, l.teamReceptionLabel),

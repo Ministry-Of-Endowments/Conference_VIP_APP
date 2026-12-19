@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
 
@@ -19,7 +20,7 @@ class ApiException implements Exception {
   String toString() => 'ApiException($statusCode): $message';
 }
 
-/// Calls to the conference API (see FRONTEND_API_INTEGRATION.md).
+/// Calls to the conference API (see FRONTEND_GUESTS_AND_FLEET_INTEGRATION.md).
 ///
 /// Every response uses the envelope {status, message, data, errors}; the
 /// exception middleware may send the same keys in PascalCase, so both are read.
@@ -75,6 +76,66 @@ class ApiClient {
       Session.clear();
       rethrow;
     }
+    unawaited(_loadPhoto());
+  }
+
+  /// Loads the VIP protocol photo, or else the account photo, into
+  /// [Session.photo]. A missing or failed photo leaves the initial shown.
+  static Future<void> _loadPhoto() async {
+    final p = Session.profile;
+    if (p == null) return;
+    for (final url in [p.photoDownloadUrl, p.userPhotoDownloadUrl]) {
+      if (url == null) continue;
+      try {
+        final bytes = await getBytes(url);
+        if (Session.profile == p && bytes.isNotEmpty) {
+          Session.photo.value = bytes;
+          return;
+        }
+      } catch (_) {
+        // Try the next photo, or keep the initial.
+      }
+    }
+  }
+
+  /// `POST /api/auth/logout`: revokes the refresh token and the current
+  /// access token on the server. Errors are ignored: sign-out goes on.
+  static Future<void> logout() async {
+    final token = Session.refreshToken;
+    if (token == null) return;
+    try {
+      await _send(
+        'POST',
+        '/api/auth/logout',
+        body: {'refreshToken': token},
+        auth: true,
+      );
+    } catch (_) {
+      // Offline or already expired: nothing to revoke from here.
+    }
+  }
+
+  /// Authorized GET of a file (photo bytes, not the JSON envelope).
+  /// On 401 it refreshes the access token once and retries.
+  static Future<Uint8List> getBytes(String path) async {
+    Future<http.Response> fetch() => _http
+        .get(
+          _uri(path),
+          headers: {
+            if (Session.accessToken != null)
+              'Authorization': 'Bearer ${Session.accessToken}',
+          },
+        )
+        .timeout(_timeout);
+    var res = await fetch();
+    if (res.statusCode == 401 && Session.refreshToken != null) {
+      await _refresh();
+      res = await fetch();
+    }
+    if (res.statusCode < 200 || res.statusCode >= 300) {
+      throw ApiException('', statusCode: res.statusCode);
+    }
+    return res.bodyBytes;
   }
 
   /// Authorized GET. On 401 it refreshes the access token once and retries.

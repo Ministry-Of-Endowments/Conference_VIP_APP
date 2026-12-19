@@ -274,14 +274,17 @@ class _IdCard extends StatelessWidget {
             height: 104,
             child: Container(
               alignment: Alignment.center,
+              clipBehavior: Clip.antiAlias,
               decoration: BoxDecoration(
                 color: VipColors.goldFill(0.12),
                 border: Border.all(color: VipColors.goldA(0.55)),
                 borderRadius: BorderRadius.circular(12),
               ),
-              child: Text(
-                Persona.initial,
-                style: display(size: 40, color: VipColors.goldText),
+              child: GuestPhoto(
+                fallback: Text(
+                  Persona.initial,
+                  style: display(size: 40, color: VipColors.goldText),
+                ),
               ),
             ),
           ),

@@ -5,9 +5,10 @@ import 'locale.dart';
 
 /// The guest shown across the app.
 ///
-/// Identity fields (name, title, country, phone, email, VIP number) come from
-/// the signed-in guest's profile (`GET /api/vip-guests/me`). Everything the
-/// API does not serve yet (hotel, flight, car, team, invitation) is demo data.
+/// Identity fields (name, title, country, phone, email, VIP number) and the
+/// assigned car and driver come from the signed-in guest's profile
+/// (`GET /api/vip-guests/me`). Everything the API does not serve yet (hotel,
+/// flight, coordinator, companion, invitation) is demo data.
 class Persona {
   static GuestProfile? get _p => Session.profile;
 
@@ -88,7 +89,56 @@ class Persona {
   static String get coordinator =>
       tr('أ. نور الهدى سالم', 'Ms. Nour El-Hoda Salem');
   static String get coordinatorInitial => tr('ن', 'N');
-  static String get driver => tr('أ. محمود عبد الله', 'Mr. Mahmoud Abdallah');
-  static String get plate => tr('ب ط ع ١٢٣٤', 'B T A 1234');
-  static String get carModel => tr('مرسيدس E · سوداء', 'Mercedes E · Black');
+  static AssignedCar? get _car => _p?.assignedCar;
+
+  /// Whether the operations team has assigned a car to the guest.
+  static bool get hasCar => _car != null;
+
+  /// The driver's name: English when the UI is English and the API has one.
+  static String get driver {
+    final c = _car;
+    if (c == null || (c.driverNameAr.isEmpty && c.driverNameEn.isEmpty)) {
+      return tr('لم يُحدَّد سائق بعد', 'No driver assigned yet');
+    }
+    final en = c.driverNameEn.isNotEmpty ? c.driverNameEn : c.driverNameAr;
+    return _iso(AppLocale.isAr || en.isEmpty ? c.driverNameAr : en);
+  }
+
+  /// The driver's phone number as the API sends it, or empty.
+  static String get driverPhone => _car?.driverPhone ?? '';
+
+  /// First letter of the driver's name in the current language.
+  static String get driverInitial {
+    final c = _car;
+    final n = c == null
+        ? ''
+        : (!AppLocale.isAr && c.driverNameEn.isNotEmpty
+              ? c.driverNameEn
+              : c.driverNameAr);
+    return n.isEmpty ? '–' : n.characters.first.toUpperCase();
+  }
+
+  /// Plate letters and numbers; the letters stay Arabic as on the plate.
+  static String get plate {
+    final c = _car;
+    if (c == null) return '—';
+    final letters = AppLocale.isAr
+        ? c.plateLetters
+        : '\u2067${c.plateLetters}\u2069';
+    return '$letters ${localDigits(c.plateNumbers)}'.trim();
+  }
+
+  /// For example «تويوتا Camry · أسود» or «Toyota Camry · Black».
+  static String get carModel {
+    final c = _car;
+    if (c == null) return tr('لم تُخصَّص سيارة بعد', 'No car assigned yet');
+    String pick(String ar, String en) =>
+        AppLocale.isAr ? ar : (en.isNotEmpty ? en : ar);
+    final name = [
+      pick(c.brandAr, c.brandEn),
+      c.model,
+    ].where((v) => v.isNotEmpty).join(' ');
+    final color = pick(c.colorAr, c.colorEn);
+    return _iso([name, color].where((v) => v.isNotEmpty).join(' · '));
+  }
 }

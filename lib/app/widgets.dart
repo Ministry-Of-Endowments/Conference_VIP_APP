@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
+import '../api/session.dart';
 import 'glass.dart';
 import 'theme.dart';
 
@@ -800,6 +801,32 @@ class _VipToastState extends State<_VipToast>
           ),
         ),
       ),
+    );
+  }
+}
+
+/// The signed-in guest's photo (VIP protocol photo, else account photo),
+/// filling its parent; shows [fallback] until a photo is loaded or when
+/// there is none.
+class GuestPhoto extends StatelessWidget {
+  const GuestPhoto({super.key, required this.fallback});
+
+  final Widget fallback;
+
+  @override
+  Widget build(BuildContext context) {
+    return ValueListenableBuilder<Uint8List?>(
+      valueListenable: Session.photo,
+      builder: (context, bytes, _) => bytes == null
+          ? fallback
+          : Image.memory(
+              bytes,
+              fit: BoxFit.cover,
+              width: double.infinity,
+              height: double.infinity,
+              gaplessPlayback: true,
+              errorBuilder: (_, _, _) => fallback,
+            ),
     );
   }
 }
