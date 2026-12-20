@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'api/api_config.dart';
+import 'api/session.dart';
 import 'app/glass.dart';
 import 'app/locale.dart';
 
@@ -20,8 +21,42 @@ Future<void> main() async {
   runApp(const VipApp());
 }
 
-class VipApp extends StatelessWidget {
+class VipApp extends StatefulWidget {
   const VipApp({super.key});
+
+  @override
+  State<VipApp> createState() => _VipAppState();
+}
+
+class _VipAppState extends State<VipApp> {
+  final _navigator = GlobalKey<NavigatorState>();
+
+  @override
+  void initState() {
+    super.initState();
+    Session.ended.addListener(_sessionEnded);
+  }
+
+  @override
+  void dispose() {
+    Session.ended.removeListener(_sessionEnded);
+    super.dispose();
+  }
+
+  /// The server ended the session (account disabled, guest apologised,
+  /// password reset): back to sign-in, whatever screen is open, with a note.
+  void _sessionEnded() {
+    final nav = _navigator.currentState;
+    if (nav == null) return;
+    nav.pushAndRemoveUntil(
+      vipRoute(
+        LoginScreen(
+          notice: lookupAppLocalizations(AppLocale.notifier.value).sessionEnded,
+        ),
+      ),
+      (_) => false,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -30,6 +65,7 @@ class VipApp extends StatelessWidget {
     return ValueListenableBuilder<Locale>(
       valueListenable: AppLocale.notifier,
       builder: (context, locale, _) => MaterialApp(
+        navigatorKey: _navigator,
         onGenerateTitle: (context) => context.l10n.appTitle,
         debugShowCheckedModeBanner: false,
         builder: (context, child) => VipThemeScope(child: child!),

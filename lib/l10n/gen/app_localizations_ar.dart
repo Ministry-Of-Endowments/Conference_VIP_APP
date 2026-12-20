@@ -1717,4 +1717,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get reqDetCancelFailed => 'تعذّر إلغاء الطلب. حاولوا مرة أخرى.';
+
+  @override
+  String get sessionEnded => 'انتهت جلستكم. سجّلوا الدخول مرة أخرى.';
 }

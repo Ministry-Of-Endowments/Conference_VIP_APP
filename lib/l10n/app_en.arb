@@ -769,5 +769,6 @@
   "reqDetCancelKeep": "Keep it",
   "reqDetCancelConfirm": "Yes, cancel",
   "reqDetCancelled": "Request cancelled.",
-  "reqDetCancelFailed": "The request could not be cancelled. Please try again."
+  "reqDetCancelFailed": "The request could not be cancelled. Please try again.",
+  "sessionEnded": "Your session has ended. Please sign in again."
 }

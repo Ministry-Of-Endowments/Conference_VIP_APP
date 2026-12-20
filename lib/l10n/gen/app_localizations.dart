@@ -3223,6 +3223,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The request could not be cancelled. Please try again.'**
   String get reqDetCancelFailed;
+
+  /// No description provided for @sessionEnded.
+  ///
+  /// In en, this message translates to:
+  /// **'Your session has ended. Please sign in again.'**
+  String get sessionEnded;
 }
 
 class _AppLocalizationsDelegate

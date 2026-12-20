@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../app/locale.dart';
 import '../app/persona.dart';
+import '../app/session_refresh.dart';
 import '../app/theme.dart';
 import '../app/widgets.dart';
 import 'book_fair_screen.dart';
@@ -24,125 +25,134 @@ class HomeScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return SafeArea(
       bottom: false,
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(16, 14, 16, 120),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            const Padding(
-              padding: EdgeInsets.symmetric(horizontal: 4),
-              child: _TopRow(),
-            ),
-            const SizedBox(height: 12),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 4),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  FadeSlideIn(
-                    child: SizedBox(
-                      height: 18,
-                      child: Text(
-                        context.l10n.homeWelcome,
-                        style: body(
-                          size: 12,
-                          weight: FontWeight.w800,
-                          color: VipColors.goldText,
-                        ),
-                      ),
-                    ),
-                  ),
-                  FadeSlideIn(
-                    delay: const Duration(milliseconds: 80),
-                    child: SizedBox(
-                      height: 50,
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        alignment: AlignmentDirectional.topStart,
-                        child: Text(Persona.fullName, style: display(size: 30)),
-                      ),
-                    ),
-                  ),
-                  FadeSlideIn(
-                    delay: const Duration(milliseconds: 160),
-                    child: PressScale(
-                      onTap: () => _go(context, const ServiceTeamScreen()),
-                      child: VipChip(
-                        label: Persona.isVip
-                            ? context.l10n.homeGuestOfHonour
-                            : context.l10n.homeConferenceGuest,
-                      ),
-                    ),
-                  ),
-                ],
+      child: ProfileRefresh(
+        child: SingleChildScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: const EdgeInsets.fromLTRB(16, 14, 16, 120),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const Padding(
+                padding: EdgeInsets.symmetric(horizontal: 4),
+                child: _TopRow(),
               ),
-            ),
-            const SizedBox(height: 14),
-            FadeSlideIn(
-              delay: const Duration(milliseconds: 240),
-              child: const _NextSessionHero(),
-            ),
-            const SizedBox(height: 18),
-            FadeSlideIn(
-              delay: const Duration(milliseconds: 320),
-              child: Padding(
+              const SizedBox(height: 12),
+              Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 4),
-                child: SizedBox(
-                  height: 32,
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(context.l10n.homeYourDay, style: display(size: 18)),
-                      const Spacer(),
-                      Padding(
-                        padding: const EdgeInsets.only(top: 5),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    FadeSlideIn(
+                      child: SizedBox(
+                        height: 18,
                         child: Text(
-                          context.l10n.homeDaySummary,
-                          style: body(size: 11, color: VipColors.textMuted),
+                          context.l10n.homeWelcome,
+                          style: body(
+                            size: 12,
+                            weight: FontWeight.w800,
+                            color: VipColors.goldText,
+                          ),
                         ),
                       ),
-                    ],
-                  ),
+                    ),
+                    FadeSlideIn(
+                      delay: const Duration(milliseconds: 80),
+                      child: SizedBox(
+                        height: 50,
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: AlignmentDirectional.topStart,
+                          child: Text(
+                            Persona.fullName,
+                            style: display(size: 30),
+                          ),
+                        ),
+                      ),
+                    ),
+                    FadeSlideIn(
+                      delay: const Duration(milliseconds: 160),
+                      child: PressScale(
+                        onTap: () => _go(context, const ServiceTeamScreen()),
+                        child: VipChip(
+                          label: Persona.isVip
+                              ? context.l10n.homeGuestOfHonour
+                              : context.l10n.homeConferenceGuest,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
-            ),
-            FadeSlideIn(
-              delay: const Duration(milliseconds: 400),
-              child: PressScale(
-                onTap: () => _go(context, const ProgramScreen()),
-                child: const _DayRail(),
+              const SizedBox(height: 14),
+              FadeSlideIn(
+                delay: const Duration(milliseconds: 240),
+                child: const _NextSessionHero(),
               ),
-            ),
-            const SizedBox(height: 14),
-            FadeSlideIn(
-              delay: const Duration(milliseconds: 460),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 4),
-                child: SizedBox(
-                  height: 24,
-                  child: Text(
-                    context.l10n.homeAtYourService,
-                    style: body(
-                      size: 13,
-                      weight: FontWeight.w800,
-                      color: VipColors.textSecondary,
+              const SizedBox(height: 18),
+              FadeSlideIn(
+                delay: const Duration(milliseconds: 320),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                  child: SizedBox(
+                    height: 32,
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          context.l10n.homeYourDay,
+                          style: display(size: 18),
+                        ),
+                        const Spacer(),
+                        Padding(
+                          padding: const EdgeInsets.only(top: 5),
+                          child: Text(
+                            context.l10n.homeDaySummary,
+                            style: body(size: 11, color: VipColors.textMuted),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ),
               ),
-            ),
-            const _ServicesGrid(),
-            const SizedBox(height: 12),
-            FadeSlideIn(
-              delay: const Duration(milliseconds: 620),
-              child: _ManuscriptBanner(
-                onTap: () => _go(
-                  context,
-                  ReaderScreen(title: context.l10n.homeManuscriptTitle),
+              FadeSlideIn(
+                delay: const Duration(milliseconds: 400),
+                child: PressScale(
+                  onTap: () => _go(context, const ProgramScreen()),
+                  child: const _DayRail(),
                 ),
               ),
-            ),
-          ],
+              const SizedBox(height: 14),
+              FadeSlideIn(
+                delay: const Duration(milliseconds: 460),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                  child: SizedBox(
+                    height: 24,
+                    child: Text(
+                      context.l10n.homeAtYourService,
+                      style: body(
+                        size: 13,
+                        weight: FontWeight.w800,
+                        color: VipColors.textSecondary,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              const _ServicesGrid(),
+              const SizedBox(height: 12),
+              FadeSlideIn(
+                delay: const Duration(milliseconds: 620),
+                child: _ManuscriptBanner(
+                  onTap: () => _go(
+                    context,
+                    ReaderScreen(title: context.l10n.homeManuscriptTitle),
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

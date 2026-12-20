@@ -520,5 +520,6 @@
   "reqDetCancelKeep": "تراجع",
   "reqDetCancelConfirm": "نعم، إلغاء",
   "reqDetCancelled": "تم إلغاء الطلب.",
-  "reqDetCancelFailed": "تعذّر إلغاء الطلب. حاولوا مرة أخرى."
+  "reqDetCancelFailed": "تعذّر إلغاء الطلب. حاولوا مرة أخرى.",
+  "sessionEnded": "انتهت جلستكم. سجّلوا الدخول مرة أخرى."
 }

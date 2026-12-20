@@ -21,11 +21,15 @@ import 'shell.dart';
 /// 6-digit code; the API has no code sign-in yet, so the second field is a
 /// password.
 class LoginScreen extends StatefulWidget {
-  const LoginScreen({super.key, this.askBiometric = false});
+  const LoginScreen({super.key, this.askBiometric = false, this.notice});
 
   /// Asks for the fingerprint at once, if it is on. Used when the app opens,
   /// not after a sign-out.
   final bool askBiometric;
+
+  /// Shown under the form when the screen opens, for example after the
+  /// server ended the session.
+  final String? notice;
 
   @override
   State<LoginScreen> createState() => _LoginScreenState();
@@ -51,6 +55,7 @@ class _LoginScreenState extends State<LoginScreen>
   @override
   void initState() {
     super.initState();
+    _error = widget.notice;
     _loadBiometric();
   }
 

@@ -1741,4 +1741,7 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get reqDetCancelFailed =>
       'The request could not be cancelled. Please try again.';
+
+  @override
+  String get sessionEnded => 'Your session has ended. Please sign in again.';
 }

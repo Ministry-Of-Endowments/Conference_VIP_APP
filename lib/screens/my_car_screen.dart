@@ -8,6 +8,7 @@ import '../api/session.dart';
 import '../app/dial.dart';
 import '../app/locale.dart';
 import '../app/persona.dart';
+import '../app/session_refresh.dart';
 import '../app/theme.dart';
 import '../app/widgets.dart';
 
@@ -18,88 +19,96 @@ class MyCarScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    return Scaffold(
-      body: SafeArea(
-        child: Column(
-          children: [
-            const VipTopBar(),
-            Expanded(
-              child: CustomScrollView(
-                slivers: [
-                  SliverFillRemaining(
-                    hasScrollBody: false,
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 2, 16, 24),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          _Inset(
-                            child: FadeSlideIn(
-                              child: SizedBox(
-                                height: 18,
-                                child: Text(
-                                  l.myCarSection,
-                                  style: body(
-                                    size: 12,
-                                    weight: FontWeight.w800,
-                                    color: VipColors.goldText,
+    return SessionRebuild(
+      child: Scaffold(
+        body: SafeArea(
+          child: Column(
+            children: [
+              const VipTopBar(),
+              Expanded(
+                child: ProfileRefresh(
+                  child: CustomScrollView(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    slivers: [
+                      SliverFillRemaining(
+                        hasScrollBody: false,
+                        child: Padding(
+                          padding: const EdgeInsets.fromLTRB(16, 2, 16, 24),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              _Inset(
+                                child: FadeSlideIn(
+                                  child: SizedBox(
+                                    height: 18,
+                                    child: Text(
+                                      l.myCarSection,
+                                      style: body(
+                                        size: 12,
+                                        weight: FontWeight.w800,
+                                        color: VipColors.goldText,
+                                      ),
+                                    ),
                                   ),
                                 ),
                               ),
-                            ),
-                          ),
-                          _Inset(
-                            child: FadeSlideIn(
-                              delay: const Duration(milliseconds: 60),
-                              child: SizedBox(
-                                height: 58,
-                                child: Row(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      l.myCarTitle,
-                                      style: display(size: 30),
+                              _Inset(
+                                child: FadeSlideIn(
+                                  delay: const Duration(milliseconds: 60),
+                                  child: SizedBox(
+                                    height: 58,
+                                    child: Row(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          l.myCarTitle,
+                                          style: display(size: 30),
+                                        ),
+                                        const Spacer(),
+                                        Padding(
+                                          padding: const EdgeInsets.only(
+                                            top: 10,
+                                          ),
+                                          child: GoldChip(
+                                            label: l.myCarWaitingChip,
+                                            color: VipColors.successTint,
+                                            textColor: VipColors.success,
+                                          ),
+                                        ),
+                                      ],
                                     ),
-                                    const Spacer(),
-                                    Padding(
-                                      padding: const EdgeInsets.only(top: 10),
-                                      child: GoldChip(
-                                        label: l.myCarWaitingChip,
-                                        color: VipColors.successTint,
-                                        textColor: VipColors.success,
-                                      ),
-                                    ),
-                                  ],
+                                  ),
                                 ),
                               ),
-                            ),
+                              const FadeSlideIn(
+                                delay: Duration(milliseconds: 120),
+                                child: _CarHero(),
+                              ),
+                              const SizedBox(height: 16),
+                              FadeSlideIn(
+                                delay: const Duration(milliseconds: 180),
+                                child: _DriverCard(
+                                  onCall: () => callDriver(context),
+                                ),
+                              ),
+                              const SizedBox(height: 14),
+                              const FadeSlideIn(
+                                delay: Duration(milliseconds: 240),
+                                child: _WaitingCard(),
+                              ),
+                              const Spacer(),
+                              const SizedBox(height: 24),
+                            ],
                           ),
-                          const FadeSlideIn(
-                            delay: Duration(milliseconds: 120),
-                            child: _CarHero(),
-                          ),
-                          const SizedBox(height: 16),
-                          FadeSlideIn(
-                            delay: const Duration(milliseconds: 180),
-                            child: _DriverCard(
-                              onCall: () => callDriver(context),
-                            ),
-                          ),
-                          const SizedBox(height: 14),
-                          const FadeSlideIn(
-                            delay: Duration(milliseconds: 240),
-                            child: _WaitingCard(),
-                          ),
-                          const Spacer(),
-                          const SizedBox(height: 24),
-                        ],
+                        ),
                       ),
-                    ),
+                    ],
                   ),
-                ],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

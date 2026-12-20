@@ -141,6 +141,19 @@ class Session {
   static List<String> roles = const [];
   static GuestProfile? profile;
 
+  /// The profile JSON as last loaded, to tell a real change from a reload
+  /// that brought the same data.
+  static String? profileJson;
+
+  /// Counts profile changes after sign-in (a new car or driver, for
+  /// example). Screens that show the profile rebuild when it moves.
+  static final changes = ValueNotifier<int>(0);
+
+  /// Counts sessions the server ended: the account was disabled, the guest
+  /// apologised, or the password was reset (Mini-SRS FR-GST-11, BR-GST-05).
+  /// The app root sends the guest back to the sign-in screen when it moves.
+  static final ended = ValueNotifier<int>(0);
+
   /// Account roles for a VIP guest (minister or mufti, with a permanent car)
   /// and for a regular foreign guest (who requests cars).
   static const vipRole = 'VipGuest';
@@ -164,6 +177,7 @@ class Session {
     refreshToken = null;
     roles = const [];
     profile = null;
+    profileJson = null;
     photo.value = null;
     driverPhoto.value = null;
   }

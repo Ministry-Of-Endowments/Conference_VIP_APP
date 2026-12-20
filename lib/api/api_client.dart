@@ -76,7 +76,9 @@ class ApiClient {
         );
       }
       Session.roles = roles;
-      Session.profile = GuestProfile.fromJson(await get(profilePath));
+      final json = await get(profilePath);
+      Session.profile = GuestProfile.fromJson(json);
+      Session.profileJson = jsonEncode(json);
     } catch (_) {
       Session.clear();
       rethrow;
@@ -99,6 +101,27 @@ class ApiClient {
     } catch (_) {
       // Keep the initial.
     }
+  }
+
+  /// Loads the signed-in guest's profile again, so a car or driver the
+  /// operations room changed shows without signing in again. Returns
+  /// whether anything changed; then [Session.changes] moves.
+  ///
+  /// If the server has ended the session (account disabled, guest
+  /// apologised), the refresh fails and [Session.ended] moves instead.
+  static Future<bool> reloadProfile() async {
+    if (!Session.isSignedIn) return false;
+    final json = await get(
+      Session.isVip ? '/api/vip-guests/me' : '/api/guests/me',
+    );
+    final raw = jsonEncode(json);
+    if (!Session.isSignedIn || raw == Session.profileJson) return false;
+    Session.profile = GuestProfile.fromJson(json);
+    Session.profileJson = raw;
+    Session.driverPhoto.value = null;
+    unawaited(_loadDriverPhoto());
+    Session.changes.value++;
+    return true;
   }
 
   /// Loads the VIP protocol photo, or else the account photo, into
@@ -151,7 +174,7 @@ class ApiClient {
         .timeout(_timeout);
     var res = await fetch();
     if (res.statusCode == 401 && Session.refreshToken != null) {
-      await _refresh();
+      await _refreshOrEnd();
       res = await fetch();
     }
     if (res.statusCode < 200 || res.statusCode >= 300) {
@@ -166,8 +189,31 @@ class ApiClient {
       return await _send('GET', path, auth: true);
     } on ApiException catch (e) {
       if (e.statusCode != 401 || Session.refreshToken == null) rethrow;
-      await _refresh();
+      await _refreshOrEnd();
       return _send('GET', path, auth: true);
+    }
+  }
+
+  /// Refreshes the access token for a signed-in guest. When the server
+  /// refuses (the account was disabled, the guest apologised, the password
+  /// was reset), the session is over: it is cleared and [Session.ended]
+  /// moves, so the app returns to the sign-in screen.
+  static Future<void> _refreshOrEnd() async {
+    try {
+      await _refresh();
+    } on ApiException catch (e) {
+      if (e.statusCode == 401 && Session.isSignedIn) {
+        Session.clear();
+        Session.ended.value++;
+        throw ApiException(
+          tr(
+            'انتهت جلستكم. سجّلوا الدخول مرة أخرى.',
+            'Your session has ended. Please sign in again.',
+          ),
+          statusCode: 401,
+        );
+      }
+      rethrow;
     }
   }
 
