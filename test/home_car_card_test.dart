@@ -89,7 +89,7 @@ void main() {
       ),
     );
     expect(CarRequestService.changes.value, before + 1);
-    await service.cancel(r.number);
+    await service.cancel(r);
     expect(CarRequestService.changes.value, before + 2);
   });
 
@@ -129,13 +129,19 @@ void main() {
       return AppLocalizations.of(tester.element(find.byType(GuestCarTile)));
     }
 
-    testWidgets('offers a car request when nothing is approved', (
-      tester,
-    ) async {
-      service.requests = [request('1', status: CarRequestStatus.pending)];
+    testWidgets('offers a car request when nothing is open', (tester) async {
+      service.requests = [request('1', status: CarRequestStatus.rejected)];
       final l = await pump(tester);
       expect(find.byKey(const ValueKey('home-car-request')), findsOneWidget);
       expect(find.text(l.homeRequestCar), findsOneWidget);
+    });
+
+    testWidgets('shows a waiting request instead of a new one', (tester) async {
+      service.requests = [request('1', status: CarRequestStatus.underReview)];
+      final l = await pump(tester);
+      expect(find.byKey(const ValueKey('home-car-waiting')), findsOneWidget);
+      expect(find.text(l.reqStatusUnderReview), findsOneWidget);
+      expect(find.text('مقر المؤتمر'), findsOneWidget);
     });
 
     testWidgets('shows the approved car, plate and arrival time', (
@@ -174,7 +180,7 @@ void main() {
     ) async {
       service.requests = [request('1040', status: CarRequestStatus.pending)];
       await pump(tester);
-      expect(find.byKey(const ValueKey('home-car-request')), findsOneWidget);
+      expect(find.byKey(const ValueKey('home-car-waiting')), findsOneWidget);
 
       service.requests = [request('1040')];
       CarRequestService.changes.value++;
@@ -200,7 +206,7 @@ class _FakeService implements CarRequestService {
       throw UnimplementedError();
 
   @override
-  Future<CarRequest> cancel(String number) => throw UnimplementedError();
+  Future<CarRequest> cancel(CarRequest request) => throw UnimplementedError();
 }
 
 Future<void> _settle(WidgetTester tester) async {

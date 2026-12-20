@@ -525,5 +525,6 @@
   "homeYourCar": "سيارتك",
   "homeCarArrives": "تصل {time}",
   "homeCallDriver": "اتصال بالسائق",
-  "homeRideDetails": "تفاصيل الطلب"
+  "homeRideDetails": "تفاصيل الطلب",
+  "myReqOneOpen": "لديكم طلب سيارة مفتوح. يمكنكم طلب سيارة جديدة بعد إغلاقه أو إلغائه."
 }

@@ -194,6 +194,20 @@ class ApiClient {
     }
   }
 
+  /// Authorized POST. On 401 it refreshes the access token once and retries.
+  static Future<Map<String, dynamic>> post(
+    String path, [
+    Map<String, dynamic> body = const {},
+  ]) async {
+    try {
+      return await _send('POST', path, body: body, auth: true);
+    } on ApiException catch (e) {
+      if (e.statusCode != 401 || Session.refreshToken == null) rethrow;
+      await _refreshOrEnd();
+      return _send('POST', path, body: body, auth: true);
+    }
+  }
+
   /// Refreshes the access token for a signed-in guest. When the server
   /// refuses (the account was disabled, the guest apologised, the password
   /// was reset), the session is over: it is cleared and [Session.ended]
@@ -285,7 +299,14 @@ class ApiClient {
       }
     }
     final status = (json['status'] ?? json['Status'])?.toString();
-    final message = (json['message'] ?? json['Message'])?.toString();
+    // A business error puts its reason in `errors` and a general line in
+    // `message` ("فشل إنشاء طلب السيارة."): the reason says more.
+    final errors = json['errors'] ?? json['Errors'];
+    final firstError = errors is List && errors.isNotEmpty
+        ? errors.first?.toString()
+        : null;
+    final message =
+        firstError ?? (json['message'] ?? json['Message'])?.toString();
 
     if (res.statusCode >= 200 && res.statusCode < 300 && status != 'error') {
       final data = json['data'] ?? json['Data'];

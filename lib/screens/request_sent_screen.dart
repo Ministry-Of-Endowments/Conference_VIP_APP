@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../api/car_requests.dart';
+import '../app/cairo_time.dart';
 import '../app/formats.dart';
 import '../app/locale.dart';
 import '../app/theme.dart';
@@ -13,7 +14,7 @@ class RequestSentScreen extends StatelessWidget {
   const RequestSentScreen({
     super.key,
     required this.request,
-    this.now = DateTime.now,
+    this.now = cairoNow,
   });
 
   /// The request just sent: its number, trip time and destination show on

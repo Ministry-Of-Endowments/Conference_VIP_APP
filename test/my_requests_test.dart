@@ -53,10 +53,10 @@ void main() {
 
     test('cancels before approval only', () async {
       final r = await service.submit(draft);
-      final cancelled = await service.cancel(r.number);
+      final cancelled = await service.cancel(r);
       expect(cancelled.status, CarRequestStatus.cancelled);
       expect(cancelled.status.isFinal, isTrue);
-      await expectLater(service.cancel(r.number), throwsStateError);
+      await expectLater(service.cancel(r), throwsStateError);
     });
 
     test('the samples cover approved, closed and rejected', () async {
@@ -67,7 +67,10 @@ void main() {
         CarRequestStatus.closed,
         CarRequestStatus.rejected,
       });
-      await expectLater(s.cancel('1040'), throwsStateError);
+      final approved = (await s.myRequests()).firstWhere(
+        (r) => r.number == '1040',
+      );
+      await expectLater(s.cancel(approved), throwsStateError);
     });
   });
 

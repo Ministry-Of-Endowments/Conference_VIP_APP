@@ -9,6 +9,7 @@ import '../app/theme.dart';
 import '../app/widgets.dart';
 import 'car_request_screen.dart';
 import 'request_details_screen.dart';
+import 'request_status.dart';
 
 /// A regular guest's car tile on Home (Mini-SRS FR-TRN-15, backlog US-043).
 ///
@@ -26,6 +27,10 @@ class GuestCarTile extends StatefulWidget {
 class _GuestCarTileState extends State<GuestCarTile> {
   CarRequest? _ride;
 
+  /// An open request not approved yet (pending or under review): the guest
+  /// cannot send another, so the tile opens this one instead of the form.
+  CarRequest? _waiting;
+
   @override
   void initState() {
     super.initState();
@@ -41,10 +46,15 @@ class _GuestCarTileState extends State<GuestCarTile> {
 
   Future<void> _load() async {
     try {
-      final ride = homeCarRequest(
-        await CarRequestService.instance.myRequests(),
-      );
-      if (mounted) setState(() => _ride = ride);
+      final list = await CarRequestService.instance.myRequests();
+      final ride = homeCarRequest(list);
+      final open = openCarRequest(list);
+      if (mounted) {
+        setState(() {
+          _ride = ride;
+          _waiting = ride == null ? open : null;
+        });
+      }
     } catch (_) {
       // Offline: keep what is shown.
     }
@@ -54,6 +64,18 @@ class _GuestCarTileState extends State<GuestCarTile> {
   Widget build(BuildContext context) {
     final ride = _ride;
     final l = context.l10n;
+    final waiting = _waiting;
+    if ((ride == null || ride.car == null) && waiting != null) {
+      return _Tile(
+        key: const ValueKey('home-car-waiting'),
+        title: l.homeRequestCar,
+        chip: requestStatusLabel(context, waiting.status),
+        line: waiting.destination,
+        onTap: () =>
+            Navigator.of(context)
+                .push(vipRoute(RequestDetailsScreen(request: waiting))),
+      );
+    }
     if (ride == null || ride.car == null) {
       return _Tile(
         key: const ValueKey('home-car-request'),

@@ -1758,4 +1758,8 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homeRideDetails => 'Request details';
+
+  @override
+  String get myReqOneOpen =>
+      'You have an open car request. You can ask for a new car once it is closed or cancelled.';
 }

@@ -1734,4 +1734,8 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get homeRideDetails => 'تفاصيل الطلب';
+
+  @override
+  String get myReqOneOpen =>
+      'لديكم طلب سيارة مفتوح. يمكنكم طلب سيارة جديدة بعد إغلاقه أو إلغائه.';
 }

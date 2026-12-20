@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../api/car_requests.dart';
+import '../app/cairo_time.dart';
 import '../app/dial.dart';
 import '../app/formats.dart';
 import '../app/locale.dart';
@@ -17,7 +18,7 @@ class RequestDetailsScreen extends StatefulWidget {
   const RequestDetailsScreen({
     super.key,
     required this.request,
-    this.now = DateTime.now,
+    this.now = cairoNow,
   });
 
   final CarRequest request;
@@ -69,7 +70,7 @@ class _RequestDetailsScreenState extends State<RequestDetailsScreen> {
     if (sure != true || !mounted) return;
     setState(() => _cancelling = true);
     try {
-      final updated = await CarRequestService.instance.cancel(_r.number);
+      final updated = await CarRequestService.instance.cancel(_r);
       if (!mounted) return;
       setState(() {
         _r = updated;

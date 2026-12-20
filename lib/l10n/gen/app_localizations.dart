@@ -3253,6 +3253,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Request details'**
   String get homeRideDetails;
+
+  /// No description provided for @myReqOneOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'You have an open car request. You can ask for a new car once it is closed or cancelled.'**
+  String get myReqOneOpen;
 }
 
 class _AppLocalizationsDelegate

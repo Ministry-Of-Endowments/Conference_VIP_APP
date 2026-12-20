@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../api/car_requests.dart';
+import '../app/cairo_time.dart';
 import '../app/formats.dart';
 import '../app/locale.dart';
 import '../app/theme.dart';
@@ -13,7 +14,7 @@ import 'request_status.dart';
 /// first, with a status badge and a filter by status. A request opens its
 /// details (FR-TRN-13).
 class MyRequestsScreen extends StatefulWidget {
-  const MyRequestsScreen({super.key, this.now = DateTime.now});
+  const MyRequestsScreen({super.key, this.now = cairoNow});
 
   /// The clock, so tests can fix "today".
   final DateTime Function() now;
@@ -149,11 +150,25 @@ class _MyRequestsScreenState extends State<MyRequestsScreen> {
                               ),
                             ),
                         const SizedBox(height: 14),
-                        GoldButton(
-                          label: l.myReqNewCar,
-                          icon: 'a_car_ink',
-                          onTap: _newRequest,
-                        ),
+                        // One open request at a time: a new one waits
+                        // until it is rejected, closed or cancelled.
+                        if (all != null && openCarRequest(all) != null)
+                          Text(
+                            l.myReqOneOpen,
+                            key: const ValueKey('my-requests-one-open'),
+                            textAlign: TextAlign.center,
+                            style: body(
+                              size: 12,
+                              color: VipColors.textSecondary,
+                              height: 1.6,
+                            ),
+                          )
+                        else
+                          GoldButton(
+                            label: l.myReqNewCar,
+                            icon: 'a_car_ink',
+                            onTap: _newRequest,
+                          ),
                       ],
                     ),
                   ),

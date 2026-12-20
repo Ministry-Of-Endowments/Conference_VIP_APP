@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../api/api_client.dart';
 import '../api/car_requests.dart';
+import '../app/cairo_time.dart';
 import '../app/formats.dart';
 import '../app/locale.dart';
 import '../app/theme.dart';
@@ -13,7 +15,7 @@ import 'request_sent_screen.dart';
 /// destination, Google Maps link, optional date, start time, optional end
 /// time and notes, checked by [validateCarRequest] before sending.
 class CarRequestScreen extends StatefulWidget {
-  const CarRequestScreen({super.key, this.now = DateTime.now});
+  const CarRequestScreen({super.key, this.now = cairoNow});
 
   /// The clock, so tests can fix "today".
   final DateTime Function() now;
@@ -105,10 +107,15 @@ class _CarRequestScreenState extends State<CarRequestScreen> {
     final CarRequest request;
     try {
       request = await CarRequestService.instance.submit(_draft);
-    } catch (_) {
+    } catch (e) {
       if (!mounted) return;
       setState(() => _sending = false);
-      showVipToast(context, context.l10n.carReqErrSend, icon: 'alert');
+      // The server's reason when it gives one (for example an open request
+      // already exists), else a general line.
+      final message = e is ApiException && e.message.isNotEmpty
+          ? e.message
+          : context.l10n.carReqErrSend;
+      showVipToast(context, message, icon: 'alert');
       return;
     }
     if (!mounted) return;

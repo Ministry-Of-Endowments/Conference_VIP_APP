@@ -781,5 +781,6 @@
     }
   },
   "homeCallDriver": "Call the driver",
-  "homeRideDetails": "Request details"
+  "homeRideDetails": "Request details",
+  "myReqOneOpen": "You have an open car request. You can ask for a new car once it is closed or cancelled."
 }

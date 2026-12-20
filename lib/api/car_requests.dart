@@ -2,13 +2,15 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
+import '../app/cairo_time.dart';
+import 'api_client.dart';
 import 'session.dart';
 
 // A car request from a regular foreign guest (Mini-SRS 4.2, FR-TRN-11).
 //
-// The backend has no car request API yet, so CarRequestService.instance is
-// a stand-in that only pretends to send. When the API is ready, give it a
-// real implementation and the screens stay as they are.
+// CarRequestService.instance talks to /api/car-requests/me. The demo
+// service keeps requests in memory, for tests and for looking at every
+// state without a server.
 
 /// A time of day, as the guest picks it (no date, no time zone: all
 /// conference times are Cairo time).
@@ -169,6 +171,7 @@ enum CarRequestStatus {
 /// A sent car request, as the guest sees it in My Requests.
 class CarRequest {
   const CarRequest({
+    this.id,
     required this.number,
     required this.destination,
     required this.mapsLink,
@@ -184,6 +187,10 @@ class CarRequest {
     this.eta,
   });
 
+  /// The server's id, used to load or cancel it; null in the demo.
+  final int? id;
+
+  /// What the guest sees, for example `CR-2026-000001`.
   final String number;
   final String destination;
   final String mapsLink;
@@ -211,6 +218,7 @@ class CarRequest {
   final DayTime? eta;
 
   CarRequest withStatus(CarRequestStatus status) => CarRequest(
+    id: id,
     number: number,
     destination: destination,
     mapsLink: mapsLink,
@@ -247,9 +255,19 @@ CarRequest? homeCarRequest(Iterable<CarRequest> requests) {
   return best;
 }
 
-/// The guest's car requests. Swap [instance] for the API implementation.
+/// The guest's open request (pending, under review or approved), or null.
+/// The server allows one open request at a time, so a new one can be sent
+/// only when this is null.
+CarRequest? openCarRequest(Iterable<CarRequest> requests) {
+  for (final r in requests) {
+    if (!r.status.isFinal) return r;
+  }
+  return null;
+}
+
+/// The guest's car requests.
 abstract class CarRequestService {
-  static CarRequestService instance = DemoCarRequestService();
+  static CarRequestService instance = ApiCarRequestService();
 
   /// Moves when the guest's requests may have changed: one was sent or
   /// cancelled, or the guest pulled to refresh or came back to the app.
@@ -263,8 +281,124 @@ abstract class CarRequestService {
   Future<List<CarRequest>> myRequests();
 
   /// Cancels a pending or under-review request and returns it updated.
-  Future<CarRequest> cancel(String number);
+  Future<CarRequest> cancel(CarRequest request);
 }
+
+/// `/api/car-requests/me`: the signed-in guest's requests on the server.
+/// Times go out and come back in UTC and are shown as Cairo time.
+class ApiCarRequestService implements CarRequestService {
+  ApiCarRequestService({DateTime Function()? now}) : _now = now ?? cairoNow;
+
+  final DateTime Function() _now;
+
+  /// More than a guest sends during a conference, so one page holds all.
+  static const _pageSize = 100;
+
+  @override
+  Future<CarRequest> submit(CarRequestDraft draft) async {
+    final day = draft.tripDay(_now());
+    DateTime at(DayTime t) =>
+        fromCairo(DateTime(day.year, day.month, day.day, t.hour, t.minute));
+    final notes = draft.notes.trim();
+    final data = await ApiClient.post('/api/car-requests/me', {
+      'destination': draft.destination.trim(),
+      'destinationMapUrl': draft.mapsLink.trim(),
+      'startAt': at(draft.start!).toIso8601String(),
+      if (draft.end != null) 'endAt': at(draft.end!).toIso8601String(),
+      if (notes.isNotEmpty) 'guestNotes': notes,
+    });
+    CarRequestService.changes.value++;
+    return carRequestFromJson(data);
+  }
+
+  @override
+  Future<List<CarRequest>> myRequests() async {
+    final data = await ApiClient.get(
+      '/api/car-requests/me?pageNumber=1&pageSize=$_pageSize',
+    );
+    final items = data['items'];
+    final list = items is List
+        ? items.whereType<Map<String, dynamic>>().map(carRequestFromJson)
+        : const <CarRequest>[];
+    return [...list]..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+  }
+
+  @override
+  Future<CarRequest> cancel(CarRequest request) async {
+    final data = await ApiClient.post(
+      '/api/car-requests/me/${request.id}/cancel',
+    );
+    CarRequestService.changes.value++;
+    return carRequestFromJson(data);
+  }
+}
+
+/// Reads a `CarRequestDetailsDto`. Car and driver fields the server does
+/// not send yet (vehicle type, colour, English names, driver photo) are read
+/// when present, so they show as soon as it does.
+CarRequest carRequestFromJson(Map<String, dynamic> j) {
+  String s(String k) => (j[k] as String?)?.trim() ?? '';
+  DayTime time(DateTime c) => DayTime(c.hour, c.minute);
+
+  final startUtc = parseUtc(j['startAt']);
+  final start = startUtc == null ? null : toCairo(startUtc);
+  final end = parseUtc(j['endAt']);
+  final eta = parseUtc(j['etaAt']);
+  final created = parseUtc(j['createdAt']);
+  final carId = (j['carId'] as num?)?.toInt();
+  final photo = s('driverPhotoDownloadUrl');
+
+  return CarRequest(
+    id: (j['id'] as num?)?.toInt(),
+    number: s('requestNumber'),
+    destination: s('destination'),
+    mapsLink: s('destinationMapUrl'),
+    day: start == null
+        ? DateTime(1970)
+        : DateTime(start.year, start.month, start.day),
+    start: start == null ? const DayTime(0, 0) : time(start),
+    end: end == null ? null : time(toCairo(end)),
+    notes: s('guestNotes'),
+    status: carRequestStatusFromCode(s('statusCode')),
+    createdAt: created == null ? DateTime(1970) : toCairo(created),
+    opsReply: s('operationsReply'),
+    rejectionReason: s('rejectionReason'),
+    eta: eta == null ? null : time(toCairo(eta)),
+    car: carId == null
+        ? null
+        : AssignedCar(
+            id: carId,
+            brandAr: s('vehicleBrandName'),
+            brandEn: s('vehicleBrandNameEn'),
+            typeAr: s('vehicleTypeName'),
+            typeEn: s('vehicleTypeNameEn'),
+            model: s('carModel'),
+            colorAr: s('colorName'),
+            colorEn: s('colorNameEn'),
+            plateLetters: s('carPlateLetters'),
+            plateNumbers: s('carPlateNumbers'),
+            statusCode: '',
+            statusName: '',
+            driverId: (j['driverId'] as num?)?.toInt(),
+            driverNameAr: s('driverName'),
+            driverNameEn: s('driverNameEn'),
+            driverPhone: s('driverPhoneNumber'),
+            driverPhotoUrl: photo.isEmpty ? null : photo,
+          ),
+  );
+}
+
+/// The server's status codes: Pending, UnderReview, Approved, Rejected,
+/// Closed, Cancelled. An unknown one reads as pending.
+CarRequestStatus carRequestStatusFromCode(String code) =>
+    switch (code.toLowerCase()) {
+      'underreview' => CarRequestStatus.underReview,
+      'approved' => CarRequestStatus.approved,
+      'rejected' => CarRequestStatus.rejected,
+      'closed' => CarRequestStatus.closed,
+      'cancelled' || 'canceled' => CarRequestStatus.cancelled,
+      _ => CarRequestStatus.pending,
+    };
 
 /// Stand-in until the backend serves car requests. It keeps requests in
 /// memory for this run of the app and starts with a few samples in other
@@ -309,8 +443,9 @@ class DemoCarRequestService implements CarRequestService {
   }
 
   @override
-  Future<CarRequest> cancel(String number) async {
+  Future<CarRequest> cancel(CarRequest request) async {
     await Future<void>.delayed(delay);
+    final number = request.number;
     final i = _requests.indexWhere((r) => r.number == number);
     if (i < 0 || !_requests[i].status.canCancel) {
       throw StateError('Request $number cannot be cancelled');

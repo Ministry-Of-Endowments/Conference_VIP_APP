@@ -244,5 +244,5 @@ class _FakeService implements CarRequestService {
   Future<List<CarRequest>> myRequests() async => const [];
 
   @override
-  Future<CarRequest> cancel(String number) => throw UnimplementedError();
+  Future<CarRequest> cancel(CarRequest request) => throw UnimplementedError();
 }
