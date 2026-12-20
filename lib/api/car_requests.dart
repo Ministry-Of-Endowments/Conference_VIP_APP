@@ -1,0 +1,170 @@
+import 'dart:async';
+
+// A car request from a regular foreign guest (Mini-SRS 4.2, FR-TRN-11).
+//
+// The backend has no car request API yet, so CarRequestService.instance is
+// a stand-in that only pretends to send. When the API is ready, give it a
+// real implementation and the screens stay as they are.
+
+/// A time of day, as the guest picks it (no date, no time zone: all
+/// conference times are Cairo time).
+class DayTime implements Comparable<DayTime> {
+  const DayTime(this.hour, this.minute)
+    : assert(hour >= 0 && hour < 24),
+      assert(minute >= 0 && minute < 60);
+
+  final int hour;
+  final int minute;
+
+  int get _minutes => hour * 60 + minute;
+
+  @override
+  int compareTo(DayTime other) => _minutes.compareTo(other._minutes);
+
+  bool isBefore(DayTime other) => compareTo(other) < 0;
+
+  /// For the API: `HH:mm`.
+  String get hhmm =>
+      '${hour.toString().padLeft(2, '0')}:${minute.toString().padLeft(2, '0')}';
+
+  @override
+  bool operator ==(Object other) =>
+      other is DayTime && other.hour == hour && other.minute == minute;
+
+  @override
+  int get hashCode => _minutes;
+}
+
+/// What the guest filled in on the request form.
+class CarRequestDraft {
+  const CarRequestDraft({
+    this.destination = '',
+    this.mapsLink = '',
+    this.date,
+    this.start,
+    this.end,
+    this.notes = '',
+  });
+
+  /// Required free text, for example a hotel and its entrance.
+  final String destination;
+
+  /// Required Google Maps link to the destination.
+  final String mapsLink;
+
+  /// Optional day of the trip. When left empty the trip is today.
+  final DateTime? date;
+
+  /// Required start time.
+  final DayTime? start;
+
+  /// Optional end time; after [start] when given.
+  final DayTime? end;
+
+  /// Optional notes from the guest.
+  final String notes;
+
+  /// The day the trip happens: [date], or today.
+  DateTime tripDay(DateTime now) => _day(date ?? now);
+}
+
+/// The fields that can be wrong.
+enum CarRequestField { destination, mapsLink, date, start, end }
+
+/// Why a field is wrong.
+enum CarRequestError {
+  destinationRequired,
+  mapsLinkRequired,
+  mapsLinkInvalid,
+  dateInPast,
+  startRequired,
+  startInPast,
+  endNotAfterStart,
+}
+
+/// Checks [d] against the Mini-SRS rules (FR-TRN-11, BR-TRN-14) at [now],
+/// Cairo time. Returns the first problem of each field; empty means valid.
+Map<CarRequestField, CarRequestError> validateCarRequest(
+  CarRequestDraft d,
+  DateTime now,
+) {
+  final errors = <CarRequestField, CarRequestError>{};
+
+  if (d.destination.trim().isEmpty) {
+    errors[CarRequestField.destination] = CarRequestError.destinationRequired;
+  }
+
+  final link = d.mapsLink.trim();
+  if (link.isEmpty) {
+    errors[CarRequestField.mapsLink] = CarRequestError.mapsLinkRequired;
+  } else if (!isGoogleMapsLink(link)) {
+    errors[CarRequestField.mapsLink] = CarRequestError.mapsLinkInvalid;
+  }
+
+  final today = _day(now);
+  final day = d.tripDay(now);
+  if (day.isBefore(today)) {
+    errors[CarRequestField.date] = CarRequestError.dateInPast;
+  }
+
+  final start = d.start;
+  if (start == null) {
+    errors[CarRequestField.start] = CarRequestError.startRequired;
+  } else if (day == today && start.isBefore(DayTime(now.hour, now.minute))) {
+    errors[CarRequestField.start] = CarRequestError.startInPast;
+  }
+
+  final end = d.end;
+  if (start != null && end != null && end.compareTo(start) <= 0) {
+    errors[CarRequestField.end] = CarRequestError.endNotAfterStart;
+  }
+
+  return errors;
+}
+
+/// Whether [text] is a link that Google Maps opens: google.com/maps,
+/// maps.google.*, maps.app.goo.gl, goo.gl/maps or g.co/kgs (a shared place).
+bool isGoogleMapsLink(String text) {
+  final uri = Uri.tryParse(text.trim());
+  if (uri == null || !(uri.scheme == 'https' || uri.scheme == 'http')) {
+    return false;
+  }
+  final host = uri.host.toLowerCase().replaceFirst(RegExp(r'^www\.'), '');
+  final path = uri.path.toLowerCase();
+  if (host == 'maps.app.goo.gl') return path.length > 1;
+  if (host == 'goo.gl') return path.startsWith('/maps');
+  if (host == 'g.co') return path.startsWith('/kgs');
+  // Google's own domains only: google.com, google.eg, google.com.eg,
+  // google.co.uk; not lookalikes such as google.com.evil.example.
+  const tld = r'(com|[a-z]{2}|com\.[a-z]{2}|co\.[a-z]{2})';
+  if (RegExp('^maps\\.google\\.$tld\$').hasMatch(host)) return true;
+  if (RegExp('^google\\.$tld\$').hasMatch(host)) {
+    return path.startsWith('/maps');
+  }
+  return false;
+}
+
+DateTime _day(DateTime t) => DateTime(t.year, t.month, t.day);
+
+/// Sends car requests. Swap [instance] for the API implementation.
+abstract class CarRequestService {
+  static CarRequestService instance = DemoCarRequestService();
+
+  /// Sends [draft] and returns the request number the operations room sees.
+  Future<String> submit(CarRequestDraft draft);
+}
+
+/// Stand-in until the backend serves car requests: waits a moment and
+/// returns a made-up request number. Nothing leaves the phone.
+class DemoCarRequestService implements CarRequestService {
+  DemoCarRequestService({this.delay = const Duration(milliseconds: 900)});
+
+  final Duration delay;
+  int _next = 1;
+
+  @override
+  Future<String> submit(CarRequestDraft draft) async {
+    await Future<void>.delayed(delay);
+    return 'CR-${(_next++).toString().padLeft(4, '0')}';
+  }
+}

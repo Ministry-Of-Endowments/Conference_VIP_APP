@@ -1332,41 +1332,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get carReqWhereTo => 'إلى أين نأخذكم؟';
 
   @override
-  String get carReqPlaceVenue => 'مقر المؤتمر';
-
-  @override
-  String get carReqPlaceBookFair => 'معرض الكتاب';
-
-  @override
-  String get carReqPlaceAirport => 'المطار';
-
-  @override
-  String get carReqWhen => 'متى؟';
-
-  @override
-  String get carReqNow => 'الآن';
-
-  @override
-  String get carReqMinutes => 'دقيقة';
-
-  @override
-  String get carReqHour => 'ساعة';
-
-  @override
-  String get carReqLater => 'وقت آخر';
-
-  @override
-  String get carReqCompanions => 'المرافقون';
-
-  @override
-  String carReqCompanionsExtra(String count) {
-    return 'بالإضافة إليكم: $count';
-  }
-
-  @override
-  String get carReqNotes => 'ملاحظات للسائق (اختياري)';
-
-  @override
   String get carReqInfo =>
       'تراجع غرفة العمليات الطلب وتخصص أقرب سيارة متاحة، ويصلكم إشعار بالبيانات.';
 
@@ -1391,7 +1356,67 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get carReqYou => 'أنتم';
+  String get carReqDestination => 'الوجهة';
+
+  @override
+  String get carReqDestinationHint => 'مثال: فندق الماسة · المدخل الرئيسي';
+
+  @override
+  String get carReqMapsLink => 'رابط الوجهة على خرائط Google';
+
+  @override
+  String get carReqPaste => 'لصق';
+
+  @override
+  String get carReqDate => 'تاريخ الانتقال';
+
+  @override
+  String get carReqDateToday => 'اليوم';
+
+  @override
+  String get carReqStart => 'وقت البداية';
+
+  @override
+  String get carReqEnd => 'وقت النهاية';
+
+  @override
+  String get carReqChoose => 'اختيار';
+
+  @override
+  String get carReqOptional => 'اختياري';
+
+  @override
+  String get carReqNotesLabel => 'ملاحظات';
+
+  @override
+  String get carReqNotesHint => 'أي تفاصيل تساعد غرفة العمليات';
+
+  @override
+  String get carReqCairoTime => 'كل المواعيد بتوقيت القاهرة.';
+
+  @override
+  String get carReqErrDestination => 'اكتبوا الوجهة.';
+
+  @override
+  String get carReqErrMapsRequired => 'أضيفوا رابط الوجهة على خرائط Google.';
+
+  @override
+  String get carReqErrMapsInvalid => 'هذا ليس رابطًا من خرائط Google.';
+
+  @override
+  String get carReqErrDatePast => 'لا يكون التاريخ في الماضي.';
+
+  @override
+  String get carReqErrStartRequired => 'اختاروا وقت البداية.';
+
+  @override
+  String get carReqErrStartPast => 'وقت البداية مضى، اختاروا وقتًا لاحقًا.';
+
+  @override
+  String get carReqErrEndBeforeStart => 'يكون وقت النهاية بعد وقت البداية.';
+
+  @override
+  String get carReqErrSend => 'تعذّر إرسال الطلب. حاولوا مرة أخرى.';
 
   @override
   String get reqSentTitle => 'طلب سيارة';

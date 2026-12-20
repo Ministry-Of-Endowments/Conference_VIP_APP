@@ -2528,72 +2528,6 @@ abstract class AppLocalizations {
   /// **'Where to?'**
   String get carReqWhereTo;
 
-  /// No description provided for @carReqPlaceVenue.
-  ///
-  /// In en, this message translates to:
-  /// **'Conference venue'**
-  String get carReqPlaceVenue;
-
-  /// No description provided for @carReqPlaceBookFair.
-  ///
-  /// In en, this message translates to:
-  /// **'Book Fair'**
-  String get carReqPlaceBookFair;
-
-  /// No description provided for @carReqPlaceAirport.
-  ///
-  /// In en, this message translates to:
-  /// **'Airport'**
-  String get carReqPlaceAirport;
-
-  /// No description provided for @carReqWhen.
-  ///
-  /// In en, this message translates to:
-  /// **'When?'**
-  String get carReqWhen;
-
-  /// No description provided for @carReqNow.
-  ///
-  /// In en, this message translates to:
-  /// **'Now'**
-  String get carReqNow;
-
-  /// No description provided for @carReqMinutes.
-  ///
-  /// In en, this message translates to:
-  /// **'min'**
-  String get carReqMinutes;
-
-  /// No description provided for @carReqHour.
-  ///
-  /// In en, this message translates to:
-  /// **'hour'**
-  String get carReqHour;
-
-  /// No description provided for @carReqLater.
-  ///
-  /// In en, this message translates to:
-  /// **'Later'**
-  String get carReqLater;
-
-  /// No description provided for @carReqCompanions.
-  ///
-  /// In en, this message translates to:
-  /// **'Companions'**
-  String get carReqCompanions;
-
-  /// No description provided for @carReqCompanionsExtra.
-  ///
-  /// In en, this message translates to:
-  /// **'Besides you: {count}'**
-  String carReqCompanionsExtra(String count);
-
-  /// No description provided for @carReqNotes.
-  ///
-  /// In en, this message translates to:
-  /// **'Notes for the driver (optional)'**
-  String get carReqNotes;
-
   /// No description provided for @carReqInfo.
   ///
   /// In en, this message translates to:
@@ -2636,11 +2570,131 @@ abstract class AppLocalizations {
   /// **'{hotel} · Main entrance'**
   String carReqHotelEntrance(String hotel);
 
-  /// No description provided for @carReqYou.
+  /// No description provided for @carReqDestination.
   ///
   /// In en, this message translates to:
-  /// **'You'**
-  String get carReqYou;
+  /// **'Destination'**
+  String get carReqDestination;
+
+  /// No description provided for @carReqDestinationHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Al Masa Hotel · Main entrance'**
+  String get carReqDestinationHint;
+
+  /// No description provided for @carReqMapsLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Google Maps link to the destination'**
+  String get carReqMapsLink;
+
+  /// No description provided for @carReqPaste.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste'**
+  String get carReqPaste;
+
+  /// No description provided for @carReqDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get carReqDate;
+
+  /// No description provided for @carReqDateToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get carReqDateToday;
+
+  /// No description provided for @carReqStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start time'**
+  String get carReqStart;
+
+  /// No description provided for @carReqEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'End time'**
+  String get carReqEnd;
+
+  /// No description provided for @carReqChoose.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose'**
+  String get carReqChoose;
+
+  /// No description provided for @carReqOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional'**
+  String get carReqOptional;
+
+  /// No description provided for @carReqNotesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes'**
+  String get carReqNotesLabel;
+
+  /// No description provided for @carReqNotesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Anything that helps the operations room'**
+  String get carReqNotesHint;
+
+  /// No description provided for @carReqCairoTime.
+  ///
+  /// In en, this message translates to:
+  /// **'All times are Cairo time.'**
+  String get carReqCairoTime;
+
+  /// No description provided for @carReqErrDestination.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the destination.'**
+  String get carReqErrDestination;
+
+  /// No description provided for @carReqErrMapsRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Add the Google Maps link.'**
+  String get carReqErrMapsRequired;
+
+  /// No description provided for @carReqErrMapsInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'This isn\'t a Google Maps link.'**
+  String get carReqErrMapsInvalid;
+
+  /// No description provided for @carReqErrDatePast.
+  ///
+  /// In en, this message translates to:
+  /// **'The date can\'t be in the past.'**
+  String get carReqErrDatePast;
+
+  /// No description provided for @carReqErrStartRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a start time.'**
+  String get carReqErrStartRequired;
+
+  /// No description provided for @carReqErrStartPast.
+  ///
+  /// In en, this message translates to:
+  /// **'That start time has passed. Choose a later one.'**
+  String get carReqErrStartPast;
+
+  /// No description provided for @carReqErrEndBeforeStart.
+  ///
+  /// In en, this message translates to:
+  /// **'The end time must be after the start time.'**
+  String get carReqErrEndBeforeStart;
+
+  /// No description provided for @carReqErrSend.
+  ///
+  /// In en, this message translates to:
+  /// **'The request could not be sent. Please try again.'**
+  String get carReqErrSend;
 
   /// No description provided for @reqSentTitle.
   ///

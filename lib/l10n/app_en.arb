@@ -560,24 +560,6 @@
   "carReqMyRequests": "Requests",
   "carReqService": "Transport service",
   "carReqWhereTo": "Where to?",
-  "carReqPlaceVenue": "Conference venue",
-  "carReqPlaceBookFair": "Book Fair",
-  "carReqPlaceAirport": "Airport",
-  "carReqWhen": "When?",
-  "carReqNow": "Now",
-  "carReqMinutes": "min",
-  "carReqHour": "hour",
-  "carReqLater": "Later",
-  "carReqCompanions": "Companions",
-  "carReqCompanionsExtra": "Besides you: {count}",
-  "@carReqCompanionsExtra": {
-    "placeholders": {
-      "count": {
-        "type": "String"
-      }
-    }
-  },
-  "carReqNotes": "Notes for the driver (optional)",
   "carReqInfo": "Operations will review your request, assign the nearest available car and notify you of the details.",
   "carReqSending": "Sending…",
   "carReqConfirm": "Confirm request",
@@ -592,7 +574,27 @@
       }
     }
   },
-  "carReqYou": "You",
+  "carReqDestination": "Destination",
+  "carReqDestinationHint": "e.g. Al Masa Hotel · Main entrance",
+  "carReqMapsLink": "Google Maps link to the destination",
+  "carReqPaste": "Paste",
+  "carReqDate": "Date",
+  "carReqDateToday": "Today",
+  "carReqStart": "Start time",
+  "carReqEnd": "End time",
+  "carReqChoose": "Choose",
+  "carReqOptional": "Optional",
+  "carReqNotesLabel": "Notes",
+  "carReqNotesHint": "Anything that helps the operations room",
+  "carReqCairoTime": "All times are Cairo time.",
+  "carReqErrDestination": "Enter the destination.",
+  "carReqErrMapsRequired": "Add the Google Maps link.",
+  "carReqErrMapsInvalid": "This isn't a Google Maps link.",
+  "carReqErrDatePast": "The date can't be in the past.",
+  "carReqErrStartRequired": "Choose a start time.",
+  "carReqErrStartPast": "That start time has passed. Choose a later one.",
+  "carReqErrEndBeforeStart": "The end time must be after the start time.",
+  "carReqErrSend": "The request could not be sent. Please try again.",
   "reqSentTitle": "Car request",
   "reqSentHeadline": "Request sent",
   "reqSentBody": "Operations is reviewing your request. You will be notified of the car and driver details.",

@@ -1352,41 +1352,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get carReqWhereTo => 'Where to?';
 
   @override
-  String get carReqPlaceVenue => 'Conference venue';
-
-  @override
-  String get carReqPlaceBookFair => 'Book Fair';
-
-  @override
-  String get carReqPlaceAirport => 'Airport';
-
-  @override
-  String get carReqWhen => 'When?';
-
-  @override
-  String get carReqNow => 'Now';
-
-  @override
-  String get carReqMinutes => 'min';
-
-  @override
-  String get carReqHour => 'hour';
-
-  @override
-  String get carReqLater => 'Later';
-
-  @override
-  String get carReqCompanions => 'Companions';
-
-  @override
-  String carReqCompanionsExtra(String count) {
-    return 'Besides you: $count';
-  }
-
-  @override
-  String get carReqNotes => 'Notes for the driver (optional)';
-
-  @override
   String get carReqInfo =>
       'Operations will review your request, assign the nearest available car and notify you of the details.';
 
@@ -1411,7 +1376,70 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get carReqYou => 'You';
+  String get carReqDestination => 'Destination';
+
+  @override
+  String get carReqDestinationHint => 'e.g. Al Masa Hotel · Main entrance';
+
+  @override
+  String get carReqMapsLink => 'Google Maps link to the destination';
+
+  @override
+  String get carReqPaste => 'Paste';
+
+  @override
+  String get carReqDate => 'Date';
+
+  @override
+  String get carReqDateToday => 'Today';
+
+  @override
+  String get carReqStart => 'Start time';
+
+  @override
+  String get carReqEnd => 'End time';
+
+  @override
+  String get carReqChoose => 'Choose';
+
+  @override
+  String get carReqOptional => 'Optional';
+
+  @override
+  String get carReqNotesLabel => 'Notes';
+
+  @override
+  String get carReqNotesHint => 'Anything that helps the operations room';
+
+  @override
+  String get carReqCairoTime => 'All times are Cairo time.';
+
+  @override
+  String get carReqErrDestination => 'Enter the destination.';
+
+  @override
+  String get carReqErrMapsRequired => 'Add the Google Maps link.';
+
+  @override
+  String get carReqErrMapsInvalid => 'This isn\'t a Google Maps link.';
+
+  @override
+  String get carReqErrDatePast => 'The date can\'t be in the past.';
+
+  @override
+  String get carReqErrStartRequired => 'Choose a start time.';
+
+  @override
+  String get carReqErrStartPast =>
+      'That start time has passed. Choose a later one.';
+
+  @override
+  String get carReqErrEndBeforeStart =>
+      'The end time must be after the start time.';
+
+  @override
+  String get carReqErrSend =>
+      'The request could not be sent. Please try again.';
 
   @override
   String get reqSentTitle => 'Car request';
