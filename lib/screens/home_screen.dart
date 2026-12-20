@@ -6,7 +6,7 @@ import '../app/theme.dart';
 import '../app/widgets.dart';
 import 'book_fair_screen.dart';
 import 'guest_chat_screen.dart';
-import 'my_car_screen.dart';
+import 'car_entry.dart';
 import 'my_trip_screen.dart';
 import 'program_screen.dart';
 import 'reader_screen.dart';
@@ -67,7 +67,11 @@ class HomeScreen extends StatelessWidget {
                     delay: const Duration(milliseconds: 160),
                     child: PressScale(
                       onTap: () => _go(context, const ServiceTeamScreen()),
-                      child: VipChip(label: context.l10n.homeGuestOfHonour),
+                      child: VipChip(
+                        label: Persona.isVip
+                            ? context.l10n.homeGuestOfHonour
+                            : context.l10n.homeConferenceGuest,
+                      ),
                     ),
                   ),
                 ],
@@ -704,9 +708,7 @@ class _ServicesGrid extends StatelessWidget {
                 height: 152,
                 child: FadeSlideIn(
                   delay: const Duration(milliseconds: 520),
-                  child: _CarTile(
-                    onTap: () => _go(context, const MyCarScreen()),
-                  ),
+                  child: _CarTile(onTap: () => _go(context, carEntryScreen())),
                 ),
               ),
               PositionedDirectional(
@@ -764,6 +766,7 @@ class _CarTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final vip = Persona.isVip;
     return PressScale(
       onTap: onTap,
       child: VipCard(
@@ -781,7 +784,7 @@ class _CarTile extends StatelessWidget {
                 start: 16,
                 top: 14,
                 child: Text(
-                  context.l10n.homeMyCar,
+                  vip ? context.l10n.homeMyCar : context.l10n.homeRequestCar,
                   style: body(size: 15, weight: FontWeight.w800),
                 ),
               ),
@@ -789,33 +792,37 @@ class _CarTile extends StatelessWidget {
                 start: 16,
                 top: 40,
                 child: GoldChip(
-                  label: context.l10n.homeCarWaiting,
+                  label: vip
+                      ? context.l10n.homeCarWaiting
+                      : context.l10n.carReqService,
                   color: VipColors.successTint,
                   textColor: VipColors.success,
                 ),
               ),
-              PositionedDirectional(
-                start: 16,
-                top: 102,
-                child: Container(
-                  width: 120,
-                  height: 32,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: VipColors.plateBg,
-                    borderRadius: BorderRadius.circular(6),
-                    border: Border.all(color: VipColors.borderStrong),
-                  ),
-                  child: Text(
-                    Persona.plate,
-                    style: body(
-                      size: 14,
-                      weight: FontWeight.w800,
-                      color: VipColors.ink,
+              // A regular guest has no permanent car, so no plate.
+              if (vip)
+                PositionedDirectional(
+                  start: 16,
+                  top: 102,
+                  child: Container(
+                    width: 120,
+                    height: 32,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: VipColors.plateBg,
+                      borderRadius: BorderRadius.circular(6),
+                      border: Border.all(color: VipColors.borderStrong),
+                    ),
+                    child: Text(
+                      Persona.plate,
+                      style: body(
+                        size: 14,
+                        weight: FontWeight.w800,
+                        color: VipColors.ink,
+                      ),
                     ),
                   ),
                 ),
-              ),
             ],
           ),
         ),

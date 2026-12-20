@@ -283,7 +283,7 @@ class _IdCard extends StatelessWidget {
             start: 118,
             top: 98,
             child: VipChip(
-              label: '${Persona.vipNo} · VIP',
+              label: Persona.isVip ? '${Persona.vipNo} · VIP' : Persona.vipNo,
             ), // In RTL, VIP sits on the left, as in Figma
           ),
           PositionedDirectional(

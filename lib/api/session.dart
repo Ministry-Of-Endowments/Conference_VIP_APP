@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
-/// The signed-in VIP guest, as `GET /api/vip-guests/me` returns it.
+/// The signed-in guest, as `GET /api/vip-guests/me` (VIP) or
+/// `GET /api/guests/me` (regular foreign guest) returns it.
 @immutable
 class GuestProfile {
   const GuestProfile({
@@ -139,6 +140,15 @@ class Session {
   static String? refreshToken;
   static List<String> roles = const [];
   static GuestProfile? profile;
+
+  /// Account roles for a VIP guest (minister or mufti, with a permanent car)
+  /// and for a regular foreign guest (who requests cars).
+  static const vipRole = 'VipGuest';
+  static const guestRole = 'Guest';
+
+  /// Whether the signed-in guest is a VIP. A regular guest gets the car
+  /// request screens instead of a permanent car.
+  static bool get isVip => roles.contains(vipRole);
 
   /// The guest's photo bytes: the VIP protocol photo, else the account
   /// photo, else null. Loaded after sign-in; screens listen to it.

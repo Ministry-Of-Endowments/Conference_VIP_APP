@@ -43,6 +43,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeGuestOfHonour => 'Guest of Honour · VIP';
 
   @override
+  String get homeConferenceGuest => 'Conference Guest';
+
+  @override
   String get homeYourDay => 'Your Day';
 
   @override
@@ -93,6 +96,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homeCarWaiting => 'Waiting for you';
+
+  @override
+  String get homeRequestCar => 'Request a car';
 
   @override
   String get homeMyTrip => 'My Trip';

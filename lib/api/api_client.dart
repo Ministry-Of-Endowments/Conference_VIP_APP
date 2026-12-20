@@ -32,9 +32,9 @@ class ApiClient {
 
   static Uri _uri(String path) => Uri.parse('${ApiConfig.baseUrl}$path');
 
-  /// `POST /api/auth/login`, then `GET /api/auth/me` and
-  /// `GET /api/vip-guests/me`. Fills [Session] only when all three succeed
-  /// and the account is a VIP guest.
+  /// `POST /api/auth/login`, then `GET /api/auth/me` and the guest's own
+  /// profile (`/api/vip-guests/me` or `/api/guests/me`). Fills [Session] only
+  /// when all three succeed and the account is a VIP or a regular guest.
   static Future<void> signIn(String login, String password) async {
     final tokens = await _send(
       'POST',
@@ -62,16 +62,21 @@ class ApiClient {
     try {
       final me = await get('/api/auth/me');
       final roles = ((me['roles'] as List?) ?? const []).cast<String>();
-      if (!roles.contains('VipGuest')) {
+      final String profilePath;
+      if (roles.contains(Session.vipRole)) {
+        profilePath = '/api/vip-guests/me';
+      } else if (roles.contains(Session.guestRole)) {
+        profilePath = '/api/guests/me';
+      } else {
         throw ApiException(
           tr(
-            'هذا التطبيق مخصص لضيوف كبار الزوار.',
-            'This app is for VIP guests only.',
+            'هذا التطبيق مخصص لضيوف المؤتمر.',
+            'This app is for conference guests only.',
           ),
         );
       }
       Session.roles = roles;
-      Session.profile = GuestProfile.fromJson(await get('/api/vip-guests/me'));
+      Session.profile = GuestProfile.fromJson(await get(profilePath));
     } catch (_) {
       Session.clear();
       rethrow;

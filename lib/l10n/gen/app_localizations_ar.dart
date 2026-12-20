@@ -43,6 +43,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get homeGuestOfHonour => 'ضيف شرف · VIP';
 
   @override
+  String get homeConferenceGuest => 'ضيف المؤتمر';
+
+  @override
   String get homeYourDay => 'يومكم';
 
   @override
@@ -93,6 +96,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get homeCarWaiting => 'في انتظاركم';
+
+  @override
+  String get homeRequestCar => 'طلب سيارة';
 
   @override
   String get homeMyTrip => 'رحلتي';

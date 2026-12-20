@@ -26,6 +26,10 @@ class Persona {
       ? '\u2067$v\u2069'
       : v;
   static String get username => _p?.userName ?? '';
+
+  /// VIP guests (ministers and muftis) have a permanent car and driver;
+  /// regular foreign guests request a car for each trip instead.
+  static bool get isVip => Session.isVip;
   static String get email => _p?.email ?? '';
 
   /// Shown left to right inside Arabic text.

@@ -164,6 +164,12 @@ abstract class AppLocalizations {
   /// **'Guest of Honour · VIP'**
   String get homeGuestOfHonour;
 
+  /// No description provided for @homeConferenceGuest.
+  ///
+  /// In en, this message translates to:
+  /// **'Conference Guest'**
+  String get homeConferenceGuest;
+
   /// No description provided for @homeYourDay.
   ///
   /// In en, this message translates to:
@@ -265,6 +271,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Waiting for you'**
   String get homeCarWaiting;
+
+  /// No description provided for @homeRequestCar.
+  ///
+  /// In en, this message translates to:
+  /// **'Request a car'**
+  String get homeRequestCar;
 
   /// No description provided for @homeMyTrip.
   ///

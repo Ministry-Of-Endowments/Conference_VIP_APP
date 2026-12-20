@@ -6,7 +6,7 @@ import '../app/locale.dart';
 import '../app/persona.dart';
 import '../app/theme.dart';
 import '../app/widgets.dart';
-import 'my_car_screen.dart';
+import 'car_entry.dart';
 import 'stay_screen.dart';
 
 /// Figma "14 · رحلتي · غامق" (node 12:352).
@@ -94,7 +94,7 @@ class MyTripScreen extends StatelessWidget {
                                 delay: _step * 4,
                                 onCar: () =>
                                     Navigator.of(context)
-                                        .push(vipRoute(const MyCarScreen())),
+                                        .push(vipRoute(carEntryScreen())),
                                 onHotel: () =>
                                     Navigator.of(context)
                                         .push(vipRoute(const StayScreen())),
