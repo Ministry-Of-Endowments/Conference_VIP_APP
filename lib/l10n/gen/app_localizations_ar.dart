@@ -1720,4 +1720,18 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get sessionEnded => 'انتهت جلستكم. سجّلوا الدخول مرة أخرى.';
+
+  @override
+  String get homeYourCar => 'سيارتك';
+
+  @override
+  String homeCarArrives(String time) {
+    return 'تصل $time';
+  }
+
+  @override
+  String get homeCallDriver => 'اتصال بالسائق';
+
+  @override
+  String get homeRideDetails => 'تفاصيل الطلب';
 }

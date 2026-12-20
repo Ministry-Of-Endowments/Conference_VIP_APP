@@ -1,4 +1,5 @@
 import '../api/car_requests.dart';
+import '../api/session.dart';
 import 'locale.dart';
 
 /// For example «الثلاثاء ٢٦ يناير» or «Tue, 26 Jan».
@@ -73,3 +74,20 @@ String formatTrip(CarRequest r, DateTime now) {
       : '${formatTime(r.start)} – ${formatTime(r.end!)}';
   return '${formatTripDay(r.day, now)} · $times';
 }
+
+String _pick(String ar, String en) => AppLocale.isAr || en.isEmpty ? ar : en;
+
+/// «تويوتا Camry · سيدان · أسود».
+String formatCarLine(AssignedCar c) => [
+  [_pick(c.brandAr, c.brandEn), c.model].where((v) => v.isNotEmpty).join(' '),
+  _pick(c.typeAr, c.typeEn),
+  _pick(c.colorAr, c.colorEn),
+].where((v) => v.isNotEmpty).join(' · ');
+
+/// Plate letters stay Arabic, as on the plate.
+String formatPlate(AssignedCar c) =>
+    '${AppLocale.isAr ? c.plateLetters : '\u2067${c.plateLetters}\u2069'} '
+            '${localDigits(c.plateNumbers)}'
+        .trim();
+
+String formatDriverName(AssignedCar c) => _pick(c.driverNameAr, c.driverNameEn);

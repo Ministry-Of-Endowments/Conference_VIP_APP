@@ -3229,6 +3229,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your session has ended. Please sign in again.'**
   String get sessionEnded;
+
+  /// No description provided for @homeYourCar.
+  ///
+  /// In en, this message translates to:
+  /// **'Your car'**
+  String get homeYourCar;
+
+  /// No description provided for @homeCarArrives.
+  ///
+  /// In en, this message translates to:
+  /// **'Arrives {time}'**
+  String homeCarArrives(String time);
+
+  /// No description provided for @homeCallDriver.
+  ///
+  /// In en, this message translates to:
+  /// **'Call the driver'**
+  String get homeCallDriver;
+
+  /// No description provided for @homeRideDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Request details'**
+  String get homeRideDetails;
 }
 
 class _AppLocalizationsDelegate

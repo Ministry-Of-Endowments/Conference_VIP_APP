@@ -1744,4 +1744,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sessionEnded => 'Your session has ended. Please sign in again.';
+
+  @override
+  String get homeYourCar => 'Your car';
+
+  @override
+  String homeCarArrives(String time) {
+    return 'Arrives $time';
+  }
+
+  @override
+  String get homeCallDriver => 'Call the driver';
+
+  @override
+  String get homeRideDetails => 'Request details';
 }

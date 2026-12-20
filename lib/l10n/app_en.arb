@@ -770,5 +770,16 @@
   "reqDetCancelConfirm": "Yes, cancel",
   "reqDetCancelled": "Request cancelled.",
   "reqDetCancelFailed": "The request could not be cancelled. Please try again.",
-  "sessionEnded": "Your session has ended. Please sign in again."
+  "sessionEnded": "Your session has ended. Please sign in again.",
+  "homeYourCar": "Your car",
+  "homeCarArrives": "Arrives {time}",
+  "@homeCarArrives": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "homeCallDriver": "Call the driver",
+  "homeRideDetails": "Request details"
 }

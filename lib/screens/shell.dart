@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../api/api_client.dart';
+import '../api/car_requests.dart';
 import '../app/biometric_prompt.dart';
 import '../app/glass.dart';
 import '../app/locale.dart';
@@ -38,6 +39,8 @@ class _VipShellState extends State<VipShell> with WidgetsBindingObserver {
     _loadedAt = now;
     // A changed car or driver shows; an ended session goes to sign-in.
     ApiClient.reloadProfile().catchError((_) => false);
+    // Approved, closed or changed car requests show on the home card.
+    CarRequestService.changes.value++;
   }
 
   @override

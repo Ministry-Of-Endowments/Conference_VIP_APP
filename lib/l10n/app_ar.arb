@@ -521,5 +521,9 @@
   "reqDetCancelConfirm": "نعم، إلغاء",
   "reqDetCancelled": "تم إلغاء الطلب.",
   "reqDetCancelFailed": "تعذّر إلغاء الطلب. حاولوا مرة أخرى.",
-  "sessionEnded": "انتهت جلستكم. سجّلوا الدخول مرة أخرى."
+  "sessionEnded": "انتهت جلستكم. سجّلوا الدخول مرة أخرى.",
+  "homeYourCar": "سيارتك",
+  "homeCarArrives": "تصل {time}",
+  "homeCallDriver": "اتصال بالسائق",
+  "homeRideDetails": "تفاصيل الطلب"
 }

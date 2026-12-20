@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
+
 import 'session.dart';
 
 // A car request from a regular foreign guest (Mini-SRS 4.2, FR-TRN-11).
@@ -225,9 +227,34 @@ class CarRequest {
   );
 }
 
+/// The approved request for the home card (Mini-SRS FR-TRN-15), or null.
+/// With several, the earliest trip wins (backlog open question 9 suggests
+/// the nearest one). A closed request is no longer approved, so its card
+/// goes away.
+CarRequest? homeCarRequest(Iterable<CarRequest> requests) {
+  CarRequest? best;
+  DateTime? bestAt;
+  for (final r in requests) {
+    if (r.status != CarRequestStatus.approved || r.car == null) continue;
+    final at = r.day.add(
+      Duration(hours: r.start.hour, minutes: r.start.minute),
+    );
+    if (bestAt == null || at.isBefore(bestAt)) {
+      best = r;
+      bestAt = at;
+    }
+  }
+  return best;
+}
+
 /// The guest's car requests. Swap [instance] for the API implementation.
 abstract class CarRequestService {
   static CarRequestService instance = DemoCarRequestService();
+
+  /// Moves when the guest's requests may have changed: one was sent or
+  /// cancelled, or the guest pulled to refresh or came back to the app.
+  /// Views that show requests (the home car card) load them again.
+  static final changes = ValueNotifier<int>(0);
 
   /// Sends a valid [draft]; the new request starts as pending.
   Future<CarRequest> submit(CarRequestDraft draft);
@@ -271,6 +298,7 @@ class DemoCarRequestService implements CarRequestService {
       createdAt: now,
     );
     _requests.add(r);
+    CarRequestService.changes.value++;
     return r;
   }
 
@@ -287,7 +315,9 @@ class DemoCarRequestService implements CarRequestService {
     if (i < 0 || !_requests[i].status.canCancel) {
       throw StateError('Request $number cannot be cancelled');
     }
-    return _requests[i] = _requests[i].withStatus(CarRequestStatus.cancelled);
+    _requests[i] = _requests[i].withStatus(CarRequestStatus.cancelled);
+    CarRequestService.changes.value++;
+    return _requests[i];
   }
 
   static List<CarRequest> _samples(DateTime now) {

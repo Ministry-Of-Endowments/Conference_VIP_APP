@@ -8,6 +8,7 @@ import '../app/widgets.dart';
 import 'book_fair_screen.dart';
 import 'guest_chat_screen.dart';
 import 'car_entry.dart';
+import 'home_car_card.dart';
 import 'my_trip_screen.dart';
 import 'program_screen.dart';
 import 'reader_screen.dart';
@@ -718,7 +719,11 @@ class _ServicesGrid extends StatelessWidget {
                 height: 152,
                 child: FadeSlideIn(
                   delay: const Duration(milliseconds: 520),
-                  child: _CarTile(onTap: () => _go(context, carEntryScreen())),
+                  // A VIP has a car for the whole stay; a regular guest
+                  // sees the approved request, or a way to ask for one.
+                  child: Persona.isVip
+                      ? _CarTile(onTap: () => _go(context, carEntryScreen()))
+                      : const GuestCarTile(),
                 ),
               ),
               PositionedDirectional(
@@ -776,7 +781,6 @@ class _CarTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final vip = Persona.isVip;
     return PressScale(
       onTap: onTap,
       child: VipCard(
@@ -794,7 +798,7 @@ class _CarTile extends StatelessWidget {
                 start: 16,
                 top: 14,
                 child: Text(
-                  vip ? context.l10n.homeMyCar : context.l10n.homeRequestCar,
+                  context.l10n.homeMyCar,
                   style: body(size: 15, weight: FontWeight.w800),
                 ),
               ),
@@ -802,37 +806,33 @@ class _CarTile extends StatelessWidget {
                 start: 16,
                 top: 40,
                 child: GoldChip(
-                  label: vip
-                      ? context.l10n.homeCarWaiting
-                      : context.l10n.carReqService,
+                  label: context.l10n.homeCarWaiting,
                   color: VipColors.successTint,
                   textColor: VipColors.success,
                 ),
               ),
-              // A regular guest has no permanent car, so no plate.
-              if (vip)
-                PositionedDirectional(
-                  start: 16,
-                  top: 102,
-                  child: Container(
-                    width: 120,
-                    height: 32,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: VipColors.plateBg,
-                      borderRadius: BorderRadius.circular(6),
-                      border: Border.all(color: VipColors.borderStrong),
-                    ),
-                    child: Text(
-                      Persona.plate,
-                      style: body(
-                        size: 14,
-                        weight: FontWeight.w800,
-                        color: VipColors.ink,
-                      ),
+              PositionedDirectional(
+                start: 16,
+                top: 102,
+                child: Container(
+                  width: 120,
+                  height: 32,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: VipColors.plateBg,
+                    borderRadius: BorderRadius.circular(6),
+                    border: Border.all(color: VipColors.borderStrong),
+                  ),
+                  child: Text(
+                    Persona.plate,
+                    style: body(
+                      size: 14,
+                      weight: FontWeight.w800,
+                      color: VipColors.ink,
                     ),
                   ),
                 ),
+              ),
             ],
           ),
         ),

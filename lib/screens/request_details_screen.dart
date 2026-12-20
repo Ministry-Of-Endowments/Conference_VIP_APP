@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../api/car_requests.dart';
-import '../api/session.dart';
 import '../app/dial.dart';
 import '../app/formats.dart';
 import '../app/locale.dart';
@@ -162,11 +161,11 @@ class _RequestDetailsScreenState extends State<RequestDetailsScreen> {
                             value: formatTime(r.eta!),
                             accent: true,
                           ),
-                        _Row(label: l.reqDetCar, value: _carLine(car)),
-                        _Row(label: l.reqDetPlate, value: _plate(car)),
+                        _Row(label: l.reqDetCar, value: formatCarLine(car)),
+                        _Row(label: l.reqDetPlate, value: formatPlate(car)),
                         _Row(
                           label: l.reqDetDriver,
-                          value: _pick(car.driverNameAr, car.driverNameEn),
+                          value: formatDriverName(car),
                           trailing: PressScale(
                             onTap: () =>
                                 callDriver(context, phone: car.driverPhone),
@@ -228,21 +227,6 @@ class _RequestDetailsScreenState extends State<RequestDetailsScreen> {
     );
   }
 }
-
-String _pick(String ar, String en) => AppLocale.isAr || en.isEmpty ? ar : en;
-
-/// «تويوتا Camry · سيدان · أسود».
-String _carLine(AssignedCar c) => [
-  [_pick(c.brandAr, c.brandEn), c.model].where((v) => v.isNotEmpty).join(' '),
-  _pick(c.typeAr, c.typeEn),
-  _pick(c.colorAr, c.colorEn),
-].where((v) => v.isNotEmpty).join(' · ');
-
-/// Plate letters stay Arabic, as on the plate.
-String _plate(AssignedCar c) =>
-    '${AppLocale.isAr ? c.plateLetters : '\u2067${c.plateLetters}\u2069'} '
-            '${localDigits(c.plateNumbers)}'
-        .trim();
 
 class _Card extends StatelessWidget {
   const _Card({required this.children});
