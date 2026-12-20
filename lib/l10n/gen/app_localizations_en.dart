@@ -1362,20 +1362,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get carReqConfirm => 'Confirm request';
 
   @override
-  String get carReqFrom => 'From';
-
-  @override
-  String get carReqTo => 'To';
-
-  @override
-  String get carReqVenueGate => 'Conference venue · VIP gate';
-
-  @override
-  String carReqHotelEntrance(String hotel) {
-    return '$hotel · Main entrance';
-  }
-
-  @override
   String get carReqDestination => 'Destination';
 
   @override
@@ -1461,12 +1447,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reqSentRequestNo => 'Request no.';
 
   @override
-  String get reqSentNow => 'Now';
-
-  @override
-  String get reqSentOneCompanion => '+ 1 companion';
-
-  @override
   String get reqSentStepReview => 'Review';
 
   @override
@@ -1482,65 +1462,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get myReqTitle => 'My requests';
 
   @override
-  String get myReqPast => 'Past requests';
-
-  @override
-  String myReqFromVenue(String hotel) {
-    return 'From the conference venue to $hotel';
-  }
-
-  @override
-  String myReqFromAirport(String hotel) {
-    return 'From the airport to $hotel';
-  }
-
-  @override
-  String get myReqPast1When => 'Today · 08:45 AM';
-
-  @override
-  String get myReqPast2When => 'Sun, 24 Jan · 15:20';
-
-  @override
-  String myReqCompletedToast(String no) {
-    return 'Request $no completed';
-  }
-
-  @override
   String get myReqNewCar => 'New car request';
-
-  @override
-  String get myReqStatTotal => 'Total requests';
-
-  @override
-  String get myReqStatActive => 'Active now';
-
-  @override
-  String get myReqStatDone => 'Completed';
 
   @override
   String myReqActiveNo(String no) {
     return 'Request no. $no';
   }
-
-  @override
-  String get myReqOnTheWay => 'On its way to you';
-
-  @override
-  String myReqLastUpdate(String time) {
-    return 'Last update $time · manually by operations';
-  }
-
-  @override
-  String get myReqStepAssigned => 'Assigned';
-
-  @override
-  String get myReqStepOnWay => 'On the way';
-
-  @override
-  String get myReqStepArrived => 'Arrived';
-
-  @override
-  String get myReqDone => 'Completed';
 
   @override
   String get myCarSection => 'Your assigned car';
@@ -1721,4 +1648,97 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get bioFailed =>
       'We could not confirm your identity. Try again or use your password.';
+
+  @override
+  String get myReqFilterAll => 'All';
+
+  @override
+  String get myReqEmpty =>
+      'No requests yet. Request a car and it will show here.';
+
+  @override
+  String get myReqEmptyFiltered => 'No requests with this status.';
+
+  @override
+  String get myReqLoadFailed => 'Could not load your requests.';
+
+  @override
+  String get myReqRetry => 'Try again';
+
+  @override
+  String get reqStatusPending => 'Pending';
+
+  @override
+  String get reqStatusUnderReview => 'Under review';
+
+  @override
+  String get reqStatusApproved => 'Approved';
+
+  @override
+  String get reqStatusRejected => 'Rejected';
+
+  @override
+  String get reqStatusClosed => 'Closed';
+
+  @override
+  String get reqStatusCancelled => 'Cancelled';
+
+  @override
+  String get reqDetWhen => 'Trip time';
+
+  @override
+  String get reqDetOpenMap => 'Open in Google Maps';
+
+  @override
+  String get reqDetMapFailed => 'Could not open the link.';
+
+  @override
+  String get reqDetRejectReason => 'Reason for rejection';
+
+  @override
+  String get reqDetNoReason => 'The operations room gave no reason.';
+
+  @override
+  String get reqDetOpsReply => 'Operations room reply';
+
+  @override
+  String get reqDetEta => 'Car expected at';
+
+  @override
+  String get reqDetCar => 'Car';
+
+  @override
+  String get reqDetPlate => 'Plate';
+
+  @override
+  String get reqDetDriver => 'Driver';
+
+  @override
+  String get reqDetFinal => 'This request has ended and can\'t be changed.';
+
+  @override
+  String get reqDetCancel => 'Cancel request';
+
+  @override
+  String get reqDetCancelling => 'Cancelling…';
+
+  @override
+  String get reqDetCancelTitle => 'Cancel this request?';
+
+  @override
+  String get reqDetCancelBody =>
+      'The operations room will no longer handle it.';
+
+  @override
+  String get reqDetCancelKeep => 'Keep it';
+
+  @override
+  String get reqDetCancelConfirm => 'Yes, cancel';
+
+  @override
+  String get reqDetCancelled => 'Request cancelled.';
+
+  @override
+  String get reqDetCancelFailed =>
+      'The request could not be cancelled. Please try again.';
 }

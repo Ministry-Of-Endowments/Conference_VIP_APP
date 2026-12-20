@@ -228,8 +228,21 @@ class _FakeService implements CarRequestService {
   final sent = <CarRequestDraft>[];
 
   @override
-  Future<String> submit(CarRequestDraft draft) async {
+  Future<CarRequest> submit(CarRequestDraft draft) async {
     sent.add(draft);
-    return 'CR-0001';
+    return CarRequest(
+      number: '1',
+      destination: draft.destination,
+      mapsLink: draft.mapsLink,
+      day: DateTime(2027, 1, 26),
+      start: draft.start!,
+      createdAt: DateTime(2027, 1, 26),
+    );
   }
+
+  @override
+  Future<List<CarRequest>> myRequests() async => const [];
+
+  @override
+  Future<CarRequest> cancel(String number) => throw UnimplementedError();
 }

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../api/car_requests.dart';
+import '../app/formats.dart';
 import '../app/locale.dart';
 import '../app/theme.dart';
 import '../app/widgets.dart';
@@ -101,8 +102,9 @@ class _CarRequestScreenState extends State<CarRequestScreen> {
       return;
     }
     setState(() => _sending = true);
+    final CarRequest request;
     try {
-      await CarRequestService.instance.submit(_draft);
+      request = await CarRequestService.instance.submit(_draft);
     } catch (_) {
       if (!mounted) return;
       setState(() => _sending = false);
@@ -111,7 +113,9 @@ class _CarRequestScreenState extends State<CarRequestScreen> {
     }
     if (!mounted) return;
     // The sent screen replaces the form, so Back does not reopen it filled.
-    Navigator.of(context).pushReplacement(vipRoute(const RequestSentScreen()));
+    Navigator.of(context).pushReplacement(
+      vipRoute(RequestSentScreen(request: request, now: widget.now)),
+    );
   }
 
   String? _message(CarRequestField field) {
@@ -208,7 +212,7 @@ class _CarRequestScreenState extends State<CarRequestScreen> {
                       child: _PickerBox(
                         key: const Key('carReqDate'),
                         icon: 'cal',
-                        value: _date == null ? null : _formatDate(_date!),
+                        value: _date == null ? null : formatDay(_date!),
                         placeholder: l.carReqDateToday,
                         error: _message(CarRequestField.date) != null,
                         onTap: _pickDate,
@@ -232,7 +236,7 @@ class _CarRequestScreenState extends State<CarRequestScreen> {
                               icon: 'b_clock',
                               value: _start == null
                                   ? null
-                                  : _formatTime(_start!),
+                                  : formatTime(_start!),
                               placeholder: l.carReqChoose,
                               error: _message(CarRequestField.start) != null,
                               onTap: () => _pickTime(start: true),
@@ -248,7 +252,7 @@ class _CarRequestScreenState extends State<CarRequestScreen> {
                             child: _PickerBox(
                               key: const Key('carReqEnd'),
                               icon: 'b_clock',
-                              value: _end == null ? null : _formatTime(_end!),
+                              value: _end == null ? null : formatTime(_end!),
                               placeholder: l.carReqChoose,
                               error: _message(CarRequestField.end) != null,
                               onTap: () => _pickTime(start: false),
@@ -320,60 +324,6 @@ class _CarRequestScreenState extends State<CarRequestScreen> {
       ),
     );
   }
-}
-
-/// For example «الثلاثاء ٢٦ يناير» or «Tue, 26 Jan».
-String _formatDate(DateTime d) {
-  const daysAr = [
-    'الاثنين',
-    'الثلاثاء',
-    'الأربعاء',
-    'الخميس',
-    'الجمعة',
-    'السبت',
-    'الأحد',
-  ];
-  const daysEn = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-  const monthsAr = [
-    'يناير',
-    'فبراير',
-    'مارس',
-    'أبريل',
-    'مايو',
-    'يونيو',
-    'يوليو',
-    'أغسطس',
-    'سبتمبر',
-    'أكتوبر',
-    'نوفمبر',
-    'ديسمبر',
-  ];
-  const monthsEn = [
-    'Jan',
-    'Feb',
-    'Mar',
-    'Apr',
-    'May',
-    'Jun',
-    'Jul',
-    'Aug',
-    'Sep',
-    'Oct',
-    'Nov',
-    'Dec',
-  ];
-  return tr(
-    '${daysAr[d.weekday - 1]} ${localDigits(d.day)} ${monthsAr[d.month - 1]}',
-    '${daysEn[d.weekday - 1]}, ${d.day} ${monthsEn[d.month - 1]}',
-  );
-}
-
-/// For example «٣:٣٠ م» or «3:30 PM».
-String _formatTime(DayTime t) {
-  final h = t.hour % 12 == 0 ? 12 : t.hour % 12;
-  final m = t.minute.toString().padLeft(2, '0');
-  final pm = t.hour >= 12;
-  return '${localDigits('$h:$m')} ${pm ? tr('م', 'PM') : tr('ص', 'AM')}';
 }
 
 /// Headings sit 20 from the screen edge (4 more than the 16 content inset).

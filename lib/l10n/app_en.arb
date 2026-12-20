@@ -563,17 +563,6 @@
   "carReqInfo": "Operations will review your request, assign the nearest available car and notify you of the details.",
   "carReqSending": "Sending…",
   "carReqConfirm": "Confirm request",
-  "carReqFrom": "From",
-  "carReqTo": "To",
-  "carReqVenueGate": "Conference venue · VIP gate",
-  "carReqHotelEntrance": "{hotel} · Main entrance",
-  "@carReqHotelEntrance": {
-    "placeholders": {
-      "hotel": {
-        "type": "String"
-      }
-    }
-  },
   "carReqDestination": "Destination",
   "carReqDestinationHint": "e.g. Al Masa Hotel · Main entrance",
   "carReqMapsLink": "Google Maps link to the destination",
@@ -601,44 +590,12 @@
   "reqSentTrack": "Track request",
   "reqSentBackHome": "Back to home",
   "reqSentRequestNo": "Request no.",
-  "reqSentNow": "Now",
-  "reqSentOneCompanion": "+ 1 companion",
   "reqSentStepReview": "Review",
   "reqSentStepAssign": "Car assigned",
   "reqSentStepNotify": "Driver details",
   "myReqSection": "Transport",
   "myReqTitle": "My requests",
-  "myReqPast": "Past requests",
-  "myReqFromVenue": "From the conference venue to {hotel}",
-  "@myReqFromVenue": {
-    "placeholders": {
-      "hotel": {
-        "type": "String"
-      }
-    }
-  },
-  "myReqFromAirport": "From the airport to {hotel}",
-  "@myReqFromAirport": {
-    "placeholders": {
-      "hotel": {
-        "type": "String"
-      }
-    }
-  },
-  "myReqPast1When": "Today · 08:45 AM",
-  "myReqPast2When": "Sun, 24 Jan · 15:20",
-  "myReqCompletedToast": "Request {no} completed",
-  "@myReqCompletedToast": {
-    "placeholders": {
-      "no": {
-        "type": "String"
-      }
-    }
-  },
   "myReqNewCar": "New car request",
-  "myReqStatTotal": "Total requests",
-  "myReqStatActive": "Active now",
-  "myReqStatDone": "Completed",
   "myReqActiveNo": "Request no. {no}",
   "@myReqActiveNo": {
     "placeholders": {
@@ -647,19 +604,6 @@
       }
     }
   },
-  "myReqOnTheWay": "On its way to you",
-  "myReqLastUpdate": "Last update {time} · manually by operations",
-  "@myReqLastUpdate": {
-    "placeholders": {
-      "time": {
-        "type": "String"
-      }
-    }
-  },
-  "myReqStepAssigned": "Assigned",
-  "myReqStepOnWay": "On the way",
-  "myReqStepArrived": "Arrived",
-  "myReqDone": "Completed",
   "myCarSection": "Your assigned car",
   "myCarTitle": "My car",
   "myCarWaitingChip": "Waiting for you",
@@ -795,5 +739,35 @@
   },
   "bioExpired": "To keep your account safe, please sign in with your password this time.",
   "bioLocked": "Too many failed attempts. Unlock your phone with its passcode, then try again.",
-  "bioFailed": "We could not confirm your identity. Try again or use your password."
+  "bioFailed": "We could not confirm your identity. Try again or use your password.",
+  "myReqFilterAll": "All",
+  "myReqEmpty": "No requests yet. Request a car and it will show here.",
+  "myReqEmptyFiltered": "No requests with this status.",
+  "myReqLoadFailed": "Could not load your requests.",
+  "myReqRetry": "Try again",
+  "reqStatusPending": "Pending",
+  "reqStatusUnderReview": "Under review",
+  "reqStatusApproved": "Approved",
+  "reqStatusRejected": "Rejected",
+  "reqStatusClosed": "Closed",
+  "reqStatusCancelled": "Cancelled",
+  "reqDetWhen": "Trip time",
+  "reqDetOpenMap": "Open in Google Maps",
+  "reqDetMapFailed": "Could not open the link.",
+  "reqDetRejectReason": "Reason for rejection",
+  "reqDetNoReason": "The operations room gave no reason.",
+  "reqDetOpsReply": "Operations room reply",
+  "reqDetEta": "Car expected at",
+  "reqDetCar": "Car",
+  "reqDetPlate": "Plate",
+  "reqDetDriver": "Driver",
+  "reqDetFinal": "This request has ended and can't be changed.",
+  "reqDetCancel": "Cancel request",
+  "reqDetCancelling": "Cancelling…",
+  "reqDetCancelTitle": "Cancel this request?",
+  "reqDetCancelBody": "The operations room will no longer handle it.",
+  "reqDetCancelKeep": "Keep it",
+  "reqDetCancelConfirm": "Yes, cancel",
+  "reqDetCancelled": "Request cancelled.",
+  "reqDetCancelFailed": "The request could not be cancelled. Please try again."
 }

@@ -1342,20 +1342,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get carReqConfirm => 'تأكيد الطلب';
 
   @override
-  String get carReqFrom => 'من';
-
-  @override
-  String get carReqTo => 'إلى';
-
-  @override
-  String get carReqVenueGate => 'مقر المؤتمر · بوابة كبار الزوار';
-
-  @override
-  String carReqHotelEntrance(String hotel) {
-    return '$hotel · المدخل الرئيسي';
-  }
-
-  @override
   String get carReqDestination => 'الوجهة';
 
   @override
@@ -1438,12 +1424,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get reqSentRequestNo => 'رقم الطلب';
 
   @override
-  String get reqSentNow => 'الآن';
-
-  @override
-  String get reqSentOneCompanion => '+ مرافق واحد';
-
-  @override
   String get reqSentStepReview => 'مراجعة الطلب';
 
   @override
@@ -1459,65 +1439,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get myReqTitle => 'طلباتي';
 
   @override
-  String get myReqPast => 'الطلبات السابقة';
-
-  @override
-  String myReqFromVenue(String hotel) {
-    return 'من مقر المؤتمر إلى $hotel';
-  }
-
-  @override
-  String myReqFromAirport(String hotel) {
-    return 'من المطار إلى $hotel';
-  }
-
-  @override
-  String get myReqPast1When => 'اليوم · ٠٨:٤٥ ص';
-
-  @override
-  String get myReqPast2When => 'الأحد ٢٤ يناير · ١٥:٢٠';
-
-  @override
-  String myReqCompletedToast(String no) {
-    return 'الطلب $no مكتمل';
-  }
-
-  @override
   String get myReqNewCar => 'طلب سيارة جديد';
-
-  @override
-  String get myReqStatTotal => 'إجمالي الطلبات';
-
-  @override
-  String get myReqStatActive => 'نشط الآن';
-
-  @override
-  String get myReqStatDone => 'مكتملة';
 
   @override
   String myReqActiveNo(String no) {
     return 'طلب رقم $no';
   }
-
-  @override
-  String get myReqOnTheWay => 'في الطريق إليكم';
-
-  @override
-  String myReqLastUpdate(String time) {
-    return 'آخر تحديث $time · يدويًا من غرفة العمليات';
-  }
-
-  @override
-  String get myReqStepAssigned => 'تم التخصيص';
-
-  @override
-  String get myReqStepOnWay => 'في الطريق';
-
-  @override
-  String get myReqStepArrived => 'وصلت';
-
-  @override
-  String get myReqDone => 'مكتمل';
 
   @override
   String get myCarSection => 'سيارتكم المخصصة';
@@ -1700,4 +1627,94 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get bioFailed =>
       'تعذّر التحقق من الهوية. حاولوا مرة أخرى أو استخدموا كلمة المرور.';
+
+  @override
+  String get myReqFilterAll => 'الكل';
+
+  @override
+  String get myReqEmpty => 'لا توجد طلبات بعد. اطلبوا سيارة وستظهر هنا.';
+
+  @override
+  String get myReqEmptyFiltered => 'لا توجد طلبات بهذه الحالة.';
+
+  @override
+  String get myReqLoadFailed => 'تعذّر تحميل الطلبات.';
+
+  @override
+  String get myReqRetry => 'حاولوا مرة أخرى';
+
+  @override
+  String get reqStatusPending => 'في الانتظار';
+
+  @override
+  String get reqStatusUnderReview => 'قيد المراجعة';
+
+  @override
+  String get reqStatusApproved => 'تمت الموافقة';
+
+  @override
+  String get reqStatusRejected => 'مرفوض';
+
+  @override
+  String get reqStatusClosed => 'مغلق';
+
+  @override
+  String get reqStatusCancelled => 'ملغي';
+
+  @override
+  String get reqDetWhen => 'موعد الانتقال';
+
+  @override
+  String get reqDetOpenMap => 'فتح في خرائط Google';
+
+  @override
+  String get reqDetMapFailed => 'تعذّر فتح الرابط.';
+
+  @override
+  String get reqDetRejectReason => 'سبب الرفض';
+
+  @override
+  String get reqDetNoReason => 'لم تذكر غرفة العمليات سببًا.';
+
+  @override
+  String get reqDetOpsReply => 'رد غرفة العمليات';
+
+  @override
+  String get reqDetEta => 'الوقت المتوقع لوصول السيارة';
+
+  @override
+  String get reqDetCar => 'السيارة';
+
+  @override
+  String get reqDetPlate => 'اللوحة';
+
+  @override
+  String get reqDetDriver => 'السائق';
+
+  @override
+  String get reqDetFinal => 'انتهى هذا الطلب ولا يمكن تعديله.';
+
+  @override
+  String get reqDetCancel => 'إلغاء الطلب';
+
+  @override
+  String get reqDetCancelling => 'جارٍ الإلغاء…';
+
+  @override
+  String get reqDetCancelTitle => 'إلغاء الطلب؟';
+
+  @override
+  String get reqDetCancelBody => 'لن تراجع غرفة العمليات هذا الطلب بعد إلغائه.';
+
+  @override
+  String get reqDetCancelKeep => 'تراجع';
+
+  @override
+  String get reqDetCancelConfirm => 'نعم، إلغاء';
+
+  @override
+  String get reqDetCancelled => 'تم إلغاء الطلب.';
+
+  @override
+  String get reqDetCancelFailed => 'تعذّر إلغاء الطلب. حاولوا مرة أخرى.';
 }

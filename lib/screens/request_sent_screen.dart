@@ -1,14 +1,25 @@
 import 'package:flutter/material.dart';
 
+import '../api/car_requests.dart';
+import '../app/formats.dart';
 import '../app/locale.dart';
-import '../app/persona.dart';
 import '../app/theme.dart';
 import '../app/widgets.dart';
 import 'my_requests_screen.dart';
+import 'request_status.dart';
 
 /// Figma "22 · تم إرسال الطلب · غامق". Shown after a car request is confirmed.
 class RequestSentScreen extends StatelessWidget {
-  const RequestSentScreen({super.key});
+  const RequestSentScreen({
+    super.key,
+    required this.request,
+    this.now = DateTime.now,
+  });
+
+  /// The request just sent: its number, trip time and destination show on
+  /// the stub.
+  final CarRequest request;
+  final DateTime Function() now;
 
   @override
   Widget build(BuildContext context) {
@@ -82,9 +93,9 @@ class RequestSentScreen extends StatelessWidget {
                               ),
                             ),
                           ),
-                          const FadeSlideIn(
-                            delay: Duration(milliseconds: 480),
-                            child: _Stub(),
+                          FadeSlideIn(
+                            delay: const Duration(milliseconds: 480),
+                            child: _Stub(request: request, now: now()),
                           ),
                           const SizedBox(height: 14),
                           const FadeSlideIn(
@@ -99,7 +110,7 @@ class RequestSentScreen extends StatelessWidget {
                               label: l.reqSentTrack,
                               onTap: () => Navigator.of(context)
                                   .pushReplacement(
-                                    vipRoute(const MyRequestsScreen()),
+                                    vipRoute(MyRequestsScreen(now: now)),
                                   ),
                             ),
                           ),
@@ -275,7 +286,10 @@ class _CheckPainter extends CustomPainter {
 /// Ticket stub 358×150 with perforation and side notches; positions are
 /// inside the 1px border.
 class _Stub extends StatelessWidget {
-  const _Stub();
+  const _Stub({required this.request, required this.now});
+
+  final CarRequest request;
+  final DateTime now;
 
   @override
   Widget build(BuildContext context) {
@@ -311,29 +325,14 @@ class _Stub extends StatelessWidget {
             start: 15,
             top: 29,
             child: Text(
-              localDigits(1032),
+              localDigits(request.number),
               style: display(size: 34, color: VipColors.goldText),
             ),
           ),
           PositionedDirectional(
             end: 15,
             top: 19,
-            child: Text(
-              l.reqSentNow,
-              style: body(
-                size: 12,
-                weight: FontWeight.w800,
-                color: VipColors.goldAccent,
-              ),
-            ),
-          ),
-          PositionedDirectional(
-            end: 15,
-            top: 39,
-            child: Text(
-              l.reqSentOneCompanion,
-              style: body(size: 11, color: VipColors.textTertiary),
-            ),
+            child: RequestStatusBadge(status: request.status),
           ),
           Positioned(
             left: 17,
@@ -394,7 +393,7 @@ class _Stub extends StatelessWidget {
             end: 15,
             top: 94,
             child: Text(
-              l.carReqHotelEntrance(Persona.hotel),
+              formatTrip(request, now),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: body(size: 13, weight: FontWeight.w700),
@@ -405,7 +404,7 @@ class _Stub extends StatelessWidget {
             end: 15,
             top: 125,
             child: Text(
-              l.carReqVenueGate,
+              request.destination,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: body(size: 13, weight: FontWeight.w700),

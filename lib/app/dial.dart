@@ -5,11 +5,12 @@ import 'locale.dart';
 import 'persona.dart';
 import 'widgets.dart';
 
-/// Opens the phone dialer on the assigned driver's number
-/// (`assignedCar.driverPhoneNumber`). When there is no number, or the device
-/// cannot place calls (a simulator, a tablet), a message says so instead.
-Future<void> callDriver(BuildContext context) async {
-  final phone = Persona.driverPhone.replaceAll(RegExp(r'[^\d+]'), '');
+/// Opens the phone dialer on a driver's number: [phone], or else the
+/// assigned driver's (`assignedCar.driverPhoneNumber`). When there is no
+/// number, or the device cannot place calls (a simulator, a tablet), a
+/// message says so instead.
+Future<void> callDriver(BuildContext context, {String? phone}) async {
+  phone = (phone ?? Persona.driverPhone).replaceAll(RegExp(r'[^\d+]'), '');
   if (phone.isEmpty) {
     showVipToast(
       context,

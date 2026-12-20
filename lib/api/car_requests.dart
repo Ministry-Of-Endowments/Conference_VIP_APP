@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'session.dart';
+
 // A car request from a regular foreign guest (Mini-SRS 4.2, FR-TRN-11).
 //
 // The backend has no car request API yet, so CarRequestService.instance is
@@ -146,25 +148,203 @@ bool isGoogleMapsLink(String text) {
 
 DateTime _day(DateTime t) => DateTime(t.year, t.month, t.day);
 
-/// Sends car requests. Swap [instance] for the API implementation.
+/// Request states (Mini-SRS 4.5). Rejected, closed and cancelled are final:
+/// the request no longer changes (BR-TRN-15).
+enum CarRequestStatus {
+  pending,
+  underReview,
+  approved,
+  rejected,
+  closed,
+  cancelled;
+
+  bool get isFinal => this == rejected || this == closed || this == cancelled;
+
+  /// The guest can cancel only before approval (FR-TRN-14).
+  bool get canCancel => this == pending || this == underReview;
+}
+
+/// A sent car request, as the guest sees it in My Requests.
+class CarRequest {
+  const CarRequest({
+    required this.number,
+    required this.destination,
+    required this.mapsLink,
+    required this.day,
+    required this.start,
+    required this.createdAt,
+    this.end,
+    this.notes = '',
+    this.status = CarRequestStatus.pending,
+    this.opsReply = '',
+    this.rejectionReason = '',
+    this.car,
+    this.eta,
+  });
+
+  final String number;
+  final String destination;
+  final String mapsLink;
+
+  /// The trip day (the date the guest chose, or the day it was sent).
+  final DateTime day;
+  final DayTime start;
+  final DayTime? end;
+  final String notes;
+  final CarRequestStatus status;
+
+  /// When the guest sent it; My Requests lists the newest first.
+  final DateTime createdAt;
+
+  /// Optional reply from the operations room, shown to the guest.
+  final String opsReply;
+
+  /// Optional reason, shown when the request was rejected.
+  final String rejectionReason;
+
+  /// The car and driver, once approved (the latest after any change).
+  final AssignedCar? car;
+
+  /// When the car is expected to reach the guest, once approved.
+  final DayTime? eta;
+
+  CarRequest withStatus(CarRequestStatus status) => CarRequest(
+    number: number,
+    destination: destination,
+    mapsLink: mapsLink,
+    day: day,
+    start: start,
+    end: end,
+    notes: notes,
+    createdAt: createdAt,
+    status: status,
+    opsReply: opsReply,
+    rejectionReason: rejectionReason,
+    car: car,
+    eta: eta,
+  );
+}
+
+/// The guest's car requests. Swap [instance] for the API implementation.
 abstract class CarRequestService {
   static CarRequestService instance = DemoCarRequestService();
 
-  /// Sends [draft] and returns the request number the operations room sees.
-  Future<String> submit(CarRequestDraft draft);
+  /// Sends a valid [draft]; the new request starts as pending.
+  Future<CarRequest> submit(CarRequestDraft draft);
+
+  /// The signed-in guest's requests, newest first.
+  Future<List<CarRequest>> myRequests();
+
+  /// Cancels a pending or under-review request and returns it updated.
+  Future<CarRequest> cancel(String number);
 }
 
-/// Stand-in until the backend serves car requests: waits a moment and
-/// returns a made-up request number. Nothing leaves the phone.
+/// Stand-in until the backend serves car requests. It keeps requests in
+/// memory for this run of the app and starts with a few samples in other
+/// states, so every screen can be seen. Nothing leaves the phone.
 class DemoCarRequestService implements CarRequestService {
-  DemoCarRequestService({this.delay = const Duration(milliseconds: 900)});
+  DemoCarRequestService({
+    this.delay = const Duration(milliseconds: 600),
+    bool samples = true,
+    DateTime Function()? now,
+  }) : _now = now ?? DateTime.now {
+    if (samples) _requests.addAll(_samples(_now()));
+  }
 
   final Duration delay;
-  int _next = 1;
+  final DateTime Function() _now;
+  final _requests = <CarRequest>[];
+  int _next = 1041;
 
   @override
-  Future<String> submit(CarRequestDraft draft) async {
+  Future<CarRequest> submit(CarRequestDraft draft) async {
     await Future<void>.delayed(delay);
-    return 'CR-${(_next++).toString().padLeft(4, '0')}';
+    final now = _now();
+    final r = CarRequest(
+      number: '${_next++}',
+      destination: draft.destination.trim(),
+      mapsLink: draft.mapsLink.trim(),
+      day: draft.tripDay(now),
+      start: draft.start!,
+      end: draft.end,
+      notes: draft.notes.trim(),
+      createdAt: now,
+    );
+    _requests.add(r);
+    return r;
+  }
+
+  @override
+  Future<List<CarRequest>> myRequests() async {
+    await Future<void>.delayed(delay);
+    return [..._requests]..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+  }
+
+  @override
+  Future<CarRequest> cancel(String number) async {
+    await Future<void>.delayed(delay);
+    final i = _requests.indexWhere((r) => r.number == number);
+    if (i < 0 || !_requests[i].status.canCancel) {
+      throw StateError('Request $number cannot be cancelled');
+    }
+    return _requests[i] = _requests[i].withStatus(CarRequestStatus.cancelled);
+  }
+
+  static List<CarRequest> _samples(DateTime now) {
+    final today = _day(now);
+    const car = AssignedCar(
+      id: 1,
+      brandAr: 'تويوتا',
+      brandEn: 'Toyota',
+      typeAr: 'سيدان',
+      typeEn: 'Sedan',
+      model: 'Camry',
+      colorAr: 'أسود',
+      colorEn: 'Black',
+      plateLetters: 'أ ب ج',
+      plateNumbers: '1234',
+      statusCode: 'AssignedToRequest',
+      statusName: 'مع ضيف',
+      driverId: 10,
+      driverNameAr: 'سائق تجريبي',
+      driverNameEn: 'Demo Driver',
+      driverPhone: '+201000000003',
+    );
+    return [
+      CarRequest(
+        number: '1040',
+        destination: 'مقر المؤتمر · البوابة الرئيسية',
+        mapsLink: 'https://maps.app.goo.gl/demo1040',
+        day: today,
+        start: const DayTime(17, 0),
+        end: const DayTime(18, 30),
+        createdAt: now.subtract(const Duration(hours: 1)),
+        status: CarRequestStatus.approved,
+        opsReply: 'السائق في انتظاركم عند المدخل الرئيسي.',
+        car: car,
+        eta: const DayTime(16, 50),
+      ),
+      CarRequest(
+        number: '1036',
+        destination: 'معرض القاهرة الدولي للكتاب',
+        mapsLink: 'https://maps.app.goo.gl/demo1036',
+        day: today.subtract(const Duration(days: 1)),
+        start: const DayTime(11, 0),
+        createdAt: now.subtract(const Duration(days: 1, hours: 3)),
+        status: CarRequestStatus.closed,
+        car: car,
+        eta: const DayTime(10, 55),
+      ),
+      CarRequest(
+        number: '1031',
+        destination: 'خان الخليلي',
+        mapsLink: 'https://maps.app.goo.gl/demo1031',
+        day: today.subtract(const Duration(days: 1)),
+        start: const DayTime(21, 0),
+        createdAt: now.subtract(const Duration(days: 1, hours: 6)),
+        status: CarRequestStatus.rejected,
+        rejectionReason: 'لا تتوفر سيارات في هذا الوقت.',
+      ),
+    ];
   }
 }
