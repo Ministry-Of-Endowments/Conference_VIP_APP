@@ -79,6 +79,7 @@ class AssignedCar {
     required this.driverNameAr,
     required this.driverNameEn,
     required this.driverPhone,
+    this.driverPhotoUrl,
   });
 
   factory AssignedCar.fromJson(Map<String, dynamic> j) {
@@ -100,6 +101,9 @@ class AssignedCar {
       driverNameAr: s('driverName'),
       driverNameEn: s('driverNameEn'),
       driverPhone: s('driverPhoneNumber'),
+      driverPhotoUrl: s('driverPhotoDownloadUrl').isEmpty
+          ? null
+          : s('driverPhotoDownloadUrl'),
     );
   }
 
@@ -119,6 +123,10 @@ class AssignedCar {
   final String driverNameAr;
   final String driverNameEn;
   final String driverPhone;
+
+  /// The driver's account photo, when the API sends
+  /// `driverPhotoDownloadUrl`. Null shows the driver's initial.
+  final String? driverPhotoUrl;
 }
 
 /// Tokens and profile for this run of the app. Kept in memory only: the
@@ -136,6 +144,9 @@ class Session {
   /// photo, else null. Loaded after sign-in; screens listen to it.
   static final photo = ValueNotifier<Uint8List?>(null);
 
+  /// The assigned driver's photo bytes, or null to show the initial.
+  static final driverPhoto = ValueNotifier<Uint8List?>(null);
+
   static bool get isSignedIn => accessToken != null && profile != null;
 
   static void clear() {
@@ -144,5 +155,6 @@ class Session {
     roles = const [];
     profile = null;
     photo.value = null;
+    driverPhoto.value = null;
   }
 }

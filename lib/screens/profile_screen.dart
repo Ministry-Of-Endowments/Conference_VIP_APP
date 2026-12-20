@@ -90,18 +90,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                         color: VipColors.textSecondary,
                                       ),
                                     ),
-                                    const Spacer(),
-                                    Padding(
-                                      padding: const EdgeInsets.only(top: 2),
-                                      child: Text(
-                                        context.l10n.profileEdit,
-                                        style: body(
-                                          size: 12,
-                                          weight: FontWeight.w700,
-                                          color: VipColors.goldAccent,
-                                        ),
-                                      ),
-                                    ),
                                   ],
                                 ),
                               ),
@@ -149,39 +137,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                               ],
                             ),
                           ),
-                          const Spacer(),
                           const SizedBox(height: 24),
-                          FadeSlideIn(
-                            delay: const Duration(milliseconds: 480),
-                            child: PressScale(
-                              onTap: () {},
-                              child: Container(
-                                height: 54,
-                                alignment: Alignment.center,
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(14),
-                                  border: Border.all(
-                                    color: VipColors.borderStrong,
-                                  ),
-                                ),
-                                child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    Text(
-                                      context.l10n.profileRequestEdit,
-                                      style: body(
-                                        size: 16,
-                                        weight: FontWeight.w800,
-                                        color: VipColors.goldAccent,
-                                      ),
-                                    ),
-                                    const SizedBox(width: 8),
-                                    const VipIcon('edit_gold', size: 18),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          ),
                         ],
                       ),
                     ),

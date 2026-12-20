@@ -1,14 +1,15 @@
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+
+import '../api/session.dart';
 
 import '../app/dial.dart';
 import '../app/locale.dart';
 import '../app/persona.dart';
 import '../app/theme.dart';
 import '../app/widgets.dart';
-import 'car_request_screen.dart';
-import 'car_tracking_screen.dart';
 
 /// Figma "21 · سيارتي · غامق".
 class MyCarScreen extends StatelessWidget {
@@ -82,11 +83,6 @@ class MyCarScreen extends StatelessWidget {
                             delay: const Duration(milliseconds: 180),
                             child: _DriverCard(
                               onCall: () => callDriver(context),
-                              onChat: () => showVipToast(
-                                context,
-                                l.myCarChatOpened,
-                                icon: 'chat',
-                              ),
                             ),
                           ),
                           const SizedBox(height: 14),
@@ -96,26 +92,6 @@ class MyCarScreen extends StatelessWidget {
                           ),
                           const Spacer(),
                           const SizedBox(height: 24),
-                          FadeSlideIn(
-                            delay: const Duration(milliseconds: 300),
-                            child: GoldButton(
-                              label: l.myCarTrack,
-                              icon: 'a_map',
-                              onTap: () => Navigator.of(context)
-                                  .push(vipRoute(const CarTrackingScreen())),
-                            ),
-                          ),
-                          const SizedBox(height: 8),
-                          FadeSlideIn(
-                            delay: const Duration(milliseconds: 340),
-                            child: _OutlineButton(
-                              label: l.myCarOtherDestination,
-                              icon: 'a_car_acc',
-                              onTap: () =>
-                                  Navigator.of(context)
-                                      .push(vipRoute(const CarRequestScreen())),
-                            ),
-                          ),
                         ],
                       ),
                     ),
@@ -213,8 +189,13 @@ class _CarHeroState extends State<_CarHero>
           Positioned(top: 169, child: _Plate()),
           Positioned(
             top: 225,
+            left: 16,
+            right: 16,
             child: Text(
               Persona.carModel,
+              textAlign: TextAlign.center,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
               style: body(
                 size: 12,
                 weight: FontWeight.w700,
@@ -285,10 +266,9 @@ class _Plate extends StatelessWidget {
 }
 
 class _DriverCard extends StatelessWidget {
-  const _DriverCard({required this.onCall, required this.onChat});
+  const _DriverCard({required this.onCall});
 
   final VoidCallback onCall;
-  final VoidCallback onChat;
 
   @override
   Widget build(BuildContext context) {
@@ -304,24 +284,39 @@ class _DriverCard extends StatelessWidget {
           PositionedDirectional(
             start: 15,
             top: 17,
-            child: Container(
-              width: 52,
-              height: 52,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: VipColors.goldFill(0.12),
-                shape: BoxShape.circle,
-                border: Border.all(color: VipColors.goldA(0.45)),
-              ),
-              child: Text(
-                Persona.driverInitial,
-                style: display(size: 22.88, color: VipColors.goldAccent),
+            child: ValueListenableBuilder<Uint8List?>(
+              valueListenable: Session.driverPhoto,
+              builder: (context, photo, _) => Container(
+                width: 52,
+                height: 52,
+                alignment: Alignment.center,
+                clipBehavior: Clip.antiAlias,
+                decoration: BoxDecoration(
+                  color: VipColors.goldFill(0.12),
+                  shape: BoxShape.circle,
+                  border: Border.all(color: VipColors.goldA(0.45)),
+                ),
+                child: photo != null
+                    ? Image.memory(
+                        photo,
+                        width: 52,
+                        height: 52,
+                        fit: BoxFit.cover,
+                        gaplessPlayback: true,
+                      )
+                    : Text(
+                        Persona.driverInitial,
+                        style: display(
+                          size: 22.88,
+                          color: VipColors.goldAccent,
+                        ),
+                      ),
               ),
             ),
           ),
           PositionedDirectional(
             start: 79,
-            end: 110,
+            end: 64,
             top: 19,
             child: Text(
               Persona.driver,
@@ -332,7 +327,7 @@ class _DriverCard extends StatelessWidget {
           ),
           PositionedDirectional(
             start: 79,
-            end: 110,
+            end: 64,
             top: 45,
             child: Text(
               l.myCarDriverRole,
@@ -348,15 +343,6 @@ class _DriverCard extends StatelessWidget {
               icon: 'a_phone_ink',
               color: VipColors.action,
               onTap: onCall,
-            ),
-          ),
-          PositionedDirectional(
-            end: 61,
-            top: 22,
-            child: _RoundButton(
-              icon: 'chat',
-              color: VipColors.goldA(0.16),
-              onTap: onChat,
             ),
           ),
         ],
@@ -457,48 +443,6 @@ class _WaitingCard extends StatelessWidget {
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-/// Secondary Figma button: 54 tall, 1px strong border, accent label + icon.
-class _OutlineButton extends StatelessWidget {
-  const _OutlineButton({required this.label, required this.icon, this.onTap});
-
-  final String label;
-  final String icon;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return PressScale(
-      onTap: onTap,
-      child: Container(
-        height: 54,
-        padding: const EdgeInsets.symmetric(horizontal: 20),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: VipColors.borderStrong),
-        ),
-        child: FittedBox(
-          fit: BoxFit.scaleDown,
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                label,
-                style: body(
-                  size: 16,
-                  weight: FontWeight.w800,
-                  color: VipColors.goldAccent,
-                ),
-              ),
-              const SizedBox(width: 8),
-              VipIcon(icon, size: 18),
-            ],
-          ),
-        ),
       ),
     );
   }

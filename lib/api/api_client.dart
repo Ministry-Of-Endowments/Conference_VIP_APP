@@ -77,6 +77,23 @@ class ApiClient {
       rethrow;
     }
     unawaited(_loadPhoto());
+    unawaited(_loadDriverPhoto());
+  }
+
+  /// Loads the assigned driver's photo into [Session.driverPhoto], when the
+  /// guest details carry one. A missing or failed photo leaves the initial.
+  static Future<void> _loadDriverPhoto() async {
+    final p = Session.profile;
+    final url = p?.assignedCar?.driverPhotoUrl;
+    if (url == null) return;
+    try {
+      final bytes = await getBytes(url);
+      if (Session.profile == p && bytes.isNotEmpty) {
+        Session.driverPhoto.value = bytes;
+      }
+    } catch (_) {
+      // Keep the initial.
+    }
   }
 
   /// Loads the VIP protocol photo, or else the account photo, into

@@ -4,7 +4,7 @@ import '../app/locale.dart';
 import '../app/persona.dart';
 import '../app/theme.dart';
 import '../app/widgets.dart';
-import 'car_request_screen.dart';
+import 'my_car_screen.dart';
 import 'map_screen.dart';
 
 /// Figma "09 · الإقامة · غامق" (node 5:46).
@@ -123,9 +123,8 @@ class StayScreen extends StatelessWidget {
                                     icon: 'b_car',
                                     title: context.l10n.stayCar,
                                     sub: context.l10n.stayCarSub,
-                                    onTap: () => Navigator.of(
-                                      context,
-                                    ).push(vipRoute(const CarRequestScreen())),
+                                    onTap: () => Navigator.of(context)
+                                        .push(vipRoute(const MyCarScreen())),
                                   ),
                                 ),
                                 const SizedBox(width: 12),

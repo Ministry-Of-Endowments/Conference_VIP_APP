@@ -128,7 +128,8 @@ class Persona {
     return '$letters ${localDigits(c.plateNumbers)}'.trim();
   }
 
-  /// For example «تويوتا Camry · أسود» or «Toyota Camry · Black».
+  /// Brand and model, type, then color: for example
+  /// «تويوتا Camry · سيدان · أسود» or «Toyota Camry · Sedan · Black».
   static String get carModel {
     final c = _car;
     if (c == null) return tr('لم تُخصَّص سيارة بعد', 'No car assigned yet');
@@ -138,7 +139,8 @@ class Persona {
       pick(c.brandAr, c.brandEn),
       c.model,
     ].where((v) => v.isNotEmpty).join(' ');
+    final type = pick(c.typeAr, c.typeEn);
     final color = pick(c.colorAr, c.colorEn);
-    return _iso([name, color].where((v) => v.isNotEmpty).join(' · '));
+    return _iso([name, type, color].where((v) => v.isNotEmpty).join(' · '));
   }
 }
