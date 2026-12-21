@@ -1,299 +1,328 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
+import '../api/api_client.dart';
+import '../api/car_requests.dart';
+import '../app/cairo_time.dart';
+import '../app/formats.dart';
 import '../app/locale.dart';
-import '../app/persona.dart';
 import '../app/theme.dart';
 import '../app/widgets.dart';
 import 'my_requests_screen.dart';
 import 'request_sent_screen.dart';
 
+/// The car request form for a regular foreign guest (Mini-SRS FR-TRN-11):
+/// destination, Google Maps link, optional date, start time, optional end
+/// time and notes, checked by [validateCarRequest] before sending.
 class CarRequestScreen extends StatefulWidget {
-  const CarRequestScreen({super.key});
+  const CarRequestScreen({super.key, this.now = cairoNow});
+
+  /// The clock, so tests can fix "today".
+  final DateTime Function() now;
 
   @override
   State<CarRequestScreen> createState() => _CarRequestScreenState();
 }
 
 class _CarRequestScreenState extends State<CarRequestScreen> {
-  bool _swapped = false;
-  int _quickPlace = -1; // Figma shows no quick place selected
-  int _when = 0; // 0 = now, 1 = 15 min, 2 = 30 min, 3 = 1 hour, 4 = later
-  int _companions = 1; // accompanying guests (shown as "you" + 1)
+  final _destination = TextEditingController();
+  final _mapsLink = TextEditingController();
+  final _notes = TextEditingController();
+  DateTime? _date;
+  DayTime? _start;
+  DayTime? _end;
   bool _sending = false;
 
-  List<String> _places(AppLocalizations l) => [
-    l.carReqPlaceVenue,
-    l.carReqPlaceBookFair,
-    l.carReqPlaceAirport,
-  ];
-  List<(String, String?)> _whenLabels(AppLocalizations l) => [
-    (l.carReqNow, null),
-    (localDigits(15), l.carReqMinutes),
-    (localDigits(30), l.carReqMinutes),
-    (localDigits(1), l.carReqHour),
-    (l.carReqLater, null),
-  ];
+  /// Errors show only after the first send attempt, then update as the
+  /// guest types.
+  bool _tried = false;
 
-  Future<void> _confirm() async {
+  CarRequestDraft get _draft => CarRequestDraft(
+    destination: _destination.text,
+    mapsLink: _mapsLink.text,
+    date: _date,
+    start: _start,
+    end: _end,
+    notes: _notes.text.trim(),
+  );
+
+  Map<CarRequestField, CarRequestError> get _errors =>
+      _tried ? validateCarRequest(_draft, widget.now()) : const {};
+
+  @override
+  void dispose() {
+    _destination.dispose();
+    _mapsLink.dispose();
+    _notes.dispose();
+    super.dispose();
+  }
+
+  void _changed() {
+    if (_tried) setState(() {});
+  }
+
+  Future<void> _pasteLink() async {
+    final data = await Clipboard.getData(Clipboard.kTextPlain);
+    final text = data?.text?.trim() ?? '';
+    if (text.isEmpty) return;
+    _mapsLink.text = text;
+    _changed();
+  }
+
+  Future<void> _pickDate() async {
+    final today = widget.now();
+    final first = DateTime(today.year, today.month, today.day);
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: _date ?? first,
+      firstDate: first,
+      lastDate: first.add(const Duration(days: 90)),
+    );
+    if (picked != null) setState(() => _date = picked);
+  }
+
+  Future<void> _pickTime({required bool start}) async {
+    final now = widget.now();
+    final current = start ? _start : _end;
+    final picked = await showTimePicker(
+      context: context,
+      initialTime: current != null
+          ? TimeOfDay(hour: current.hour, minute: current.minute)
+          : TimeOfDay(hour: now.hour, minute: now.minute),
+    );
+    if (picked == null) return;
+    final t = DayTime(picked.hour, picked.minute);
+    setState(() => start ? _start = t : _end = t);
+  }
+
+  Future<void> _send() async {
     if (_sending) return;
+    FocusScope.of(context).unfocus();
+    setState(() => _tried = true);
+    if (validateCarRequest(_draft, widget.now()).isNotEmpty) {
+      HapticFeedback.mediumImpact();
+      return;
+    }
     setState(() => _sending = true);
-    await Future<void>.delayed(const Duration(milliseconds: 1200));
+    final CarRequest request;
+    try {
+      request = await CarRequestService.instance.submit(_draft);
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _sending = false);
+      showVipToast(
+        context,
+        carRequestSendError(context.l10n, e),
+        icon: 'alert',
+      );
+      return;
+    }
     if (!mounted) return;
-    setState(() => _sending = false);
-    Navigator.of(context).push(vipRoute(const RequestSentScreen()));
+    // The sent screen replaces the form, so Back does not reopen it filled.
+    Navigator.of(context).pushReplacement(
+      vipRoute(RequestSentScreen(request: request, now: widget.now)),
+    );
+  }
+
+  String? _message(CarRequestField field) {
+    final l = context.l10n;
+    return switch (_errors[field]) {
+      null => null,
+      CarRequestError.destinationRequired => l.carReqErrDestination,
+      CarRequestError.mapsLinkRequired => l.carReqErrMapsRequired,
+      CarRequestError.mapsLinkInvalid => l.carReqErrMapsInvalid,
+      CarRequestError.dateInPast => l.carReqErrDatePast,
+      CarRequestError.startRequired => l.carReqErrStartRequired,
+      CarRequestError.startInPast => l.carReqErrStartPast,
+      CarRequestError.endNotAfterStart => l.carReqErrEndBeforeStart,
+    };
   }
 
   @override
   Widget build(BuildContext context) {
-    // Spacing follows Figma "07 · طلب سيارة · غامق": content 16 from the edges,
-    // headings 20; vertical positions are the frame's y values.
     final l = context.l10n;
-    final places = _places(l);
     return Scaffold(
       body: SafeArea(
         child: Column(
           children: [
-            VipTopBar(
-              trailing: PressScale(
-                onTap: () =>
-                    Navigator.of(context)
-                        .push(vipRoute(const MyRequestsScreen())),
-                child: Container(
-                  width: 90,
-                  height: 32,
-                  padding: const EdgeInsetsDirectional.only(start: 15, end: 13),
-                  decoration: BoxDecoration(
-                    color: VipColors.action,
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: VipColors.borderDefault),
+            VipTopBar(trailing: _MyRequestsButton(label: l.carReqMyRequests)),
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(16, 2, 16, 24),
+                keyboardDismissBehavior:
+                    ScrollViewKeyboardDismissBehavior.onDrag,
+                children: [
+                  _Heading(
+                    child: FadeSlideIn(
+                      child: Text(
+                        l.carReqService,
+                        style: body(
+                          size: 12,
+                          weight: FontWeight.w800,
+                          color: VipColors.goldText,
+                        ),
+                      ),
+                    ),
                   ),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: FittedBox(
-                          fit: BoxFit.scaleDown,
-                          alignment: AlignmentDirectional.centerStart,
-                          child: Text(
-                            l.carReqMyRequests,
-                            style: body(
-                              size: 12,
-                              weight: FontWeight.w800,
-                              color: VipColors.onAction,
+                  const SizedBox(height: 4),
+                  _Heading(
+                    child: FadeSlideIn(
+                      delay: const Duration(milliseconds: 60),
+                      child: Text(l.carReqWhereTo, style: display(size: 30)),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  FadeSlideIn(
+                    delay: const Duration(milliseconds: 120),
+                    child: _Labeled(
+                      label: l.carReqDestination,
+                      error: _message(CarRequestField.destination),
+                      child: _TextBox(
+                        key: const Key('carReqDestination'),
+                        controller: _destination,
+                        icon: 'pin',
+                        // The server takes up to 500 characters.
+                        maxLength: 500,
+                        hint: l.carReqDestinationHint,
+                        error: _message(CarRequestField.destination) != null,
+                        textInputAction: TextInputAction.next,
+                        onChanged: (_) => _changed(),
+                      ),
+                    ),
+                  ),
+                  FadeSlideIn(
+                    delay: const Duration(milliseconds: 160),
+                    child: _Labeled(
+                      label: l.carReqMapsLink,
+                      error: _message(CarRequestField.mapsLink),
+                      child: _TextBox(
+                        key: const Key('carReqMapsLink'),
+                        controller: _mapsLink,
+                        icon: 'c_map',
+                        hint: 'https://maps.app.goo.gl/…',
+                        ltr: true,
+                        keyboardType: TextInputType.url,
+                        error: _message(CarRequestField.mapsLink) != null,
+                        onChanged: (_) => _changed(),
+                        trailing: _SmallButton(
+                          label: l.carReqPaste,
+                          onTap: _pasteLink,
+                        ),
+                      ),
+                    ),
+                  ),
+                  FadeSlideIn(
+                    delay: const Duration(milliseconds: 200),
+                    child: _Labeled(
+                      label: l.carReqDate,
+                      optional: l.carReqOptional,
+                      error: _message(CarRequestField.date),
+                      child: _PickerBox(
+                        key: const Key('carReqDate'),
+                        icon: 'cal',
+                        value: _date == null ? null : formatDay(_date!),
+                        placeholder: l.carReqDateToday,
+                        error: _message(CarRequestField.date) != null,
+                        onTap: _pickDate,
+                        onClear: _date == null
+                            ? null
+                            : () => setState(() => _date = null),
+                      ),
+                    ),
+                  ),
+                  FadeSlideIn(
+                    delay: const Duration(milliseconds: 240),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(
+                          child: _Labeled(
+                            label: l.carReqStart,
+                            error: _message(CarRequestField.start),
+                            child: _PickerBox(
+                              key: const Key('carReqStart'),
+                              icon: 'b_clock',
+                              value: _start == null
+                                  ? null
+                                  : formatTime(_start!),
+                              placeholder: l.carReqChoose,
+                              error: _message(CarRequestField.start) != null,
+                              onTap: () => _pickTime(start: true),
                             ),
                           ),
                         ),
-                      ),
-                      VipIcon('file', size: 18, color: VipColors.onAction),
-                    ],
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: _Labeled(
+                            label: l.carReqEnd,
+                            optional: l.carReqOptional,
+                            error: _message(CarRequestField.end),
+                            child: _PickerBox(
+                              key: const Key('carReqEnd'),
+                              icon: 'b_clock',
+                              value: _end == null ? null : formatTime(_end!),
+                              placeholder: l.carReqChoose,
+                              error: _message(CarRequestField.end) != null,
+                              onTap: () => _pickTime(start: false),
+                              onClear: _end == null
+                                  ? null
+                                  : () => setState(() => _end = null),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-              ),
-            ),
-            Expanded(
-              child: CustomScrollView(
-                slivers: [
-                  SliverFillRemaining(
-                    hasScrollBody: false,
+                  FadeSlideIn(
+                    delay: const Duration(milliseconds: 280),
+                    child: _Labeled(
+                      label: l.carReqNotesLabel,
+                      optional: l.carReqOptional,
+                      child: _TextBox(
+                        key: const Key('carReqNotes'),
+                        controller: _notes,
+                        icon: 'edit',
+                        hint: l.carReqNotesHint,
+                        maxLines: 3,
+                        maxLength: 500,
+                      ),
+                    ),
+                  ),
+                  FadeSlideIn(
+                    delay: const Duration(milliseconds: 320),
                     child: Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 2, 16, 24),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                      padding: const EdgeInsetsDirectional.only(
+                        start: 6,
+                        end: 8,
+                        top: 4,
+                      ),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          _Heading(
-                            child: FadeSlideIn(
-                              child: SizedBox(
-                                height: 18,
-                                child: Text(
-                                  l.carReqService,
-                                  style: body(
-                                    size: 12,
-                                    weight: FontWeight.w800,
-                                    color: VipColors.goldText,
-                                  ),
-                                ),
+                          const Padding(
+                            padding: EdgeInsets.only(top: 1),
+                            child: VipIcon('info', size: 16),
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              '${l.carReqInfo}\n${l.carReqCairoTime}',
+                              style: body(
+                                size: 12,
+                                color: VipColors.textMuted,
+                                height: 1.55,
                               ),
                             ),
-                          ),
-                          _Heading(
-                            child: FadeSlideIn(
-                              delay: const Duration(milliseconds: 60),
-                              child: SizedBox(
-                                height: 58,
-                                child: Text(
-                                  l.carReqWhereTo,
-                                  style: display(size: 30),
-                                ),
-                              ),
-                            ),
-                          ),
-                          FadeSlideIn(
-                            delay: const Duration(milliseconds: 120),
-                            child: _RouteCard(
-                              swapped: _swapped,
-                              onSwap: () =>
-                                  setState(() => _swapped = !_swapped),
-                            ),
-                          ),
-                          const SizedBox(height: 12),
-                          FadeSlideIn(
-                            delay: const Duration(milliseconds: 180),
-                            // Shrinks a little on screens narrower than 390.
-                            child: FittedBox(
-                              fit: BoxFit.scaleDown,
-                              alignment: AlignmentDirectional.centerStart,
-                              child: Row(
-                                children: [
-                                  for (var i = 0; i < places.length; i++) ...[
-                                    if (i > 0) const SizedBox(width: 8),
-                                    _QuickPlace(
-                                      label: places[i],
-                                      selected: _quickPlace == i,
-                                      onTap: () => setState(
-                                        () => _quickPlace = _quickPlace == i
-                                            ? -1
-                                            : i,
-                                      ),
-                                    ),
-                                  ],
-                                ],
-                              ),
-                            ),
-                          ),
-                          const SizedBox(height: 20),
-                          _Heading(
-                            child: FadeSlideIn(
-                              delay: const Duration(milliseconds: 240),
-                              child: SizedBox(
-                                height: 30,
-                                child: Text(
-                                  l.carReqWhen,
-                                  style: display(size: 18),
-                                ),
-                              ),
-                            ),
-                          ),
-                          FadeSlideIn(
-                            delay: const Duration(milliseconds: 280),
-                            child: _WhenPicker(
-                              labels: _whenLabels(l),
-                              selected: _when,
-                              onSelect: (i) => setState(() => _when = i),
-                            ),
-                          ),
-                          const SizedBox(height: 20),
-                          FadeSlideIn(
-                            delay: const Duration(milliseconds: 320),
-                            child: _Heading(
-                              child: SizedBox(
-                                height: 30,
-                                child: Row(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      l.carReqCompanions,
-                                      style: display(size: 18),
-                                    ),
-                                    const Spacer(),
-                                    Padding(
-                                      padding: const EdgeInsets.only(top: 6),
-                                      child: Text(
-                                        l.carReqCompanionsExtra(
-                                          localDigits(_companions),
-                                        ),
-                                        style: body(
-                                          size: 12,
-                                          weight: FontWeight.w700,
-                                          color: VipColors.goldAccent,
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          ),
-                          FadeSlideIn(
-                            delay: const Duration(milliseconds: 360),
-                            child: _CompanionStepper(
-                              count: _companions,
-                              onChanged: (v) => setState(() => _companions = v),
-                            ),
-                          ),
-                          const SizedBox(height: 20),
-                          FadeSlideIn(
-                            delay: const Duration(milliseconds: 400),
-                            child: Container(
-                              height: 64,
-                              padding: const EdgeInsetsDirectional.only(
-                                start: 15,
-                                end: 16,
-                              ),
-                              decoration: BoxDecoration(
-                                color: VipColors.fieldBg,
-                                border: Border.all(
-                                  color: VipColors.borderDefault,
-                                ),
-                                borderRadius: BorderRadius.circular(16),
-                              ),
-                              child: Row(
-                                children: [
-                                  const VipIcon('edit', size: 18),
-                                  const SizedBox(width: 10),
-                                  Flexible(
-                                    child: Text(
-                                      l.carReqNotes,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: body(
-                                        size: 13,
-                                        color: VipColors.textMuted,
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                          const SizedBox(height: 20),
-                          FadeSlideIn(
-                            delay: const Duration(milliseconds: 440),
-                            child: Padding(
-                              padding: const EdgeInsetsDirectional.only(
-                                start: 6,
-                                end: 8,
-                              ), // text box 320 wide in Figma
-                              child: Row(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  const Padding(
-                                    padding: EdgeInsets.only(top: 1),
-                                    child: VipIcon('info', size: 16),
-                                  ),
-                                  const SizedBox(width: 8),
-                                  Expanded(
-                                    child: Text(
-                                      l.carReqInfo,
-                                      style: body(
-                                        size: 12,
-                                        color: VipColors.textMuted,
-                                        height: 1.55,
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                          const Spacer(),
-                          const SizedBox(height: 24),
-                          GoldButton(
-                            label: _sending ? l.carReqSending : l.carReqConfirm,
-                            icon: _sending ? null : 'send',
-                            onTap: _confirm,
                           ),
                         ],
                       ),
                     ),
+                  ),
+                  const SizedBox(height: 24),
+                  GoldButton(
+                    label: _sending ? l.carReqSending : l.carReqConfirm,
+                    icon: _sending ? null : 'send',
+                    onTap: _send,
                   ),
                 ],
               ),
@@ -316,84 +345,42 @@ class _Heading extends StatelessWidget {
       Padding(padding: const EdgeInsets.symmetric(horizontal: 4), child: child);
 }
 
-class _RouteCard extends StatelessWidget {
-  const _RouteCard({required this.swapped, required this.onSwap});
+class _MyRequestsButton extends StatelessWidget {
+  const _MyRequestsButton({required this.label});
 
-  final bool swapped;
-  final VoidCallback onSwap;
+  final String label;
 
   @override
   Widget build(BuildContext context) {
-    final l = context.l10n;
-    final venue = l.carReqVenueGate;
-    final hotel = l.carReqHotelEntrance(Persona.hotel);
-    final from = swapped ? venue : hotel;
-    final to = swapped ? hotel : venue;
-    // Figma route card 358×150: dots 17 from the right, text 45, swap 15 from the left.
-    return SizedBox(
-      height: 150,
-      child: VipCard(
-        radius: 22,
-        child: Stack(
+    return PressScale(
+      onTap: () =>
+          Navigator.of(context).push(vipRoute(const MyRequestsScreen())),
+      child: Container(
+        width: 90,
+        height: 32,
+        padding: const EdgeInsetsDirectional.only(start: 15, end: 13),
+        decoration: BoxDecoration(
+          color: VipColors.action,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: VipColors.borderDefault),
+        ),
+        child: Row(
           children: [
-            const PositionedDirectional(
-              start: 16,
-              top: 34,
-              child: VipIcon('from_dot', size: 12),
-            ),
-            PositionedDirectional(
-              start: 21,
-              top: 50,
-              child: Container(
-                width: 2,
-                height: 56,
-                color: VipColors.borderStrong,
-              ),
-            ),
-            const PositionedDirectional(
-              start: 16,
-              top: 110,
-              child: VipIcon('to_dot', size: 12),
-            ),
-            PositionedDirectional(
-              start: 44,
-              top: 20,
-              child: _RoutePoint(label: l.carReqFrom, value: from),
-            ),
-            const PositionedDirectional(
-              start: 38,
-              top: 72,
-              width: 250,
-              child: _RouteLine(),
-            ),
-            PositionedDirectional(
-              start: 44,
-              top: 88,
-              child: _RoutePoint(label: l.carReqTo, value: to),
-            ),
-            PositionedDirectional(
-              end: 14,
-              top: 51,
-              child: PressScale(
-                onTap: onSwap,
-                child: Container(
-                  width: 44,
-                  height: 44,
-                  decoration: BoxDecoration(
-                    color: VipColors.goldFill(0.12),
-                    border: Border.all(color: VipColors.goldA(0.35)),
-                    borderRadius: BorderRadius.circular(22),
-                  ),
-                  alignment: Alignment.center,
-                  child: AnimatedRotation(
-                    turns: swapped ? 0.5 : 0,
-                    duration: const Duration(milliseconds: 420),
-                    curve: Curves.easeInOutCubic,
-                    child: const VipIcon('swap', size: 20),
+            Expanded(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: AlignmentDirectional.centerStart,
+                child: Text(
+                  label,
+                  style: body(
+                    size: 12,
+                    weight: FontWeight.w800,
+                    color: VipColors.onAction,
                   ),
                 ),
               ),
             ),
+            VipIcon('file', size: 18, color: VipColors.onAction),
           ],
         ),
       ),
@@ -401,455 +388,279 @@ class _RouteCard extends StatelessWidget {
   }
 }
 
-class _RoutePoint extends StatelessWidget {
-  const _RoutePoint({required this.label, required this.value});
+/// A field label, the field, and its error underneath.
+class _Labeled extends StatelessWidget {
+  const _Labeled({
+    required this.label,
+    required this.child,
+    this.optional,
+    this.error,
+  });
 
   final String label;
-  final String value;
+  final String? optional;
+  final String? error;
+  final Widget child;
 
   @override
   Widget build(BuildContext context) {
-    // Label at y+0, value 16 below (Figma 21 → 37).
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        SizedBox(
-          height: 16,
-          child: Text(
-            label,
-            style: body(size: 11, color: VipColors.textTertiary),
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _Heading(
+            child: Text.rich(
+              TextSpan(
+                text: label,
+                children: [
+                  if (optional != null)
+                    TextSpan(
+                      text: '  ·  $optional',
+                      style: body(size: 11, color: VipColors.textTertiary),
+                    ),
+                ],
+              ),
+              style: body(
+                size: 13,
+                weight: FontWeight.w800,
+                color: VipColors.textSecondary,
+              ),
+            ),
           ),
-        ),
-        AnimatedSwitcher(
-          duration: const Duration(milliseconds: 300),
-          transitionBuilder: (c, a) => FadeTransition(opacity: a, child: c),
-          child: Text(
-            value,
-            key: ValueKey(value),
-            style: body(size: 14, weight: FontWeight.w800),
+          const SizedBox(height: 6),
+          child,
+          AnimatedSize(
+            duration: const Duration(milliseconds: 200),
+            alignment: AlignmentDirectional.topStart,
+            child: error == null
+                ? const SizedBox(width: double.infinity)
+                : _Heading(
+                    child: Padding(
+                      padding: const EdgeInsets.only(top: 6),
+                      child: Text(
+                        error!,
+                        style: body(
+                          size: 12,
+                          weight: FontWeight.w700,
+                          color: VipColors.danger,
+                        ),
+                      ),
+                    ),
+                  ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }
 
-class _RouteLine extends StatefulWidget {
-  const _RouteLine();
+BoxDecoration _boxDecoration({required bool error}) => BoxDecoration(
+  color: VipColors.fieldBg,
+  borderRadius: BorderRadius.circular(16),
+  border: Border.all(
+    color: error ? VipColors.danger : VipColors.borderDefault,
+    width: error ? 1.5 : 1,
+  ),
+);
 
-  @override
-  State<_RouteLine> createState() => _RouteLineState();
-}
+class _TextBox extends StatelessWidget {
+  const _TextBox({
+    super.key,
+    required this.controller,
+    required this.icon,
+    required this.hint,
+    this.error = false,
+    this.ltr = false,
+    this.keyboardType,
+    this.textInputAction,
+    this.maxLines = 1,
+    this.maxLength,
+    this.onChanged,
+    this.trailing,
+  });
 
-class _RouteLineState extends State<_RouteLine>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _c = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 900),
-  )..forward();
+  final TextEditingController controller;
+  final String icon;
+  final String hint;
+  final bool error;
 
-  @override
-  void dispose() {
-    _c.dispose();
-    super.dispose();
-  }
+  /// Links are typed left to right.
+  final bool ltr;
+  final TextInputType? keyboardType;
+  final TextInputAction? textInputAction;
+  final int maxLines;
+  final int? maxLength;
+  final ValueChanged<String>? onChanged;
+  final Widget? trailing;
 
   @override
   Widget build(BuildContext context) {
-    // The rule draws in from the start edge (right in Arabic).
-    return SizedBox(
-      height: 1,
-      child: AnimatedBuilder(
-        animation: _c,
-        builder: (context, _) => FractionallySizedBox(
-          alignment: AlignmentDirectional.centerStart,
-          widthFactor: Curves.easeOutCubic.transform(_c.value),
-          child: Container(color: VipColors.borderSubtle),
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 200),
+      constraints: const BoxConstraints(minHeight: 56),
+      padding: const EdgeInsetsDirectional.only(start: 15, end: 10),
+      decoration: _boxDecoration(error: error),
+      child: Row(
+        crossAxisAlignment: maxLines > 1
+            ? CrossAxisAlignment.start
+            : CrossAxisAlignment.center,
+        children: [
+          Padding(
+            padding: EdgeInsets.only(top: maxLines > 1 ? 18 : 0),
+            child: VipIcon(icon, size: 18),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 16),
+              child: TextField(
+                controller: controller,
+                autocorrect: !ltr,
+                enableSuggestions: !ltr,
+                textDirection: ltr ? TextDirection.ltr : null,
+                keyboardType:
+                    keyboardType ??
+                    (maxLines > 1 ? TextInputType.multiline : null),
+                textInputAction: textInputAction,
+                minLines: 1,
+                maxLines: maxLines,
+                maxLength: maxLength,
+                maxLengthEnforcement: MaxLengthEnforcement.enforced,
+                onChanged: onChanged,
+                cursorColor: VipColors.gold,
+                style: body(size: 14, color: VipColors.textPrimary),
+                decoration: InputDecoration(
+                  isCollapsed: true,
+                  border: InputBorder.none,
+                  counterText: '',
+                  hintText: hint,
+                  hintTextDirection: ltr ? TextDirection.ltr : null,
+                  hintStyle: body(size: 13, color: VipColors.textMuted),
+                ),
+              ),
+            ),
+          ),
+          ?trailing,
+        ],
+      ),
+    );
+  }
+}
+
+/// A tappable box that opens a date or time picker.
+class _PickerBox extends StatelessWidget {
+  const _PickerBox({
+    super.key,
+    required this.icon,
+    required this.value,
+    required this.placeholder,
+    required this.onTap,
+    this.error = false,
+    this.onClear,
+  });
+
+  final String icon;
+  final String? value;
+  final String placeholder;
+  final VoidCallback onTap;
+  final bool error;
+
+  /// Shown as a small × when the field is optional and has a value.
+  final VoidCallback? onClear;
+
+  @override
+  Widget build(BuildContext context) {
+    return PressScale(
+      onTap: onTap,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        height: 56,
+        padding: const EdgeInsetsDirectional.only(start: 15, end: 8),
+        decoration: _boxDecoration(error: error),
+        child: Row(
+          children: [
+            VipIcon(icon, size: 18),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                value ?? placeholder,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: body(
+                  size: 14,
+                  weight: value == null ? FontWeight.w400 : FontWeight.w700,
+                  color: value == null
+                      ? VipColors.textMuted
+                      : VipColors.textPrimary,
+                ),
+              ),
+            ),
+            if (onClear != null)
+              GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: onClear,
+                child: Padding(
+                  padding: const EdgeInsets.all(8),
+                  child: Text(
+                    '×',
+                    style: body(size: 18, color: VipColors.textTertiary),
+                  ),
+                ),
+              ),
+          ],
         ),
       ),
     );
   }
 }
 
-class _QuickPlace extends StatelessWidget {
-  const _QuickPlace({
-    required this.label,
-    required this.selected,
-    required this.onTap,
-  });
+class _SmallButton extends StatelessWidget {
+  const _SmallButton({required this.label, required this.onTap});
 
   final String label;
-  final bool selected;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    // Figma: 32 tall, text 15 from the start, pin 13 from the end.
     return PressScale(
       onTap: onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 250),
+      child: Container(
         height: 32,
-        padding: const EdgeInsetsDirectional.only(start: 15, end: 13),
-        decoration: BoxDecoration(
-          color: selected ? VipColors.goldFill(0.2) : VipColors.goldFill(0.08),
-          border: Border.all(
-            color: selected ? VipColors.gold : VipColors.borderDefault,
-          ),
-          borderRadius: BorderRadius.circular(16),
-        ),
+        padding: const EdgeInsets.symmetric(horizontal: 12),
         alignment: Alignment.center,
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              label,
-              style: body(
-                size: 12,
-                weight: FontWeight.w800,
-                color: selected
-                    ? VipColors.goldAccent
-                    : VipColors.textSecondary,
-              ),
-            ),
-            const SizedBox(width: 6),
-            VipIcon('pin', size: 18, color: selected ? VipColors.gold : null),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _WhenPicker extends StatelessWidget {
-  const _WhenPicker({
-    required this.labels,
-    required this.selected,
-    required this.onSelect,
-  });
-
-  final List<(String, String?)> labels;
-  final int selected;
-  final ValueChanged<int> onSelect;
-
-  @override
-  Widget build(BuildContext context) {
-    // Figma: five 66×66 squares spread across the row (7 apart at 358 wide).
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        for (var i = 0; i < labels.length; i++)
-          PressScale(
-            onTap: () => onSelect(i),
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 260),
-              curve: Curves.easeOutCubic,
-              width: 66,
-              height: 66,
-              decoration: BoxDecoration(
-                color: selected == i ? VipColors.action : VipColors.surfaceCard,
-                borderRadius: BorderRadius.circular(18),
-                border: Border.all(
-                  color: selected == i
-                      ? VipColors.action
-                      : VipColors.borderSubtle,
-                ),
-              ),
-              child: _WhenLabel(
-                label: labels[i],
-                selected: selected == i,
-                later: i == labels.length - 1,
-              ),
-            ),
-          ),
-      ],
-    );
-  }
-}
-
-class _WhenLabel extends StatelessWidget {
-  const _WhenLabel({
-    required this.label,
-    required this.selected,
-    required this.later,
-  });
-
-  final (String, String?) label;
-  final bool selected;
-  final bool later;
-
-  @override
-  Widget build(BuildContext context) {
-    final ink = selected ? VipColors.onAction : null;
-    final sub = body(size: 10, color: ink ?? VipColors.textTertiary);
-    if (label.$2 != null) {
-      // Number at y 7 (22px heading face), unit at y 41.
-      return Stack(
-        children: [
-          Positioned(
-            left: 0,
-            right: 0,
-            top: 6,
-            child: Text(
-              label.$1,
-              textAlign: TextAlign.center,
-              style: display(
-                size: 22,
-                color: ink ?? VipColors.textPrimary,
-                height: 1.25,
-              ),
-            ),
-          ),
-          Positioned(
-            left: 0,
-            right: 0,
-            top: 40,
-            child: Text(label.$2!, textAlign: TextAlign.center, style: sub),
-          ),
-        ],
-      );
-    }
-    if (later) {
-      return Stack(
-        children: [
-          Positioned(
-            left: 0,
-            right: 0,
-            top: 10,
-            child: Center(child: VipIcon('cal', size: 20, color: ink)),
-          ),
-          Positioned(
-            left: 0,
-            right: 0,
-            top: 38,
-            child: Text(
-              label.$1,
-              textAlign: TextAlign.center,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: sub,
-            ),
-          ),
-        ],
-      );
-    }
-    return Center(
-      child: FittedBox(
-        fit: BoxFit.scaleDown,
-        child: Text(
-          label.$1,
-          style: display(size: 18, color: ink ?? VipColors.textPrimary),
-        ),
-      ),
-    );
-  }
-}
-
-class _CompanionStepper extends StatelessWidget {
-  const _CompanionStepper({required this.count, required this.onChanged});
-
-  final int count;
-  final ValueChanged<int> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    // Figma: one 60-tall row; seats 60×60, 10 apart, from the start (right);
-    // − then + (44, 8 apart) from the end (left), 8 down.
-    // On screens narrower than Figma's 390 the seats scale down slightly so
-    // they keep 8px clear of the − / + buttons (2×44 + 8).
-    return SizedBox(
-      height: 60,
-      child: Stack(
-        children: [
-          PositionedDirectional(
-            start: 0,
-            top: 0,
-            bottom: 0,
-            end: 104, // keeps the seats clear of the buttons
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              alignment: AlignmentDirectional.centerStart,
-              child: Row(
-                children: [
-                  _SeatChip(
-                    filled: true,
-                    label: context.l10n.carReqYou,
-                    tone: _SeatTone.solid,
-                  ),
-                  for (var i = 0; i < 3; i++) ...[
-                    const SizedBox(width: 10),
-                    _SeatChip(
-                      filled: i < count,
-                      label: i < count ? '+${localDigits(1)}' : '—',
-                      tone: i < count ? _SeatTone.gold : _SeatTone.plain,
-                    ),
-                  ],
-                ],
-              ),
-            ),
-          ),
-          PositionedDirectional(
-            end: 0,
-            top: 8,
-            // Always + on the right and − on the left, the usual order in
-            // both languages.
-            child: Row(
-              textDirection: TextDirection.rtl,
-              children: [
-                _StepButton(
-                  glyph: '+',
-                  gold: true,
-                  onTap: count < 3 ? () => onChanged(count + 1) : null,
-                ),
-                const SizedBox(width: 8),
-                _StepButton(
-                  glyph: '−',
-                  onTap: count > 0 ? () => onChanged(count - 1) : null,
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-enum _SeatTone { solid, gold, plain }
-
-class _SeatChip extends StatelessWidget {
-  const _SeatChip({
-    required this.filled,
-    required this.label,
-    required this.tone,
-  });
-
-  final bool filled;
-  final String label;
-  final _SeatTone tone;
-
-  @override
-  Widget build(BuildContext context) {
-    final bg = switch (tone) {
-      _SeatTone.solid => VipColors.action,
-      _SeatTone.gold => VipColors.goldA(0.35),
-      _SeatTone.plain => Colors.transparent,
-    };
-    // Icon at y 10, label at y 36 (Figma).
-    final content = Stack(
-      children: [
-        Positioned(
-          left: 0,
-          right: 0,
-          top: 10,
-          child: Center(
-            child: VipIcon(
-              tone == _SeatTone.solid
-                  ? 'seat_you'
-                  : (filled ? 'seat_plus' : 'seat_empty'),
-              size: 20,
-            ),
-          ),
-        ),
-        Positioned(
-          left: 0,
-          right: 0,
-          top: 36,
-          child: Text(
-            label,
-            textAlign: TextAlign.center,
-            style: body(
-              size: 10,
-              weight: FontWeight.w800,
-              color: tone == _SeatTone.solid
-                  ? VipColors.onAction
-                  : (filled ? VipColors.textPrimary : VipColors.textMuted),
-            ),
-          ),
-        ),
-      ],
-    );
-    return AnimatedScale(
-      scale: filled ? 1 : 0.92,
-      duration: const Duration(milliseconds: 260),
-      curve: Curves.elasticOut,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 260),
-        width: 60,
-        height: 60,
         decoration: BoxDecoration(
-          color: filled ? bg : Colors.transparent,
-          borderRadius: BorderRadius.circular(18),
+          color: VipColors.goldFill(0.12),
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: VipColors.goldA(0.35)),
         ),
-        child: filled
-            ? content
-            : CustomPaint(painter: _DashedRRect(), child: content),
-      ),
-    );
-  }
-}
-
-/// Dashed 1px outline used by empty seats (Figma border-dashed, border/default).
-class _DashedRRect extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = VipColors.borderDefault
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1;
-    final path = Path()
-      ..addRRect(
-        RRect.fromRectAndRadius(
-          Offset.zero & size,
-          const Radius.circular(18),
-        ).deflate(0.5),
-      );
-    for (final m in path.computeMetrics()) {
-      for (double d = 0; d < m.length; d += 6) {
-        canvas.drawPath(m.extractPath(d, d + 3), paint);
-      }
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
-}
-
-class _StepButton extends StatelessWidget {
-  const _StepButton({required this.glyph, this.onTap, this.gold = false});
-
-  final String glyph;
-  final VoidCallback? onTap;
-  final bool gold;
-
-  @override
-  Widget build(BuildContext context) {
-    return PressScale(
-      onTap: onTap,
-      child: AnimatedOpacity(
-        opacity: onTap == null ? 0.4 : 1,
-        duration: const Duration(milliseconds: 200),
-        child: Container(
-          width: 44,
-          height: 44,
-          decoration: BoxDecoration(
-            color: gold ? VipColors.goldFill(0.12) : Colors.transparent,
-            borderRadius: BorderRadius.circular(22),
-            border: Border.all(
-              color: gold ? VipColors.goldA(0.35) : VipColors.borderStrong,
-            ),
-          ),
-          alignment: Alignment.center,
-          child: Text(
-            glyph,
-            style: body(
-              size: 20,
-              weight: FontWeight.w700,
-              color: gold ? VipColors.goldAccent : VipColors.textPrimary,
-            ),
+        child: Text(
+          label,
+          style: body(
+            size: 12,
+            weight: FontWeight.w800,
+            color: VipColors.goldAccent,
           ),
         ),
       ),
     );
   }
+}
+
+/// Why sending failed, in the app's language: a fixed code the server sends
+/// in `errors` is said here; otherwise its own reason, else a general line.
+String carRequestSendError(AppLocalizations l, Object e) {
+  if (e is! ApiException) return l.carReqErrSend;
+  for (final code in e.codes) {
+    final known = switch (code) {
+      'OpenRequestExists' => l.carReqErrOpenExists,
+      'StartAtInPast' => l.carReqErrStartPast,
+      'InvalidDestinationMapUrl' => l.carReqErrMapsInvalid,
+      'DestinationTooLong' => l.carReqErrDestinationLong,
+      'GuestNotesTooLong' => l.carReqErrNotesLong,
+      _ => null,
+    };
+    if (known != null) return known;
+  }
+  return e.message.isNotEmpty ? e.message : l.carReqErrSend;
 }

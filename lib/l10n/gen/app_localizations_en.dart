@@ -43,6 +43,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeGuestOfHonour => 'Guest of Honour · VIP';
 
   @override
+  String get homeConferenceGuest => 'Conference Guest';
+
+  @override
   String get homeYourDay => 'Your Day';
 
   @override
@@ -93,6 +96,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homeCarWaiting => 'Waiting for you';
+
+  @override
+  String get homeRequestCar => 'Request a car';
 
   @override
   String get homeMyTrip => 'My Trip';
@@ -1346,41 +1352,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get carReqWhereTo => 'Where to?';
 
   @override
-  String get carReqPlaceVenue => 'Conference venue';
-
-  @override
-  String get carReqPlaceBookFair => 'Book Fair';
-
-  @override
-  String get carReqPlaceAirport => 'Airport';
-
-  @override
-  String get carReqWhen => 'When?';
-
-  @override
-  String get carReqNow => 'Now';
-
-  @override
-  String get carReqMinutes => 'min';
-
-  @override
-  String get carReqHour => 'hour';
-
-  @override
-  String get carReqLater => 'Later';
-
-  @override
-  String get carReqCompanions => 'Companions';
-
-  @override
-  String carReqCompanionsExtra(String count) {
-    return 'Besides you: $count';
-  }
-
-  @override
-  String get carReqNotes => 'Notes for the driver (optional)';
-
-  @override
   String get carReqInfo =>
       'Operations will review your request, assign the nearest available car and notify you of the details.';
 
@@ -1391,21 +1362,70 @@ class AppLocalizationsEn extends AppLocalizations {
   String get carReqConfirm => 'Confirm request';
 
   @override
-  String get carReqFrom => 'From';
+  String get carReqDestination => 'Destination';
 
   @override
-  String get carReqTo => 'To';
+  String get carReqDestinationHint => 'e.g. Al Masa Hotel · Main entrance';
 
   @override
-  String get carReqVenueGate => 'Conference venue · VIP gate';
+  String get carReqMapsLink => 'Google Maps link to the destination';
 
   @override
-  String carReqHotelEntrance(String hotel) {
-    return '$hotel · Main entrance';
-  }
+  String get carReqPaste => 'Paste';
 
   @override
-  String get carReqYou => 'You';
+  String get carReqDate => 'Date';
+
+  @override
+  String get carReqDateToday => 'Today';
+
+  @override
+  String get carReqStart => 'Start time';
+
+  @override
+  String get carReqEnd => 'End time';
+
+  @override
+  String get carReqChoose => 'Choose';
+
+  @override
+  String get carReqOptional => 'Optional';
+
+  @override
+  String get carReqNotesLabel => 'Notes';
+
+  @override
+  String get carReqNotesHint => 'Anything that helps the operations room';
+
+  @override
+  String get carReqCairoTime => 'All times are Cairo time.';
+
+  @override
+  String get carReqErrDestination => 'Enter the destination.';
+
+  @override
+  String get carReqErrMapsRequired => 'Add the Google Maps link.';
+
+  @override
+  String get carReqErrMapsInvalid => 'This isn\'t a Google Maps link.';
+
+  @override
+  String get carReqErrDatePast => 'The date can\'t be in the past.';
+
+  @override
+  String get carReqErrStartRequired => 'Choose a start time.';
+
+  @override
+  String get carReqErrStartPast =>
+      'That start time has passed. Choose a later one.';
+
+  @override
+  String get carReqErrEndBeforeStart =>
+      'The end time must be after the start time.';
+
+  @override
+  String get carReqErrSend =>
+      'The request could not be sent. Please try again.';
 
   @override
   String get reqSentTitle => 'Car request';
@@ -1427,12 +1447,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reqSentRequestNo => 'Request no.';
 
   @override
-  String get reqSentNow => 'Now';
-
-  @override
-  String get reqSentOneCompanion => '+ 1 companion';
-
-  @override
   String get reqSentStepReview => 'Review';
 
   @override
@@ -1448,65 +1462,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get myReqTitle => 'My requests';
 
   @override
-  String get myReqPast => 'Past requests';
-
-  @override
-  String myReqFromVenue(String hotel) {
-    return 'From the conference venue to $hotel';
-  }
-
-  @override
-  String myReqFromAirport(String hotel) {
-    return 'From the airport to $hotel';
-  }
-
-  @override
-  String get myReqPast1When => 'Today · 08:45 AM';
-
-  @override
-  String get myReqPast2When => 'Sun, 24 Jan · 15:20';
-
-  @override
-  String myReqCompletedToast(String no) {
-    return 'Request $no completed';
-  }
-
-  @override
   String get myReqNewCar => 'New car request';
-
-  @override
-  String get myReqStatTotal => 'Total requests';
-
-  @override
-  String get myReqStatActive => 'Active now';
-
-  @override
-  String get myReqStatDone => 'Completed';
 
   @override
   String myReqActiveNo(String no) {
     return 'Request no. $no';
   }
-
-  @override
-  String get myReqOnTheWay => 'On its way to you';
-
-  @override
-  String myReqLastUpdate(String time) {
-    return 'Last update $time · manually by operations';
-  }
-
-  @override
-  String get myReqStepAssigned => 'Assigned';
-
-  @override
-  String get myReqStepOnWay => 'On the way';
-
-  @override
-  String get myReqStepArrived => 'Arrived';
-
-  @override
-  String get myReqDone => 'Completed';
 
   @override
   String get myCarSection => 'Your assigned car';
@@ -1687,4 +1648,130 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get bioFailed =>
       'We could not confirm your identity. Try again or use your password.';
+
+  @override
+  String get myReqFilterAll => 'All';
+
+  @override
+  String get myReqEmpty =>
+      'No requests yet. Request a car and it will show here.';
+
+  @override
+  String get myReqEmptyFiltered => 'No requests with this status.';
+
+  @override
+  String get myReqLoadFailed => 'Could not load your requests.';
+
+  @override
+  String get myReqRetry => 'Try again';
+
+  @override
+  String get reqStatusPending => 'Pending';
+
+  @override
+  String get reqStatusUnderReview => 'Under review';
+
+  @override
+  String get reqStatusApproved => 'Approved';
+
+  @override
+  String get reqStatusRejected => 'Rejected';
+
+  @override
+  String get reqStatusClosed => 'Closed';
+
+  @override
+  String get reqStatusCancelled => 'Cancelled';
+
+  @override
+  String get reqDetWhen => 'Trip time';
+
+  @override
+  String get reqDetOpenMap => 'Open in Google Maps';
+
+  @override
+  String get reqDetMapFailed => 'Could not open the link.';
+
+  @override
+  String get reqDetRejectReason => 'Reason for rejection';
+
+  @override
+  String get reqDetNoReason => 'The operations room gave no reason.';
+
+  @override
+  String get reqDetOpsReply => 'Operations room reply';
+
+  @override
+  String get reqDetEta => 'Car expected at';
+
+  @override
+  String get reqDetCar => 'Car';
+
+  @override
+  String get reqDetPlate => 'Plate';
+
+  @override
+  String get reqDetDriver => 'Driver';
+
+  @override
+  String get reqDetFinal => 'This request has ended and can\'t be changed.';
+
+  @override
+  String get reqDetCancel => 'Cancel request';
+
+  @override
+  String get reqDetCancelling => 'Cancelling…';
+
+  @override
+  String get reqDetCancelTitle => 'Cancel this request?';
+
+  @override
+  String get reqDetCancelBody =>
+      'The operations room will no longer handle it.';
+
+  @override
+  String get reqDetCancelKeep => 'Keep it';
+
+  @override
+  String get reqDetCancelConfirm => 'Yes, cancel';
+
+  @override
+  String get reqDetCancelled => 'Request cancelled.';
+
+  @override
+  String get reqDetCancelFailed =>
+      'The request could not be cancelled. Please try again.';
+
+  @override
+  String get sessionEnded => 'Your session has ended. Please sign in again.';
+
+  @override
+  String get homeYourCar => 'Your car';
+
+  @override
+  String homeCarArrives(String time) {
+    return 'Arrives $time';
+  }
+
+  @override
+  String get homeCallDriver => 'Call the driver';
+
+  @override
+  String get homeRideDetails => 'Request details';
+
+  @override
+  String get myReqOneOpen =>
+      'You have an open car request. You can ask for a new car once it is closed or cancelled.';
+
+  @override
+  String get carReqErrOpenExists =>
+      'You already have an open car request. You can ask for a new car once it is closed or cancelled.';
+
+  @override
+  String get carReqErrDestinationLong =>
+      'The destination is too long. Keep it to 500 characters or fewer.';
+
+  @override
+  String get carReqErrNotesLong =>
+      'The notes are too long. Please shorten them.';
 }

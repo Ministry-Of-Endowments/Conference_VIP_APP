@@ -11,10 +11,14 @@ import 'session.dart';
 
 /// A failed call, with a message that can be shown to the guest.
 class ApiException implements Exception {
-  ApiException(this.message, {this.statusCode});
+  ApiException(this.message, {this.statusCode, this.codes = const []});
 
   final String message;
   final int? statusCode;
+
+  /// Fixed codes the server puts in `errors` beside its Arabic reason, for
+  /// example `OpenRequestExists`, so the app can say it in either language.
+  final List<String> codes;
 
   @override
   String toString() => 'ApiException($statusCode): $message';
@@ -30,11 +34,23 @@ class ApiClient {
   static final _http = http.Client();
   static const _timeout = Duration(seconds: 15);
 
-  static Uri _uri(String path) => Uri.parse('${ApiConfig.baseUrl}$path');
+  /// A server path, or a full link on the same server. A link to another
+  /// host is refused, so the guest's token never leaves this server.
+  static Uri _uri(String path) {
+    final base = Uri.parse(ApiConfig.baseUrl);
+    if (!path.startsWith('http://') && !path.startsWith('https://')) {
+      return Uri.parse('${ApiConfig.baseUrl}$path');
+    }
+    final uri = Uri.parse(path);
+    if (uri.origin != base.origin) {
+      throw ApiException('', statusCode: 0);
+    }
+    return uri;
+  }
 
-  /// `POST /api/auth/login`, then `GET /api/auth/me` and
-  /// `GET /api/vip-guests/me`. Fills [Session] only when all three succeed
-  /// and the account is a VIP guest.
+  /// `POST /api/auth/login`, then `GET /api/auth/me` and the guest's own
+  /// profile (`/api/vip-guests/me` or `/api/guests/me`). Fills [Session] only
+  /// when all three succeed and the account is a VIP or a regular guest.
   static Future<void> signIn(String login, String password) async {
     final tokens = await _send(
       'POST',
@@ -62,21 +78,66 @@ class ApiClient {
     try {
       final me = await get('/api/auth/me');
       final roles = ((me['roles'] as List?) ?? const []).cast<String>();
-      if (!roles.contains('VipGuest')) {
+      final String profilePath;
+      if (roles.contains(Session.vipRole)) {
+        profilePath = '/api/vip-guests/me';
+      } else if (roles.contains(Session.guestRole)) {
+        profilePath = '/api/guests/me';
+      } else {
         throw ApiException(
           tr(
-            'هذا التطبيق مخصص لضيوف كبار الزوار.',
-            'This app is for VIP guests only.',
+            'هذا التطبيق مخصص لضيوف المؤتمر.',
+            'This app is for conference guests only.',
           ),
         );
       }
       Session.roles = roles;
-      Session.profile = GuestProfile.fromJson(await get('/api/vip-guests/me'));
+      final json = await get(profilePath);
+      Session.profile = GuestProfile.fromJson(json);
+      Session.profileJson = jsonEncode(json);
     } catch (_) {
       Session.clear();
       rethrow;
     }
     unawaited(_loadPhoto());
+    unawaited(_loadDriverPhoto());
+  }
+
+  /// Loads the assigned driver's photo into [Session.driverPhoto], when the
+  /// guest details carry one. A missing or failed photo leaves the initial.
+  static Future<void> _loadDriverPhoto() async {
+    final p = Session.profile;
+    final url = p?.assignedCar?.driverPhotoUrl;
+    if (url == null) return;
+    try {
+      final bytes = await getBytes(url);
+      if (Session.profile == p && bytes.isNotEmpty) {
+        Session.driverPhoto.value = bytes;
+      }
+    } catch (_) {
+      // Keep the initial.
+    }
+  }
+
+  /// Loads the signed-in guest's profile again, so a car or driver the
+  /// operations room changed shows without signing in again. Returns
+  /// whether anything changed; then [Session.changes] moves.
+  ///
+  /// If the server has ended the session (account disabled, guest
+  /// apologised), the refresh fails and [Session.ended] moves instead.
+  static Future<bool> reloadProfile() async {
+    if (!Session.isSignedIn) return false;
+    final json = await get(
+      Session.isVip ? '/api/vip-guests/me' : '/api/guests/me',
+    );
+    final raw = jsonEncode(json);
+    if (!Session.isSignedIn || raw == Session.profileJson) return false;
+    Session.profile = GuestProfile.fromJson(json);
+    Session.profileJson = raw;
+    Session.driverPhoto.value = null;
+    unawaited(_loadDriverPhoto());
+    Session.changes.value++;
+    return true;
   }
 
   /// Loads the VIP protocol photo, or else the account photo, into
@@ -129,7 +190,7 @@ class ApiClient {
         .timeout(_timeout);
     var res = await fetch();
     if (res.statusCode == 401 && Session.refreshToken != null) {
-      await _refresh();
+      await _refreshOrEnd();
       res = await fetch();
     }
     if (res.statusCode < 200 || res.statusCode >= 300) {
@@ -144,8 +205,45 @@ class ApiClient {
       return await _send('GET', path, auth: true);
     } on ApiException catch (e) {
       if (e.statusCode != 401 || Session.refreshToken == null) rethrow;
-      await _refresh();
+      await _refreshOrEnd();
       return _send('GET', path, auth: true);
+    }
+  }
+
+  /// Authorized POST. On 401 it refreshes the access token once and retries.
+  static Future<Map<String, dynamic>> post(
+    String path, [
+    Map<String, dynamic> body = const {},
+  ]) async {
+    try {
+      return await _send('POST', path, body: body, auth: true);
+    } on ApiException catch (e) {
+      if (e.statusCode != 401 || Session.refreshToken == null) rethrow;
+      await _refreshOrEnd();
+      return _send('POST', path, body: body, auth: true);
+    }
+  }
+
+  /// Refreshes the access token for a signed-in guest. When the server
+  /// refuses (the account was disabled, the guest apologised, the password
+  /// was reset), the session is over: it is cleared and [Session.ended]
+  /// moves, so the app returns to the sign-in screen.
+  static Future<void> _refreshOrEnd() async {
+    try {
+      await _refresh();
+    } on ApiException catch (e) {
+      if (e.statusCode == 401 && Session.isSignedIn) {
+        Session.clear();
+        Session.ended.value++;
+        throw ApiException(
+          tr(
+            'انتهت جلستكم. سجّلوا الدخول مرة أخرى.',
+            'Your session has ended. Please sign in again.',
+          ),
+          statusCode: 401,
+        );
+      }
+      rethrow;
     }
   }
 
@@ -217,32 +315,53 @@ class ApiClient {
       }
     }
     final status = (json['status'] ?? json['Status'])?.toString();
-    final message = (json['message'] ?? json['Message'])?.toString();
+    // A business error puts its reason in `errors` and a general line in
+    // `message` ("فشل إنشاء طلب السيارة."): the reason says more. `errors`
+    // may also hold fixed codes such as `OpenRequestExists`; they are kept
+    // apart and never shown as they are.
+    final errors = json['errors'] ?? json['Errors'];
+    final entries = errors is List
+        ? errors
+              .map((e) => e?.toString().trim() ?? '')
+              .where((e) => e.isNotEmpty)
+        : const <String>[];
+    final codes = entries.where(_isErrorCode).toList();
+    final reason = entries.where((e) => !_isErrorCode(e)).firstOrNull;
+    final message = reason ?? (json['message'] ?? json['Message'])?.toString();
 
     if (res.statusCode >= 200 && res.statusCode < 300 && status != 'error') {
       final data = json['data'] ?? json['Data'];
       return data is Map<String, dynamic> ? data : const {};
     }
-    throw ApiException(switch (res.statusCode) {
-      429 => tr(
-        'محاولات دخول كثيرة. انتظروا دقيقة ثم حاولوا مرة أخرى.',
-        'Too many sign-in attempts. Wait a minute and try again.',
-      ),
-      503 => tr(
-        'الخدمة غير متاحة الآن. حاولوا بعد قليل.',
-        'The service is unavailable. Please try again shortly.',
-      ),
-      >= 500 => tr(
-        'حدث خطأ في الخادم. حاولوا بعد قليل.',
-        'Something went wrong on the server. Please try again shortly.',
-      ),
-      // The server writes its messages in Arabic, so they are shown only in Arabic.
-      _ when AppLocale.isAr && message != null && message.isNotEmpty => message,
-      401 => tr(
-        'بيانات الدخول أو كلمة المرور غير صحيحة.',
-        'The username or password is incorrect.',
-      ),
-      _ => tr('تعذّر إتمام الطلب.', 'The request could not be completed.'),
-    }, statusCode: res.statusCode);
+    throw ApiException(
+      switch (res.statusCode) {
+        429 => tr(
+          'محاولات دخول كثيرة. انتظروا دقيقة ثم حاولوا مرة أخرى.',
+          'Too many sign-in attempts. Wait a minute and try again.',
+        ),
+        503 => tr(
+          'الخدمة غير متاحة الآن. حاولوا بعد قليل.',
+          'The service is unavailable. Please try again shortly.',
+        ),
+        >= 500 => tr(
+          'حدث خطأ في الخادم. حاولوا بعد قليل.',
+          'Something went wrong on the server. Please try again shortly.',
+        ),
+        // The server writes its messages in Arabic, so they are shown only in Arabic.
+        _ when AppLocale.isAr && message != null && message.isNotEmpty =>
+          message,
+        401 => tr(
+          'بيانات الدخول أو كلمة المرور غير صحيحة.',
+          'The username or password is incorrect.',
+        ),
+        _ => tr('تعذّر إتمام الطلب.', 'The request could not be completed.'),
+      },
+      statusCode: res.statusCode,
+      codes: codes,
+    );
   }
+
+  /// A code is one word in Latin letters, like `StartAtInPast`; a reason is
+  /// a sentence.
+  static bool _isErrorCode(String s) => RegExp(r'^[A-Z][A-Za-z]+$').hasMatch(s);
 }

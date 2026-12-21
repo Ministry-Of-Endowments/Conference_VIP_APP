@@ -2,9 +2,12 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../api/api_client.dart';
+import '../api/car_requests.dart';
 import '../app/biometric_prompt.dart';
 import '../app/glass.dart';
 import '../app/locale.dart';
+import '../app/session_refresh.dart';
 import '../app/theme.dart';
 import '../app/widgets.dart';
 import 'home_screen.dart';
@@ -20,12 +23,30 @@ class VipShell extends StatefulWidget {
   State<VipShell> createState() => _VipShellState();
 }
 
-class _VipShellState extends State<VipShell> {
+class _VipShellState extends State<VipShell> with WidgetsBindingObserver {
   int _index = 0;
+
+  /// When the profile was last loaded; returning to the app reloads it if
+  /// this is older than [_reloadAfter].
+  DateTime _loadedAt = DateTime.now();
+  static const _reloadAfter = Duration(seconds: 30);
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state != AppLifecycleState.resumed) return;
+    final now = DateTime.now();
+    if (now.difference(_loadedAt) < _reloadAfter) return;
+    _loadedAt = now;
+    // A changed car or driver shows; an ended session goes to sign-in.
+    ApiClient.reloadProfile().catchError((_) => false);
+    // Approved, closed or changed car requests show on the home card.
+    CarRequestService.changes.value++;
+  }
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     // The shell opens right after a sign-in: let it fade in, then offer the
     // fingerprint (only the first time).
     _offer = Timer(const Duration(milliseconds: 900), () {
@@ -37,6 +58,7 @@ class _VipShellState extends State<VipShell> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _offer.cancel();
     super.dispose();
   }
@@ -54,14 +76,16 @@ class _VipShellState extends State<VipShell> {
       // In glass mode the pages run on under the bar, so it has something to
       // show through.
       extendBody: AppGlass.enabled,
-      body: IndexedStack(
-        index: _index,
-        children: const [
-          HomeScreen(),
-          ProgramScreen(showBack: false),
-          LibraryScreen(showBack: false),
-          AccountScreen(showBack: false),
-        ],
+      body: SessionRebuild(
+        child: IndexedStack(
+          index: _index,
+          children: const [
+            HomeScreen(),
+            ProgramScreen(showBack: false),
+            LibraryScreen(showBack: false),
+            AccountScreen(showBack: false),
+          ],
+        ),
       ),
       bottomNavigationBar: SafeArea(
         top: false,

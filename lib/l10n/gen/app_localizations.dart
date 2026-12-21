@@ -164,6 +164,12 @@ abstract class AppLocalizations {
   /// **'Guest of Honour · VIP'**
   String get homeGuestOfHonour;
 
+  /// No description provided for @homeConferenceGuest.
+  ///
+  /// In en, this message translates to:
+  /// **'Conference Guest'**
+  String get homeConferenceGuest;
+
   /// No description provided for @homeYourDay.
   ///
   /// In en, this message translates to:
@@ -265,6 +271,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Waiting for you'**
   String get homeCarWaiting;
+
+  /// No description provided for @homeRequestCar.
+  ///
+  /// In en, this message translates to:
+  /// **'Request a car'**
+  String get homeRequestCar;
 
   /// No description provided for @homeMyTrip.
   ///
@@ -2516,72 +2528,6 @@ abstract class AppLocalizations {
   /// **'Where to?'**
   String get carReqWhereTo;
 
-  /// No description provided for @carReqPlaceVenue.
-  ///
-  /// In en, this message translates to:
-  /// **'Conference venue'**
-  String get carReqPlaceVenue;
-
-  /// No description provided for @carReqPlaceBookFair.
-  ///
-  /// In en, this message translates to:
-  /// **'Book Fair'**
-  String get carReqPlaceBookFair;
-
-  /// No description provided for @carReqPlaceAirport.
-  ///
-  /// In en, this message translates to:
-  /// **'Airport'**
-  String get carReqPlaceAirport;
-
-  /// No description provided for @carReqWhen.
-  ///
-  /// In en, this message translates to:
-  /// **'When?'**
-  String get carReqWhen;
-
-  /// No description provided for @carReqNow.
-  ///
-  /// In en, this message translates to:
-  /// **'Now'**
-  String get carReqNow;
-
-  /// No description provided for @carReqMinutes.
-  ///
-  /// In en, this message translates to:
-  /// **'min'**
-  String get carReqMinutes;
-
-  /// No description provided for @carReqHour.
-  ///
-  /// In en, this message translates to:
-  /// **'hour'**
-  String get carReqHour;
-
-  /// No description provided for @carReqLater.
-  ///
-  /// In en, this message translates to:
-  /// **'Later'**
-  String get carReqLater;
-
-  /// No description provided for @carReqCompanions.
-  ///
-  /// In en, this message translates to:
-  /// **'Companions'**
-  String get carReqCompanions;
-
-  /// No description provided for @carReqCompanionsExtra.
-  ///
-  /// In en, this message translates to:
-  /// **'Besides you: {count}'**
-  String carReqCompanionsExtra(String count);
-
-  /// No description provided for @carReqNotes.
-  ///
-  /// In en, this message translates to:
-  /// **'Notes for the driver (optional)'**
-  String get carReqNotes;
-
   /// No description provided for @carReqInfo.
   ///
   /// In en, this message translates to:
@@ -2600,35 +2546,131 @@ abstract class AppLocalizations {
   /// **'Confirm request'**
   String get carReqConfirm;
 
-  /// No description provided for @carReqFrom.
+  /// No description provided for @carReqDestination.
   ///
   /// In en, this message translates to:
-  /// **'From'**
-  String get carReqFrom;
+  /// **'Destination'**
+  String get carReqDestination;
 
-  /// No description provided for @carReqTo.
+  /// No description provided for @carReqDestinationHint.
   ///
   /// In en, this message translates to:
-  /// **'To'**
-  String get carReqTo;
+  /// **'e.g. Al Masa Hotel · Main entrance'**
+  String get carReqDestinationHint;
 
-  /// No description provided for @carReqVenueGate.
+  /// No description provided for @carReqMapsLink.
   ///
   /// In en, this message translates to:
-  /// **'Conference venue · VIP gate'**
-  String get carReqVenueGate;
+  /// **'Google Maps link to the destination'**
+  String get carReqMapsLink;
 
-  /// No description provided for @carReqHotelEntrance.
+  /// No description provided for @carReqPaste.
   ///
   /// In en, this message translates to:
-  /// **'{hotel} · Main entrance'**
-  String carReqHotelEntrance(String hotel);
+  /// **'Paste'**
+  String get carReqPaste;
 
-  /// No description provided for @carReqYou.
+  /// No description provided for @carReqDate.
   ///
   /// In en, this message translates to:
-  /// **'You'**
-  String get carReqYou;
+  /// **'Date'**
+  String get carReqDate;
+
+  /// No description provided for @carReqDateToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get carReqDateToday;
+
+  /// No description provided for @carReqStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start time'**
+  String get carReqStart;
+
+  /// No description provided for @carReqEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'End time'**
+  String get carReqEnd;
+
+  /// No description provided for @carReqChoose.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose'**
+  String get carReqChoose;
+
+  /// No description provided for @carReqOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional'**
+  String get carReqOptional;
+
+  /// No description provided for @carReqNotesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes'**
+  String get carReqNotesLabel;
+
+  /// No description provided for @carReqNotesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Anything that helps the operations room'**
+  String get carReqNotesHint;
+
+  /// No description provided for @carReqCairoTime.
+  ///
+  /// In en, this message translates to:
+  /// **'All times are Cairo time.'**
+  String get carReqCairoTime;
+
+  /// No description provided for @carReqErrDestination.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the destination.'**
+  String get carReqErrDestination;
+
+  /// No description provided for @carReqErrMapsRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Add the Google Maps link.'**
+  String get carReqErrMapsRequired;
+
+  /// No description provided for @carReqErrMapsInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'This isn\'t a Google Maps link.'**
+  String get carReqErrMapsInvalid;
+
+  /// No description provided for @carReqErrDatePast.
+  ///
+  /// In en, this message translates to:
+  /// **'The date can\'t be in the past.'**
+  String get carReqErrDatePast;
+
+  /// No description provided for @carReqErrStartRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a start time.'**
+  String get carReqErrStartRequired;
+
+  /// No description provided for @carReqErrStartPast.
+  ///
+  /// In en, this message translates to:
+  /// **'That start time has passed. Choose a later one.'**
+  String get carReqErrStartPast;
+
+  /// No description provided for @carReqErrEndBeforeStart.
+  ///
+  /// In en, this message translates to:
+  /// **'The end time must be after the start time.'**
+  String get carReqErrEndBeforeStart;
+
+  /// No description provided for @carReqErrSend.
+  ///
+  /// In en, this message translates to:
+  /// **'The request could not be sent. Please try again.'**
+  String get carReqErrSend;
 
   /// No description provided for @reqSentTitle.
   ///
@@ -2666,18 +2708,6 @@ abstract class AppLocalizations {
   /// **'Request no.'**
   String get reqSentRequestNo;
 
-  /// No description provided for @reqSentNow.
-  ///
-  /// In en, this message translates to:
-  /// **'Now'**
-  String get reqSentNow;
-
-  /// No description provided for @reqSentOneCompanion.
-  ///
-  /// In en, this message translates to:
-  /// **'+ 1 companion'**
-  String get reqSentOneCompanion;
-
   /// No description provided for @reqSentStepReview.
   ///
   /// In en, this message translates to:
@@ -2708,107 +2738,17 @@ abstract class AppLocalizations {
   /// **'My requests'**
   String get myReqTitle;
 
-  /// No description provided for @myReqPast.
-  ///
-  /// In en, this message translates to:
-  /// **'Past requests'**
-  String get myReqPast;
-
-  /// No description provided for @myReqFromVenue.
-  ///
-  /// In en, this message translates to:
-  /// **'From the conference venue to {hotel}'**
-  String myReqFromVenue(String hotel);
-
-  /// No description provided for @myReqFromAirport.
-  ///
-  /// In en, this message translates to:
-  /// **'From the airport to {hotel}'**
-  String myReqFromAirport(String hotel);
-
-  /// No description provided for @myReqPast1When.
-  ///
-  /// In en, this message translates to:
-  /// **'Today · 08:45 AM'**
-  String get myReqPast1When;
-
-  /// No description provided for @myReqPast2When.
-  ///
-  /// In en, this message translates to:
-  /// **'Sun, 24 Jan · 15:20'**
-  String get myReqPast2When;
-
-  /// No description provided for @myReqCompletedToast.
-  ///
-  /// In en, this message translates to:
-  /// **'Request {no} completed'**
-  String myReqCompletedToast(String no);
-
   /// No description provided for @myReqNewCar.
   ///
   /// In en, this message translates to:
   /// **'New car request'**
   String get myReqNewCar;
 
-  /// No description provided for @myReqStatTotal.
-  ///
-  /// In en, this message translates to:
-  /// **'Total requests'**
-  String get myReqStatTotal;
-
-  /// No description provided for @myReqStatActive.
-  ///
-  /// In en, this message translates to:
-  /// **'Active now'**
-  String get myReqStatActive;
-
-  /// No description provided for @myReqStatDone.
-  ///
-  /// In en, this message translates to:
-  /// **'Completed'**
-  String get myReqStatDone;
-
   /// No description provided for @myReqActiveNo.
   ///
   /// In en, this message translates to:
   /// **'Request no. {no}'**
   String myReqActiveNo(String no);
-
-  /// No description provided for @myReqOnTheWay.
-  ///
-  /// In en, this message translates to:
-  /// **'On its way to you'**
-  String get myReqOnTheWay;
-
-  /// No description provided for @myReqLastUpdate.
-  ///
-  /// In en, this message translates to:
-  /// **'Last update {time} · manually by operations'**
-  String myReqLastUpdate(String time);
-
-  /// No description provided for @myReqStepAssigned.
-  ///
-  /// In en, this message translates to:
-  /// **'Assigned'**
-  String get myReqStepAssigned;
-
-  /// No description provided for @myReqStepOnWay.
-  ///
-  /// In en, this message translates to:
-  /// **'On the way'**
-  String get myReqStepOnWay;
-
-  /// No description provided for @myReqStepArrived.
-  ///
-  /// In en, this message translates to:
-  /// **'Arrived'**
-  String get myReqStepArrived;
-
-  /// No description provided for @myReqDone.
-  ///
-  /// In en, this message translates to:
-  /// **'Completed'**
-  String get myReqDone;
 
   /// No description provided for @myCarSection.
   ///
@@ -3103,6 +3043,240 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'We could not confirm your identity. Try again or use your password.'**
   String get bioFailed;
+
+  /// No description provided for @myReqFilterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get myReqFilterAll;
+
+  /// No description provided for @myReqEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No requests yet. Request a car and it will show here.'**
+  String get myReqEmpty;
+
+  /// No description provided for @myReqEmptyFiltered.
+  ///
+  /// In en, this message translates to:
+  /// **'No requests with this status.'**
+  String get myReqEmptyFiltered;
+
+  /// No description provided for @myReqLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load your requests.'**
+  String get myReqLoadFailed;
+
+  /// No description provided for @myReqRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get myReqRetry;
+
+  /// No description provided for @reqStatusPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get reqStatusPending;
+
+  /// No description provided for @reqStatusUnderReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Under review'**
+  String get reqStatusUnderReview;
+
+  /// No description provided for @reqStatusApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'Approved'**
+  String get reqStatusApproved;
+
+  /// No description provided for @reqStatusRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejected'**
+  String get reqStatusRejected;
+
+  /// No description provided for @reqStatusClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'Closed'**
+  String get reqStatusClosed;
+
+  /// No description provided for @reqStatusCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get reqStatusCancelled;
+
+  /// No description provided for @reqDetWhen.
+  ///
+  /// In en, this message translates to:
+  /// **'Trip time'**
+  String get reqDetWhen;
+
+  /// No description provided for @reqDetOpenMap.
+  ///
+  /// In en, this message translates to:
+  /// **'Open in Google Maps'**
+  String get reqDetOpenMap;
+
+  /// No description provided for @reqDetMapFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open the link.'**
+  String get reqDetMapFailed;
+
+  /// No description provided for @reqDetRejectReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason for rejection'**
+  String get reqDetRejectReason;
+
+  /// No description provided for @reqDetNoReason.
+  ///
+  /// In en, this message translates to:
+  /// **'The operations room gave no reason.'**
+  String get reqDetNoReason;
+
+  /// No description provided for @reqDetOpsReply.
+  ///
+  /// In en, this message translates to:
+  /// **'Operations room reply'**
+  String get reqDetOpsReply;
+
+  /// No description provided for @reqDetEta.
+  ///
+  /// In en, this message translates to:
+  /// **'Car expected at'**
+  String get reqDetEta;
+
+  /// No description provided for @reqDetCar.
+  ///
+  /// In en, this message translates to:
+  /// **'Car'**
+  String get reqDetCar;
+
+  /// No description provided for @reqDetPlate.
+  ///
+  /// In en, this message translates to:
+  /// **'Plate'**
+  String get reqDetPlate;
+
+  /// No description provided for @reqDetDriver.
+  ///
+  /// In en, this message translates to:
+  /// **'Driver'**
+  String get reqDetDriver;
+
+  /// No description provided for @reqDetFinal.
+  ///
+  /// In en, this message translates to:
+  /// **'This request has ended and can\'t be changed.'**
+  String get reqDetFinal;
+
+  /// No description provided for @reqDetCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel request'**
+  String get reqDetCancel;
+
+  /// No description provided for @reqDetCancelling.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelling…'**
+  String get reqDetCancelling;
+
+  /// No description provided for @reqDetCancelTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel this request?'**
+  String get reqDetCancelTitle;
+
+  /// No description provided for @reqDetCancelBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The operations room will no longer handle it.'**
+  String get reqDetCancelBody;
+
+  /// No description provided for @reqDetCancelKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep it'**
+  String get reqDetCancelKeep;
+
+  /// No description provided for @reqDetCancelConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, cancel'**
+  String get reqDetCancelConfirm;
+
+  /// No description provided for @reqDetCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Request cancelled.'**
+  String get reqDetCancelled;
+
+  /// No description provided for @reqDetCancelFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The request could not be cancelled. Please try again.'**
+  String get reqDetCancelFailed;
+
+  /// No description provided for @sessionEnded.
+  ///
+  /// In en, this message translates to:
+  /// **'Your session has ended. Please sign in again.'**
+  String get sessionEnded;
+
+  /// No description provided for @homeYourCar.
+  ///
+  /// In en, this message translates to:
+  /// **'Your car'**
+  String get homeYourCar;
+
+  /// No description provided for @homeCarArrives.
+  ///
+  /// In en, this message translates to:
+  /// **'Arrives {time}'**
+  String homeCarArrives(String time);
+
+  /// No description provided for @homeCallDriver.
+  ///
+  /// In en, this message translates to:
+  /// **'Call the driver'**
+  String get homeCallDriver;
+
+  /// No description provided for @homeRideDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Request details'**
+  String get homeRideDetails;
+
+  /// No description provided for @myReqOneOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'You have an open car request. You can ask for a new car once it is closed or cancelled.'**
+  String get myReqOneOpen;
+
+  /// No description provided for @carReqErrOpenExists.
+  ///
+  /// In en, this message translates to:
+  /// **'You already have an open car request. You can ask for a new car once it is closed or cancelled.'**
+  String get carReqErrOpenExists;
+
+  /// No description provided for @carReqErrDestinationLong.
+  ///
+  /// In en, this message translates to:
+  /// **'The destination is too long. Keep it to 500 characters or fewer.'**
+  String get carReqErrDestinationLong;
+
+  /// No description provided for @carReqErrNotesLong.
+  ///
+  /// In en, this message translates to:
+  /// **'The notes are too long. Please shorten them.'**
+  String get carReqErrNotesLong;
 }
 
 class _AppLocalizationsDelegate

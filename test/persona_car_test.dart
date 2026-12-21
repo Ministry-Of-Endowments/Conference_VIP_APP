@@ -51,6 +51,17 @@ void main() {
     expect(p.userPhotoDownloadUrl, isNull);
     expect(p.assignedCar?.driverPhone, '+201000000003');
     expect(p.assignedCar?.statusCode, 'AssignedToVipGuest');
+    expect(p.assignedCar?.driverPhotoUrl, isNull);
+  });
+
+  test('reads the driver photo link when the API sends one', () {
+    final json = Map<String, dynamic>.from(_me);
+    json['assignedCar'] = {
+      ...(_me['assignedCar'] as Map<String, dynamic>),
+      'driverPhotoDownloadUrl': '/api/users/10/photo',
+    };
+    final p = GuestProfile.fromJson(json);
+    expect(p.assignedCar?.driverPhotoUrl, '/api/users/10/photo');
   });
 
   test('shows the car and driver in Arabic', () {
@@ -60,7 +71,7 @@ void main() {
     expect(Persona.driver, 'سائق تجريبي');
     expect(Persona.driverInitial, 'س');
     expect(Persona.plate, 'أ ب ج ١٢٣٤');
-    expect(Persona.carModel, 'تويوتا Camry · أسود');
+    expect(Persona.carModel, 'تويوتا Camry · سيدان · أسود');
   });
 
   test('shows the car and driver in English', () {
@@ -69,7 +80,7 @@ void main() {
     expect(Persona.driver, 'Demo Driver');
     expect(Persona.driverInitial, 'D');
     expect(Persona.plate, '\u2067أ ب ج\u2069 1234');
-    expect(Persona.carModel, 'Toyota Camry · Black');
+    expect(Persona.carModel, 'Toyota Camry · Sedan · Black');
   });
 
   test('falls back to the Arabic driver name without an English one', () {

@@ -6,7 +6,7 @@ import '../app/locale.dart';
 import '../app/persona.dart';
 import '../app/theme.dart';
 import '../app/widgets.dart';
-import 'car_request_screen.dart';
+import 'car_entry.dart';
 import 'ticket_screen.dart';
 
 /// Figma "04 · تفاصيل الجلسة · غامق".
@@ -98,11 +98,13 @@ class SessionDetailsScreen extends StatelessWidget {
                                 const SizedBox(width: 12),
                                 Expanded(
                                   child: _OutlineButton(
-                                    label: context.l10n.sessionCarAfter,
+                                    label: Persona.isVip
+                                        ? context.l10n.myCarTitle
+                                        : context.l10n.sessionCarAfter,
                                     icon: 'a_car_acc',
-                                    onTap: () => Navigator.of(
-                                      context,
-                                    ).push(vipRoute(const CarRequestScreen())),
+                                    onTap: () =>
+                                        Navigator.of(context)
+                                            .push(vipRoute(carEntryScreen())),
                                   ),
                                 ),
                               ],

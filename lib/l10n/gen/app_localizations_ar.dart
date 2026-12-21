@@ -43,6 +43,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get homeGuestOfHonour => 'ضيف شرف · VIP';
 
   @override
+  String get homeConferenceGuest => 'ضيف المؤتمر';
+
+  @override
   String get homeYourDay => 'يومكم';
 
   @override
@@ -93,6 +96,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get homeCarWaiting => 'في انتظاركم';
+
+  @override
+  String get homeRequestCar => 'طلب سيارة';
 
   @override
   String get homeMyTrip => 'رحلتي';
@@ -1326,41 +1332,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get carReqWhereTo => 'إلى أين نأخذكم؟';
 
   @override
-  String get carReqPlaceVenue => 'مقر المؤتمر';
-
-  @override
-  String get carReqPlaceBookFair => 'معرض الكتاب';
-
-  @override
-  String get carReqPlaceAirport => 'المطار';
-
-  @override
-  String get carReqWhen => 'متى؟';
-
-  @override
-  String get carReqNow => 'الآن';
-
-  @override
-  String get carReqMinutes => 'دقيقة';
-
-  @override
-  String get carReqHour => 'ساعة';
-
-  @override
-  String get carReqLater => 'وقت آخر';
-
-  @override
-  String get carReqCompanions => 'المرافقون';
-
-  @override
-  String carReqCompanionsExtra(String count) {
-    return 'بالإضافة إليكم: $count';
-  }
-
-  @override
-  String get carReqNotes => 'ملاحظات للسائق (اختياري)';
-
-  @override
   String get carReqInfo =>
       'تراجع غرفة العمليات الطلب وتخصص أقرب سيارة متاحة، ويصلكم إشعار بالبيانات.';
 
@@ -1371,21 +1342,67 @@ class AppLocalizationsAr extends AppLocalizations {
   String get carReqConfirm => 'تأكيد الطلب';
 
   @override
-  String get carReqFrom => 'من';
+  String get carReqDestination => 'الوجهة';
 
   @override
-  String get carReqTo => 'إلى';
+  String get carReqDestinationHint => 'مثال: فندق الماسة · المدخل الرئيسي';
 
   @override
-  String get carReqVenueGate => 'مقر المؤتمر · بوابة كبار الزوار';
+  String get carReqMapsLink => 'رابط الوجهة على خرائط Google';
 
   @override
-  String carReqHotelEntrance(String hotel) {
-    return '$hotel · المدخل الرئيسي';
-  }
+  String get carReqPaste => 'لصق';
 
   @override
-  String get carReqYou => 'أنتم';
+  String get carReqDate => 'تاريخ الانتقال';
+
+  @override
+  String get carReqDateToday => 'اليوم';
+
+  @override
+  String get carReqStart => 'وقت البداية';
+
+  @override
+  String get carReqEnd => 'وقت النهاية';
+
+  @override
+  String get carReqChoose => 'اختيار';
+
+  @override
+  String get carReqOptional => 'اختياري';
+
+  @override
+  String get carReqNotesLabel => 'ملاحظات';
+
+  @override
+  String get carReqNotesHint => 'أي تفاصيل تساعد غرفة العمليات';
+
+  @override
+  String get carReqCairoTime => 'كل المواعيد بتوقيت القاهرة.';
+
+  @override
+  String get carReqErrDestination => 'اكتبوا الوجهة.';
+
+  @override
+  String get carReqErrMapsRequired => 'أضيفوا رابط الوجهة على خرائط Google.';
+
+  @override
+  String get carReqErrMapsInvalid => 'هذا ليس رابطًا من خرائط Google.';
+
+  @override
+  String get carReqErrDatePast => 'لا يكون التاريخ في الماضي.';
+
+  @override
+  String get carReqErrStartRequired => 'اختاروا وقت البداية.';
+
+  @override
+  String get carReqErrStartPast => 'وقت البداية مضى، اختاروا وقتًا لاحقًا.';
+
+  @override
+  String get carReqErrEndBeforeStart => 'يكون وقت النهاية بعد وقت البداية.';
+
+  @override
+  String get carReqErrSend => 'تعذّر إرسال الطلب. حاولوا مرة أخرى.';
 
   @override
   String get reqSentTitle => 'طلب سيارة';
@@ -1407,12 +1424,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get reqSentRequestNo => 'رقم الطلب';
 
   @override
-  String get reqSentNow => 'الآن';
-
-  @override
-  String get reqSentOneCompanion => '+ مرافق واحد';
-
-  @override
   String get reqSentStepReview => 'مراجعة الطلب';
 
   @override
@@ -1428,65 +1439,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get myReqTitle => 'طلباتي';
 
   @override
-  String get myReqPast => 'الطلبات السابقة';
-
-  @override
-  String myReqFromVenue(String hotel) {
-    return 'من مقر المؤتمر إلى $hotel';
-  }
-
-  @override
-  String myReqFromAirport(String hotel) {
-    return 'من المطار إلى $hotel';
-  }
-
-  @override
-  String get myReqPast1When => 'اليوم · ٠٨:٤٥ ص';
-
-  @override
-  String get myReqPast2When => 'الأحد ٢٤ يناير · ١٥:٢٠';
-
-  @override
-  String myReqCompletedToast(String no) {
-    return 'الطلب $no مكتمل';
-  }
-
-  @override
   String get myReqNewCar => 'طلب سيارة جديد';
-
-  @override
-  String get myReqStatTotal => 'إجمالي الطلبات';
-
-  @override
-  String get myReqStatActive => 'نشط الآن';
-
-  @override
-  String get myReqStatDone => 'مكتملة';
 
   @override
   String myReqActiveNo(String no) {
     return 'طلب رقم $no';
   }
-
-  @override
-  String get myReqOnTheWay => 'في الطريق إليكم';
-
-  @override
-  String myReqLastUpdate(String time) {
-    return 'آخر تحديث $time · يدويًا من غرفة العمليات';
-  }
-
-  @override
-  String get myReqStepAssigned => 'تم التخصيص';
-
-  @override
-  String get myReqStepOnWay => 'في الطريق';
-
-  @override
-  String get myReqStepArrived => 'وصلت';
-
-  @override
-  String get myReqDone => 'مكتمل';
 
   @override
   String get myCarSection => 'سيارتكم المخصصة';
@@ -1669,4 +1627,126 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get bioFailed =>
       'تعذّر التحقق من الهوية. حاولوا مرة أخرى أو استخدموا كلمة المرور.';
+
+  @override
+  String get myReqFilterAll => 'الكل';
+
+  @override
+  String get myReqEmpty => 'لا توجد طلبات بعد. اطلبوا سيارة وستظهر هنا.';
+
+  @override
+  String get myReqEmptyFiltered => 'لا توجد طلبات بهذه الحالة.';
+
+  @override
+  String get myReqLoadFailed => 'تعذّر تحميل الطلبات.';
+
+  @override
+  String get myReqRetry => 'حاولوا مرة أخرى';
+
+  @override
+  String get reqStatusPending => 'في الانتظار';
+
+  @override
+  String get reqStatusUnderReview => 'قيد المراجعة';
+
+  @override
+  String get reqStatusApproved => 'تمت الموافقة';
+
+  @override
+  String get reqStatusRejected => 'مرفوض';
+
+  @override
+  String get reqStatusClosed => 'مغلق';
+
+  @override
+  String get reqStatusCancelled => 'ملغي';
+
+  @override
+  String get reqDetWhen => 'موعد الانتقال';
+
+  @override
+  String get reqDetOpenMap => 'فتح في خرائط Google';
+
+  @override
+  String get reqDetMapFailed => 'تعذّر فتح الرابط.';
+
+  @override
+  String get reqDetRejectReason => 'سبب الرفض';
+
+  @override
+  String get reqDetNoReason => 'لم تذكر غرفة العمليات سببًا.';
+
+  @override
+  String get reqDetOpsReply => 'رد غرفة العمليات';
+
+  @override
+  String get reqDetEta => 'الوقت المتوقع لوصول السيارة';
+
+  @override
+  String get reqDetCar => 'السيارة';
+
+  @override
+  String get reqDetPlate => 'اللوحة';
+
+  @override
+  String get reqDetDriver => 'السائق';
+
+  @override
+  String get reqDetFinal => 'انتهى هذا الطلب ولا يمكن تعديله.';
+
+  @override
+  String get reqDetCancel => 'إلغاء الطلب';
+
+  @override
+  String get reqDetCancelling => 'جارٍ الإلغاء…';
+
+  @override
+  String get reqDetCancelTitle => 'إلغاء الطلب؟';
+
+  @override
+  String get reqDetCancelBody => 'لن تراجع غرفة العمليات هذا الطلب بعد إلغائه.';
+
+  @override
+  String get reqDetCancelKeep => 'تراجع';
+
+  @override
+  String get reqDetCancelConfirm => 'نعم، إلغاء';
+
+  @override
+  String get reqDetCancelled => 'تم إلغاء الطلب.';
+
+  @override
+  String get reqDetCancelFailed => 'تعذّر إلغاء الطلب. حاولوا مرة أخرى.';
+
+  @override
+  String get sessionEnded => 'انتهت جلستكم. سجّلوا الدخول مرة أخرى.';
+
+  @override
+  String get homeYourCar => 'سيارتك';
+
+  @override
+  String homeCarArrives(String time) {
+    return 'تصل $time';
+  }
+
+  @override
+  String get homeCallDriver => 'اتصال بالسائق';
+
+  @override
+  String get homeRideDetails => 'تفاصيل الطلب';
+
+  @override
+  String get myReqOneOpen =>
+      'لديكم طلب سيارة مفتوح. يمكنكم طلب سيارة جديدة بعد إغلاقه أو إلغائه.';
+
+  @override
+  String get carReqErrOpenExists =>
+      'لديكم طلب سيارة مفتوح بالفعل. يمكنكم طلب سيارة جديدة بعد إغلاقه أو إلغائه.';
+
+  @override
+  String get carReqErrDestinationLong =>
+      'الوجهة طويلة جدًا. اختصروها في ٥٠٠ حرف أو أقل.';
+
+  @override
+  String get carReqErrNotesLong => 'الملاحظات طويلة جدًا. اختصروها.';
 }

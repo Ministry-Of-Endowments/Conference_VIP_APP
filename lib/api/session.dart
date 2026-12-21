@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
-/// The signed-in VIP guest, as `GET /api/vip-guests/me` returns it.
+/// The signed-in guest, as `GET /api/vip-guests/me` (VIP) or
+/// `GET /api/guests/me` (regular foreign guest) returns it.
 @immutable
 class GuestProfile {
   const GuestProfile({
@@ -79,6 +80,7 @@ class AssignedCar {
     required this.driverNameAr,
     required this.driverNameEn,
     required this.driverPhone,
+    this.driverPhotoUrl,
   });
 
   factory AssignedCar.fromJson(Map<String, dynamic> j) {
@@ -100,6 +102,9 @@ class AssignedCar {
       driverNameAr: s('driverName'),
       driverNameEn: s('driverNameEn'),
       driverPhone: s('driverPhoneNumber'),
+      driverPhotoUrl: s('driverPhotoDownloadUrl').isEmpty
+          ? null
+          : s('driverPhotoDownloadUrl'),
     );
   }
 
@@ -119,6 +124,10 @@ class AssignedCar {
   final String driverNameAr;
   final String driverNameEn;
   final String driverPhone;
+
+  /// The driver's account photo, when the API sends
+  /// `driverPhotoDownloadUrl`. Null shows the driver's initial.
+  final String? driverPhotoUrl;
 }
 
 /// Tokens and profile for this run of the app. Kept in memory only: the
@@ -132,9 +141,34 @@ class Session {
   static List<String> roles = const [];
   static GuestProfile? profile;
 
+  /// The profile JSON as last loaded, to tell a real change from a reload
+  /// that brought the same data.
+  static String? profileJson;
+
+  /// Counts profile changes after sign-in (a new car or driver, for
+  /// example). Screens that show the profile rebuild when it moves.
+  static final changes = ValueNotifier<int>(0);
+
+  /// Counts sessions the server ended: the account was disabled, the guest
+  /// apologised, or the password was reset (Mini-SRS FR-GST-11, BR-GST-05).
+  /// The app root sends the guest back to the sign-in screen when it moves.
+  static final ended = ValueNotifier<int>(0);
+
+  /// Account roles for a VIP guest (minister or mufti, with a permanent car)
+  /// and for a regular foreign guest (who requests cars).
+  static const vipRole = 'VipGuest';
+  static const guestRole = 'Guest';
+
+  /// Whether the signed-in guest is a VIP. A regular guest gets the car
+  /// request screens instead of a permanent car.
+  static bool get isVip => roles.contains(vipRole);
+
   /// The guest's photo bytes: the VIP protocol photo, else the account
   /// photo, else null. Loaded after sign-in; screens listen to it.
   static final photo = ValueNotifier<Uint8List?>(null);
+
+  /// The assigned driver's photo bytes, or null to show the initial.
+  static final driverPhoto = ValueNotifier<Uint8List?>(null);
 
   static bool get isSignedIn => accessToken != null && profile != null;
 
@@ -143,6 +177,8 @@ class Session {
     refreshToken = null;
     roles = const [];
     profile = null;
+    profileJson = null;
     photo.value = null;
+    driverPhoto.value = null;
   }
 }

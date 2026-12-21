@@ -26,6 +26,10 @@ class Persona {
       ? '\u2067$v\u2069'
       : v;
   static String get username => _p?.userName ?? '';
+
+  /// VIP guests (ministers and muftis) have a permanent car and driver;
+  /// regular foreign guests request a car for each trip instead.
+  static bool get isVip => Session.isVip;
   static String get email => _p?.email ?? '';
 
   /// Shown left to right inside Arabic text.
@@ -128,7 +132,8 @@ class Persona {
     return '$letters ${localDigits(c.plateNumbers)}'.trim();
   }
 
-  /// For example «تويوتا Camry · أسود» or «Toyota Camry · Black».
+  /// Brand and model, type, then color: for example
+  /// «تويوتا Camry · سيدان · أسود» or «Toyota Camry · Sedan · Black».
   static String get carModel {
     final c = _car;
     if (c == null) return tr('لم تُخصَّص سيارة بعد', 'No car assigned yet');
@@ -138,7 +143,8 @@ class Persona {
       pick(c.brandAr, c.brandEn),
       c.model,
     ].where((v) => v.isNotEmpty).join(' ');
+    final type = pick(c.typeAr, c.typeEn);
     final color = pick(c.colorAr, c.colorEn);
-    return _iso([name, color].where((v) => v.isNotEmpty).join(' · '));
+    return _iso([name, type, color].where((v) => v.isNotEmpty).join(' · '));
   }
 }
