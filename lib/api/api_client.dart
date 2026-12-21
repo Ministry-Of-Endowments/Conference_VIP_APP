@@ -11,10 +11,14 @@ import 'session.dart';
 
 /// A failed call, with a message that can be shown to the guest.
 class ApiException implements Exception {
-  ApiException(this.message, {this.statusCode});
+  ApiException(this.message, {this.statusCode, this.codes = const []});
 
   final String message;
   final int? statusCode;
+
+  /// Fixed codes the server puts in `errors` beside its Arabic reason, for
+  /// example `OpenRequestExists`, so the app can say it in either language.
+  final List<String> codes;
 
   @override
   String toString() => 'ApiException($statusCode): $message';
@@ -30,7 +34,19 @@ class ApiClient {
   static final _http = http.Client();
   static const _timeout = Duration(seconds: 15);
 
-  static Uri _uri(String path) => Uri.parse('${ApiConfig.baseUrl}$path');
+  /// A server path, or a full link on the same server. A link to another
+  /// host is refused, so the guest's token never leaves this server.
+  static Uri _uri(String path) {
+    final base = Uri.parse(ApiConfig.baseUrl);
+    if (!path.startsWith('http://') && !path.startsWith('https://')) {
+      return Uri.parse('${ApiConfig.baseUrl}$path');
+    }
+    final uri = Uri.parse(path);
+    if (uri.origin != base.origin) {
+      throw ApiException('', statusCode: 0);
+    }
+    return uri;
+  }
 
   /// `POST /api/auth/login`, then `GET /api/auth/me` and the guest's own
   /// profile (`/api/vip-guests/me` or `/api/guests/me`). Fills [Session] only
@@ -300,38 +316,52 @@ class ApiClient {
     }
     final status = (json['status'] ?? json['Status'])?.toString();
     // A business error puts its reason in `errors` and a general line in
-    // `message` ("فشل إنشاء طلب السيارة."): the reason says more.
+    // `message` ("فشل إنشاء طلب السيارة."): the reason says more. `errors`
+    // may also hold fixed codes such as `OpenRequestExists`; they are kept
+    // apart and never shown as they are.
     final errors = json['errors'] ?? json['Errors'];
-    final firstError = errors is List && errors.isNotEmpty
-        ? errors.first?.toString()
-        : null;
-    final message =
-        firstError ?? (json['message'] ?? json['Message'])?.toString();
+    final entries = errors is List
+        ? errors
+              .map((e) => e?.toString().trim() ?? '')
+              .where((e) => e.isNotEmpty)
+        : const <String>[];
+    final codes = entries.where(_isErrorCode).toList();
+    final reason = entries.where((e) => !_isErrorCode(e)).firstOrNull;
+    final message = reason ?? (json['message'] ?? json['Message'])?.toString();
 
     if (res.statusCode >= 200 && res.statusCode < 300 && status != 'error') {
       final data = json['data'] ?? json['Data'];
       return data is Map<String, dynamic> ? data : const {};
     }
-    throw ApiException(switch (res.statusCode) {
-      429 => tr(
-        'محاولات دخول كثيرة. انتظروا دقيقة ثم حاولوا مرة أخرى.',
-        'Too many sign-in attempts. Wait a minute and try again.',
-      ),
-      503 => tr(
-        'الخدمة غير متاحة الآن. حاولوا بعد قليل.',
-        'The service is unavailable. Please try again shortly.',
-      ),
-      >= 500 => tr(
-        'حدث خطأ في الخادم. حاولوا بعد قليل.',
-        'Something went wrong on the server. Please try again shortly.',
-      ),
-      // The server writes its messages in Arabic, so they are shown only in Arabic.
-      _ when AppLocale.isAr && message != null && message.isNotEmpty => message,
-      401 => tr(
-        'بيانات الدخول أو كلمة المرور غير صحيحة.',
-        'The username or password is incorrect.',
-      ),
-      _ => tr('تعذّر إتمام الطلب.', 'The request could not be completed.'),
-    }, statusCode: res.statusCode);
+    throw ApiException(
+      switch (res.statusCode) {
+        429 => tr(
+          'محاولات دخول كثيرة. انتظروا دقيقة ثم حاولوا مرة أخرى.',
+          'Too many sign-in attempts. Wait a minute and try again.',
+        ),
+        503 => tr(
+          'الخدمة غير متاحة الآن. حاولوا بعد قليل.',
+          'The service is unavailable. Please try again shortly.',
+        ),
+        >= 500 => tr(
+          'حدث خطأ في الخادم. حاولوا بعد قليل.',
+          'Something went wrong on the server. Please try again shortly.',
+        ),
+        // The server writes its messages in Arabic, so they are shown only in Arabic.
+        _ when AppLocale.isAr && message != null && message.isNotEmpty =>
+          message,
+        401 => tr(
+          'بيانات الدخول أو كلمة المرور غير صحيحة.',
+          'The username or password is incorrect.',
+        ),
+        _ => tr('تعذّر إتمام الطلب.', 'The request could not be completed.'),
+      },
+      statusCode: res.statusCode,
+      codes: codes,
+    );
   }
+
+  /// A code is one word in Latin letters, like `StartAtInPast`; a reason is
+  /// a sentence.
+  static bool _isErrorCode(String s) => RegExp(r'^[A-Z][A-Za-z]+$').hasMatch(s);
 }

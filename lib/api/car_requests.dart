@@ -128,8 +128,10 @@ Map<CarRequestField, CarRequestError> validateCarRequest(
   return errors;
 }
 
-/// Whether [text] is a link that Google Maps opens: google.com/maps,
-/// maps.google.*, maps.app.goo.gl, goo.gl/maps or g.co/kgs (a shared place).
+/// Whether [text] is a Google Maps link the server accepts: google.com/maps,
+/// maps.google.com, maps.app.goo.gl (what Share in Google Maps gives) or
+/// goo.gl/maps. Other domains such as google.com.eg are refused by the
+/// server, so they are refused here first.
 bool isGoogleMapsLink(String text) {
   final uri = Uri.tryParse(text.trim());
   if (uri == null || !(uri.scheme == 'https' || uri.scheme == 'http')) {
@@ -139,14 +141,8 @@ bool isGoogleMapsLink(String text) {
   final path = uri.path.toLowerCase();
   if (host == 'maps.app.goo.gl') return path.length > 1;
   if (host == 'goo.gl') return path.startsWith('/maps');
-  if (host == 'g.co') return path.startsWith('/kgs');
-  // Google's own domains only: google.com, google.eg, google.com.eg,
-  // google.co.uk; not lookalikes such as google.com.evil.example.
-  const tld = r'(com|[a-z]{2}|com\.[a-z]{2}|co\.[a-z]{2})';
-  if (RegExp('^maps\\.google\\.$tld\$').hasMatch(host)) return true;
-  if (RegExp('^google\\.$tld\$').hasMatch(host)) {
-    return path.startsWith('/maps');
-  }
+  if (host == 'maps.google.com') return true;
+  if (host == 'google.com') return path.startsWith('/maps');
   return false;
 }
 

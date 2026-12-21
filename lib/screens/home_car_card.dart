@@ -1,5 +1,8 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 
+import '../api/api_client.dart';
 import '../api/car_requests.dart';
 import '../api/session.dart';
 import '../app/dial.dart';
@@ -314,15 +317,44 @@ class RideSheet extends StatelessWidget {
 }
 
 /// The driver's photo when there is one, else the first letter of the name.
-class _DriverPhoto extends StatelessWidget {
+/// The driver's photo, or their initial while it loads or when there is
+/// none. The photo is a server path that needs the guest's token
+/// (`/api/car-requests/me/{id}/driver-photo`), so it is fetched through
+/// [ApiClient.getBytes], not as a plain image link.
+class _DriverPhoto extends StatefulWidget {
   const _DriverPhoto({required this.car, required this.name});
 
   final AssignedCar car;
   final String name;
 
   @override
+  State<_DriverPhoto> createState() => _DriverPhotoState();
+}
+
+class _DriverPhotoState extends State<_DriverPhoto> {
+  Uint8List? _bytes;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    final url = widget.car.driverPhotoUrl;
+    if (url == null || url.isEmpty) return;
+    try {
+      final bytes = await ApiClient.getBytes(url);
+      if (mounted && bytes.isNotEmpty) setState(() => _bytes = bytes);
+    } catch (_) {
+      // No photo or offline: keep the initial.
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final url = car.driverPhotoUrl;
+    final name = widget.name;
+    final bytes = _bytes;
     final initial = Text(
       name.isEmpty ? '' : name.characters.first,
       style: body(size: 22, weight: FontWeight.w800, color: VipColors.goldText),
@@ -337,10 +369,10 @@ class _DriverPhoto extends StatelessWidget {
         shape: BoxShape.circle,
         border: Border.all(color: VipColors.goldA(0.35)),
       ),
-      child: url == null || url.isEmpty
+      child: bytes == null
           ? initial
-          : Image.network(
-              url,
+          : Image.memory(
+              bytes,
               width: 56,
               height: 56,
               fit: BoxFit.cover,

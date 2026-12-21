@@ -105,10 +105,8 @@ void main() {
       for (final l in [
         'https://maps.app.goo.gl/AbC123',
         'https://www.google.com/maps/place/Cairo',
-        'https://google.com.eg/maps?q=30.04,31.23',
         'https://maps.google.com/?q=30.04,31.23',
         'https://goo.gl/maps/xyz',
-        'https://g.co/kgs/abc',
         '  https://maps.app.goo.gl/AbC123  ',
       ]) {
         expect(isGoogleMapsLink(l), isTrue, reason: l);
@@ -122,6 +120,10 @@ void main() {
         'https://www.google.com/search?q=cairo',
         'https://goo.gl/other',
         'https://google.com.evil.example/maps',
+        // The server refuses these, so the form does too.
+        'https://google.com.eg/maps?q=30.04,31.23',
+        'https://maps.google.eg/?q=30.04,31.23',
+        'https://g.co/kgs/abc',
         'https://example.com/maps',
         'ftp://maps.google.com',
         'فندق الماسة',

@@ -3259,6 +3259,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You have an open car request. You can ask for a new car once it is closed or cancelled.'**
   String get myReqOneOpen;
+
+  /// No description provided for @carReqErrOpenExists.
+  ///
+  /// In en, this message translates to:
+  /// **'You already have an open car request. You can ask for a new car once it is closed or cancelled.'**
+  String get carReqErrOpenExists;
+
+  /// No description provided for @carReqErrDestinationLong.
+  ///
+  /// In en, this message translates to:
+  /// **'The destination is too long. Keep it to 500 characters or fewer.'**
+  String get carReqErrDestinationLong;
+
+  /// No description provided for @carReqErrNotesLong.
+  ///
+  /// In en, this message translates to:
+  /// **'The notes are too long. Please shorten them.'**
+  String get carReqErrNotesLong;
 }
 
 class _AppLocalizationsDelegate

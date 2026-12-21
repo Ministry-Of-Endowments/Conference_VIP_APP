@@ -1762,4 +1762,16 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get myReqOneOpen =>
       'You have an open car request. You can ask for a new car once it is closed or cancelled.';
+
+  @override
+  String get carReqErrOpenExists =>
+      'You already have an open car request. You can ask for a new car once it is closed or cancelled.';
+
+  @override
+  String get carReqErrDestinationLong =>
+      'The destination is too long. Keep it to 500 characters or fewer.';
+
+  @override
+  String get carReqErrNotesLong =>
+      'The notes are too long. Please shorten them.';
 }

@@ -110,12 +110,11 @@ class _CarRequestScreenState extends State<CarRequestScreen> {
     } catch (e) {
       if (!mounted) return;
       setState(() => _sending = false);
-      // The server's reason when it gives one (for example an open request
-      // already exists), else a general line.
-      final message = e is ApiException && e.message.isNotEmpty
-          ? e.message
-          : context.l10n.carReqErrSend;
-      showVipToast(context, message, icon: 'alert');
+      showVipToast(
+        context,
+        carRequestSendError(context.l10n, e),
+        icon: 'alert',
+      );
       return;
     }
     if (!mounted) return;
@@ -182,6 +181,8 @@ class _CarRequestScreenState extends State<CarRequestScreen> {
                         key: const Key('carReqDestination'),
                         controller: _destination,
                         icon: 'pin',
+                        // The server takes up to 500 characters.
+                        maxLength: 500,
                         hint: l.carReqDestinationHint,
                         error: _message(CarRequestField.destination) != null,
                         textInputAction: TextInputAction.next,
@@ -644,4 +645,22 @@ class _SmallButton extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Why sending failed, in the app's language: a fixed code the server sends
+/// in `errors` is said here; otherwise its own reason, else a general line.
+String carRequestSendError(AppLocalizations l, Object e) {
+  if (e is! ApiException) return l.carReqErrSend;
+  for (final code in e.codes) {
+    final known = switch (code) {
+      'OpenRequestExists' => l.carReqErrOpenExists,
+      'StartAtInPast' => l.carReqErrStartPast,
+      'InvalidDestinationMapUrl' => l.carReqErrMapsInvalid,
+      'DestinationTooLong' => l.carReqErrDestinationLong,
+      'GuestNotesTooLong' => l.carReqErrNotesLong,
+      _ => null,
+    };
+    if (known != null) return known;
+  }
+  return e.message.isNotEmpty ? e.message : l.carReqErrSend;
 }

@@ -1,12 +1,15 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vip_app/api/api_client.dart';
 import 'package:vip_app/api/api_config.dart';
 import 'package:vip_app/api/car_requests.dart';
 import 'package:vip_app/api/session.dart';
 import 'package:vip_app/app/cairo_time.dart';
+import 'package:vip_app/l10n/gen/app_localizations.dart';
+import 'package:vip_app/screens/car_request_screen.dart';
 
 /// The car request API (/api/car-requests/me) as the app sends and reads it:
 /// Cairo times go out as UTC, UTC comes back as Cairo time.
@@ -64,6 +67,7 @@ void main() {
     late List<(String, String, Object?)> calls;
     late Object? listItems;
     late Map<String, dynamic>? createError;
+    String? photoAuth;
 
     Map<String, dynamic> approved() => {
       'id': 7,
@@ -108,6 +112,12 @@ void main() {
         final raw = await utf8.decodeStream(req);
         final body = raw.isEmpty ? null : jsonDecode(raw);
         calls.add((req.method, req.uri.toString(), body));
+        if (req.uri.path == '/api/car-requests/me/7/driver-photo') {
+          photoAuth = req.headers.value('authorization');
+          req.response.add([1, 2, 3]);
+          await req.response.close();
+          return;
+        }
         var code = 200;
         Map<String, dynamic> envelope;
         switch (req.uri.path) {
@@ -219,10 +229,14 @@ void main() {
     });
 
     test("shows the server's reason when a request is refused", () async {
+      // As the server sends it: a fixed code, then the Arabic reason.
       createError = {
         'status': 'error',
         'message': 'فشل إنشاء طلب السيارة.',
-        'errors': ['يوجد بالفعل طلب سيارة مفتوح لهذا الضيف.'],
+        'errors': [
+          'OpenRequestExists',
+          'يوجد بالفعل طلب سيارة مفتوح لهذا الضيف.',
+        ],
       };
       await expectLater(
         ApiCarRequestService(now: () => DateTime(2027, 1, 26, 9)).submit(
@@ -233,13 +247,61 @@ void main() {
           ),
         ),
         throwsA(
-          isA<ApiException>().having(
-            (e) => e.message,
-            'message',
-            'يوجد بالفعل طلب سيارة مفتوح لهذا الضيف.',
-          ),
+          isA<ApiException>()
+              .having(
+                (e) => e.message,
+                'message',
+                'يوجد بالفعل طلب سيارة مفتوح لهذا الضيف.',
+              )
+              .having((e) => e.codes, 'codes', ['OpenRequestExists']),
         ),
       );
+    });
+
+    test(
+      'loads the driver photo with the token, on this server only',
+      () async {
+        final bytes = await ApiClient.getBytes(
+          '/api/car-requests/me/7/driver-photo',
+        );
+        expect(bytes, [1, 2, 3]);
+        expect(photoAuth, 'Bearer a');
+
+        final same = await ApiClient.getBytes(
+          '${ApiConfig.baseUrl}/api/car-requests/me/7/driver-photo',
+        );
+        expect(same, [1, 2, 3]);
+
+        final before = calls.length;
+        await expectLater(
+          ApiClient.getBytes('https://example.com/photo.jpg'),
+          throwsA(isA<ApiException>()),
+        );
+        expect(calls.length, before);
+      },
+    );
+  });
+
+  group('send errors', () {
+    Future<AppLocalizations> l10n(String code) =>
+        AppLocalizations.delegate.load(Locale(code));
+
+    test('says a server code in the app language', () async {
+      for (final lang in ['ar', 'en']) {
+        final l = await l10n(lang);
+        String say(List<String> codes) => carRequestSendError(
+          l,
+          ApiException('يوجد بالفعل طلب', statusCode: 400, codes: codes),
+        );
+        expect(say(['OpenRequestExists']), l.carReqErrOpenExists);
+        expect(say(['StartAtInPast']), l.carReqErrStartPast);
+        expect(say(['InvalidDestinationMapUrl']), l.carReqErrMapsInvalid);
+        expect(say(['DestinationTooLong']), l.carReqErrDestinationLong);
+        expect(say(['GuestNotesTooLong']), l.carReqErrNotesLong);
+        // An unknown code falls back to the server's reason.
+        expect(say(['SomethingNew']), 'يوجد بالفعل طلب');
+        expect(carRequestSendError(l, StateError('x')), l.carReqErrSend);
+      }
     });
   });
 }

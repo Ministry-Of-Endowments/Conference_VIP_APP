@@ -1738,4 +1738,15 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get myReqOneOpen =>
       'لديكم طلب سيارة مفتوح. يمكنكم طلب سيارة جديدة بعد إغلاقه أو إلغائه.';
+
+  @override
+  String get carReqErrOpenExists =>
+      'لديكم طلب سيارة مفتوح بالفعل. يمكنكم طلب سيارة جديدة بعد إغلاقه أو إلغائه.';
+
+  @override
+  String get carReqErrDestinationLong =>
+      'الوجهة طويلة جدًا. اختصروها في ٥٠٠ حرف أو أقل.';
+
+  @override
+  String get carReqErrNotesLong => 'الملاحظات طويلة جدًا. اختصروها.';
 }

@@ -782,5 +782,8 @@
   },
   "homeCallDriver": "Call the driver",
   "homeRideDetails": "Request details",
-  "myReqOneOpen": "You have an open car request. You can ask for a new car once it is closed or cancelled."
+  "myReqOneOpen": "You have an open car request. You can ask for a new car once it is closed or cancelled.",
+  "carReqErrOpenExists": "You already have an open car request. You can ask for a new car once it is closed or cancelled.",
+  "carReqErrDestinationLong": "The destination is too long. Keep it to 500 characters or fewer.",
+  "carReqErrNotesLong": "The notes are too long. Please shorten them."
 }
