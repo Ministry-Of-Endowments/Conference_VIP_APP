@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'api/api_config.dart';
+import 'api/push.dart';
 import 'api/session.dart';
 import 'app/glass.dart';
 import 'app/locale.dart';
@@ -18,6 +19,7 @@ Future<void> main() async {
   await AppLocale.load();
   await AppTheme.load();
   await AppGlass.load();
+  await Push.init();
   runApp(const VipApp());
 }
 

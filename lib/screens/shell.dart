@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../api/api_client.dart';
 import '../api/car_requests.dart';
+import '../api/push.dart';
 import '../app/biometric_prompt.dart';
 import '../app/glass.dart';
 import '../app/locale.dart';
@@ -14,6 +15,7 @@ import 'home_screen.dart';
 import 'account_screen.dart';
 import 'library_screen.dart';
 import 'program_screen.dart';
+import 'request_details_screen.dart';
 
 /// Bottom-navigation shell. Tabs match the Figma nav bar (RTL: home on the right).
 class VipShell extends StatefulWidget {
@@ -36,7 +38,11 @@ class _VipShellState extends State<VipShell> with WidgetsBindingObserver {
     if (state != AppLifecycleState.resumed) return;
     final now = DateTime.now();
     if (now.difference(_loadedAt) < _reloadAfter) return;
-    _loadedAt = now;
+    _reload();
+  }
+
+  void _reload() {
+    _loadedAt = DateTime.now();
     // A changed car or driver shows; an ended session goes to sign-in.
     ApiClient.reloadProfile().catchError((_) => false);
     // Approved, closed or changed car requests show on the home card.
@@ -48,18 +54,52 @@ class _VipShellState extends State<VipShell> with WidgetsBindingObserver {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     // The shell opens right after a sign-in: let it fade in, then offer the
-    // fingerprint (only the first time).
-    _offer = Timer(const Duration(milliseconds: 900), () {
-      if (mounted) offerBiometricLogin(context);
+    // fingerprint (only the first time), and after it the phone's own
+    // question about notifications.
+    _offer = Timer(const Duration(milliseconds: 900), () async {
+      if (!mounted) return;
+      await offerBiometricLogin(context);
+      if (mounted) await Push.start();
     });
+    _received = Push.received.listen(_onPush);
+    Push.openedRequest.addListener(_openTapped);
+    // A tap that started the app waited for the sign-in.
+    WidgetsBinding.instance.addPostFrameCallback((_) => _openTapped());
+  }
+
+  /// A notification arrived while the app is open: show it and load what it
+  /// is about.
+  void _onPush(String text) {
+    showVipToast(context, text, icon: 'bell');
+    _reload();
+  }
+
+  /// Opens the car request of a tapped notification.
+  Future<void> _openTapped() async {
+    final id = Push.openedRequest.value;
+    if (id == null || !mounted) return;
+    Push.openedRequest.value = null;
+    CarRequestService.changes.value++;
+    try {
+      final requests = await CarRequestService.instance.myRequests();
+      final request = requests.where((r) => r.id == id).firstOrNull;
+      if (request == null || !mounted) return;
+      Navigator.of(context)
+          .push(vipRoute(RequestDetailsScreen(request: request)));
+    } catch (_) {
+      // Offline: Home is open and shows the request once it loads.
+    }
   }
 
   late final Timer _offer;
+  late final StreamSubscription<String> _received;
 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _offer.cancel();
+    _received.cancel();
+    Push.openedRequest.removeListener(_openTapped);
     super.dispose();
   }
 

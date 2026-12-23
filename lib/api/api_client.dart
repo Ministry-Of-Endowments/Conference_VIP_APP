@@ -200,27 +200,32 @@ class ApiClient {
   }
 
   /// Authorized GET. On 401 it refreshes the access token once and retries.
-  static Future<Map<String, dynamic>> get(String path) async {
-    try {
-      return await _send('GET', path, auth: true);
-    } on ApiException catch (e) {
-      if (e.statusCode != 401 || Session.refreshToken == null) rethrow;
-      await _refreshOrEnd();
-      return _send('GET', path, auth: true);
-    }
-  }
+  static Future<Map<String, dynamic>> get(String path) =>
+      _authorized('GET', path);
 
   /// Authorized POST. On 401 it refreshes the access token once and retries.
   static Future<Map<String, dynamic>> post(
     String path, [
     Map<String, dynamic> body = const {},
+  ]) => _authorized('POST', path, body);
+
+  /// Authorized DELETE. On 401 it refreshes the access token once and retries.
+  static Future<Map<String, dynamic>> delete(
+    String path, [
+    Map<String, dynamic> body = const {},
+  ]) => _authorized('DELETE', path, body);
+
+  static Future<Map<String, dynamic>> _authorized(
+    String method,
+    String path, [
+    Map<String, dynamic>? body,
   ]) async {
     try {
-      return await _send('POST', path, body: body, auth: true);
+      return await _send(method, path, body: body, auth: true);
     } on ApiException catch (e) {
       if (e.statusCode != 401 || Session.refreshToken == null) rethrow;
       await _refreshOrEnd();
-      return _send('POST', path, body: body, auth: true);
+      return _send(method, path, body: body, auth: true);
     }
   }
 
@@ -273,15 +278,19 @@ class ApiClient {
     };
     final http.Response res;
     try {
-      res =
-          await (method == 'POST'
-                  ? _http.post(
-                      _uri(path),
-                      headers: headers,
-                      body: jsonEncode(body),
-                    )
-                  : _http.get(_uri(path), headers: headers))
-              .timeout(_timeout);
+      res = await switch (method) {
+        'POST' => _http.post(
+          _uri(path),
+          headers: headers,
+          body: jsonEncode(body),
+        ),
+        'DELETE' => _http.delete(
+          _uri(path),
+          headers: headers,
+          body: jsonEncode(body),
+        ),
+        _ => _http.get(_uri(path), headers: headers),
+      }.timeout(_timeout);
     } on TimeoutException {
       throw ApiException(
         tr(

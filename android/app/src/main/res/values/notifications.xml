@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="notification_channel_id" translatable="false">updates</string>
+    <!-- The channel's name in the phone's settings. -->
+    <string name="notification_channel_name">تحديثات الطلبات</string>
+    <color name="notification">#B8944D</color>
+</resources>

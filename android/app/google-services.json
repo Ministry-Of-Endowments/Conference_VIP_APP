@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "314935846434",
+    "project_id": "conferenceapp-ebca7",
+    "storage_bucket": "conferenceapp-ebca7.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:314935846434:android:0e08074e861a664bfe0c7b",
+        "android_client_info": {
+          "package_name": "com.conference.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBEJq801JBXMkTTUd4baXLZC9mqAL7HuTQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
