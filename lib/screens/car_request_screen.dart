@@ -84,7 +84,12 @@ class _CarRequestScreenState extends State<CarRequestScreen> {
     _changed();
   }
 
+  /// Takes the focus from the field itself, so closing a picker does not give
+  /// it back and open the keyboard over the form.
+  void _leaveField() => FocusManager.instance.primaryFocus?.unfocus();
+
   Future<void> _pickDate() async {
+    _leaveField();
     final today = widget.now();
     final first = DateTime(today.year, today.month, today.day);
     final picked = await showDatePicker(
@@ -97,6 +102,7 @@ class _CarRequestScreenState extends State<CarRequestScreen> {
   }
 
   Future<void> _pickTime({required bool start}) async {
+    _leaveField();
     final now = widget.now();
     final current = start ? _start : _end;
     final picked = await showTimePicker(
@@ -717,6 +723,7 @@ String carRequestSendError(AppLocalizations l, Object e) {
       'DestinationTooLong' => l.carReqErrDestinationLong,
       'GuestNotesTooLong' => l.carReqErrNotesLong,
       'SUPPORT_REQUEST_SCHEDULE_CONFLICT' => l.supErrSchedule,
+      'SUPPORT_REQUEST_CUTOVER_NOT_READY' => l.carReqErrNotReady,
       _ => null,
     };
     if (known != null) return known;

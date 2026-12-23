@@ -565,7 +565,8 @@ class ApiSupportService implements SupportService {
 }
 
 String _text(Object? v) => v is String ? v.trim() : '';
-int? _int(Object? v) => (v as num?)?.toInt();
+/// Some ids come as text, so both are read.
+int? _int(Object? v) => v is num ? v.toInt() : int.tryParse('$v');
 DateTime? _time(Object? v) {
   final utc = parseUtc(v);
   return utc == null ? null : toCairo(utc);

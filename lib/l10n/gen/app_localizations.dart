@@ -830,6 +830,12 @@ abstract class AppLocalizations {
   /// **'Enter your password.'**
   String get loginErrPassword;
 
+  /// No description provided for @loginErrUnexpected.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not sign you in. Please try again.'**
+  String get loginErrUnexpected;
+
   /// No description provided for @loginTitle.
   ///
   /// In en, this message translates to:
@@ -2671,6 +2677,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The request could not be sent. Please try again.'**
   String get carReqErrSend;
+
+  /// No description provided for @carReqErrNotReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Car requests are not available yet.'**
+  String get carReqErrNotReady;
 
   /// No description provided for @reqSentTitle.
   ///

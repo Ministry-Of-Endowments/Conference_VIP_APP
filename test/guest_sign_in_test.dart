@@ -17,10 +17,12 @@ void main() {
   late HttpServer server;
   late List<String> roles;
   late List<String> paths;
+  Object? accountId;
 
   setUp(() async {
     HttpOverrides.global = null;
     paths = [];
+    accountId = null;
     server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
     ApiConfig.baseUrl = 'http://127.0.0.1:${server.port}';
     server.listen((req) async {
@@ -28,7 +30,7 @@ void main() {
       paths.add(req.uri.path);
       final Object? data = switch (req.uri.path) {
         '/api/auth/login' => {'accessToken': 'a', 'refreshToken': 'r'},
-        '/api/auth/me' => {'roles': roles},
+        '/api/auth/me' => {'id': accountId, 'roles': roles},
         '/api/vip-guests/me' => {
           'id': 1,
           'fullName': 'ضيف VIP',
@@ -74,6 +76,16 @@ void main() {
     expect(Persona.isVip, isFalse);
     expect(Persona.username, 'guestuser');
     expect(carEntryScreen(), isA<CarRequestScreen>());
+  });
+
+  test('the account id is read as text or as a number', () async {
+    roles = ['Guest'];
+    for (final (id, read) in [('41', 41), (41, 41), ('not-a-number', null)]) {
+      accountId = id;
+      await ApiClient.signIn('guestuser', 'pw');
+      expect(Session.isSignedIn, isTrue);
+      expect(Session.userId, read);
+    }
   });
 
   test('a staff or driver account is refused', () async {

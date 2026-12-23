@@ -413,6 +413,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get loginErrPassword => 'Enter your password.';
 
   @override
+  String get loginErrUnexpected => 'Could not sign you in. Please try again.';
+
+  @override
   String get loginTitle => 'Sign in with your invitation';
 
   @override
@@ -1426,6 +1429,9 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get carReqErrSend =>
       'The request could not be sent. Please try again.';
+
+  @override
+  String get carReqErrNotReady => 'Car requests are not available yet.';
 
   @override
   String get reqSentTitle => 'Car request';

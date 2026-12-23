@@ -96,7 +96,8 @@ class ApiClient {
         );
       }
       Session.roles = roles;
-      Session.userId = ((me['id'] ?? me['userId']) as num?)?.toInt();
+      // The server sends this id as text.
+      Session.userId = int.tryParse('${me['id'] ?? me['userId']}');
       final json = await get(profilePath);
       Session.profile = GuestProfile.fromJson(json);
       Session.profileJson = jsonEncode(json);

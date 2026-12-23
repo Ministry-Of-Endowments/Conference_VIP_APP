@@ -408,6 +408,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get loginErrPassword => 'أدخلوا كلمة المرور.';
 
   @override
+  String get loginErrUnexpected => 'تعذّر إتمام الدخول. حاولوا مرة أخرى.';
+
+  @override
   String get loginTitle => 'الدخول بالدعوة الشخصية';
 
   @override
@@ -1403,6 +1406,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get carReqErrSend => 'تعذّر إرسال الطلب. حاولوا مرة أخرى.';
+
+  @override
+  String get carReqErrNotReady => 'طلب السيارات غير متاح الآن.';
 
   @override
   String get reqSentTitle => 'طلب سيارة';

@@ -202,6 +202,22 @@ void main() {
       expect(service.sent, isEmpty);
     });
 
+    testWidgets('the keyboard stays closed after picking the date', (
+      tester,
+    ) async {
+      final l = await pump(tester);
+      await tester.enterText(find.byKey(const Key('carReqDestination')), 'x');
+      await tester.pump();
+      expect(tester.testTextInput.isVisible, isTrue);
+
+      await tester.tap(find.text(l.carReqDateToday));
+      await tester.pumpAndSettle();
+      expect(find.byType(DatePickerDialog), findsOneWidget);
+      Navigator.of(tester.element(find.byType(DatePickerDialog))).pop();
+      await tester.pumpAndSettle();
+      expect(tester.testTextInput.isVisible, isFalse);
+    });
+
     testWidgets('errors clear as the guest fixes the fields', (tester) async {
       final l = await pump(tester);
       await send(tester, l);
