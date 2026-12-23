@@ -30,8 +30,8 @@ class GuestCarTile extends StatefulWidget {
 class _GuestCarTileState extends State<GuestCarTile> {
   CarRequest? _ride;
 
-  /// An open request not approved yet (pending or under review): the guest
-  /// cannot send another, so the tile opens this one instead of the form.
+  /// An open request not approved yet (pending or under review): the tile
+  /// opens this one instead of the form.
   CarRequest? _waiting;
 
   @override

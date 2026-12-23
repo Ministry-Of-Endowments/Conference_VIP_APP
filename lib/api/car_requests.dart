@@ -44,6 +44,7 @@ class DayTime implements Comparable<DayTime> {
 /// What the guest filled in on the request form.
 class CarRequestDraft {
   const CarRequestDraft({
+    this.pickup = '',
     this.destination = '',
     this.mapsLink = '',
     this.date,
@@ -51,6 +52,9 @@ class CarRequestDraft {
     this.end,
     this.notes = '',
   });
+
+  /// Optional free text: where the car picks the guest up.
+  final String pickup;
 
   /// Required free text, for example a hotel and its entrance.
   final String destination;
@@ -72,6 +76,22 @@ class CarRequestDraft {
 
   /// The day the trip happens: [date], or today.
   DateTime tripDay(DateTime now) => _day(date ?? now);
+
+  /// The trip as the server takes it, with Cairo times sent as UTC.
+  Map<String, dynamic> toJson(DateTime now) {
+    final day = tripDay(now);
+    String at(DayTime t) =>
+        fromCairo(DateTime(day.year, day.month, day.day, t.hour, t.minute))
+            .toIso8601String();
+    return {
+      'destination': destination.trim(),
+      'destinationMapUrl': mapsLink.trim(),
+      'startAt': at(start!),
+      if (end != null) 'endAt': at(end!),
+      if (notes.trim().isNotEmpty) 'guestNotes': notes.trim(),
+      if (pickup.trim().isNotEmpty) 'pickupLocationName': pickup.trim(),
+    };
+  }
 }
 
 /// The fields that can be wrong.
@@ -292,17 +312,10 @@ class ApiCarRequestService implements CarRequestService {
 
   @override
   Future<CarRequest> submit(CarRequestDraft draft) async {
-    final day = draft.tripDay(_now());
-    DateTime at(DayTime t) =>
-        fromCairo(DateTime(day.year, day.month, day.day, t.hour, t.minute));
-    final notes = draft.notes.trim();
-    final data = await ApiClient.post('/api/car-requests/me', {
-      'destination': draft.destination.trim(),
-      'destinationMapUrl': draft.mapsLink.trim(),
-      'startAt': at(draft.start!).toIso8601String(),
-      if (draft.end != null) 'endAt': at(draft.end!).toIso8601String(),
-      if (notes.isNotEmpty) 'guestNotes': notes,
-    });
+    final data = await ApiClient.post(
+      '/api/car-requests/me',
+      draft.toJson(_now()),
+    );
     CarRequestService.changes.value++;
     return carRequestFromJson(data);
   }

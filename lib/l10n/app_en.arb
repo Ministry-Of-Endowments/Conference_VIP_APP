@@ -782,8 +782,105 @@
   },
   "homeCallDriver": "Call the driver",
   "homeRideDetails": "Request details",
-  "myReqOneOpen": "You have an open car request. You can ask for a new car once it is closed or cancelled.",
   "carReqErrOpenExists": "You already have an open car request. You can ask for a new car once it is closed or cancelled.",
   "carReqErrDestinationLong": "The destination is too long. Keep it to 500 characters or fewer.",
-  "carReqErrNotesLong": "The notes are too long. Please shorten them."
+  "carReqErrNotesLong": "The notes are too long. Please shorten them.",
+  "navSupport": "Support",
+  "supEyebrow": "We are here to help",
+  "supTitle": "Support requests",
+  "supTypeCar": "Car",
+  "supTypeStay": "Stay",
+  "supTypeReception": "Reception",
+  "supTypeInquiry": "Inquiry",
+  "supYours": "Your requests",
+  "supOpen": "Open {count}",
+  "@supOpen": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "supEnded": "Ended {count}",
+  "@supEnded": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "supYou": "You",
+  "supTeam": "Support team",
+  "supTeamOps": "the operations room",
+  "supTeamStay": "the accommodation officer",
+  "supTeamReception": "the reception officer",
+  "supHelp": "How can we help?",
+  "supEmpty": "Choose a request type above. It goes straight to the right team, and you follow the replies here.",
+  "supNoneOpen": "No open requests.",
+  "supNoneEnded": "No ended requests.",
+  "supNew": "New request",
+  "supKind": "Request type",
+  "supHint": "Write your request here…",
+  "supTextRequired": "Write your request first.",
+  "supAttach": "Attach a photo or file",
+  "supAttachPhoto": "Photo",
+  "supAttachFile": "File",
+  "supNotify": "You get a notification for every reply or change to the request.",
+  "supSend": "Send request",
+  "supPickup": "Pick-up place",
+  "supPickupHint": "For example: Al Masa Hotel, main entrance",
+  "supCarTo": "Car to {place}",
+  "@supCarTo": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "supFrom": "From: {place}",
+  "@supFrom": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "supFileType": "Only photos and PDF files can be attached.",
+  "supFileBig": "The file is larger than 5 MB.",
+  "supFilePickFailed": "Could not open the file.",
+  "supAttachFailed": "Could not attach the file. Please try again.",
+  "supAttachFailedSent": "The request was sent, but a file was not attached. Attach it here.",
+  "supNotStarted": "The team has not started the review yet",
+  "supInReview": "The team is reviewing your request",
+  "supStepSent": "Request sent to {team}",
+  "@supStepSent": {
+    "placeholders": {
+      "team": {
+        "type": "String"
+      }
+    }
+  },
+  "supStepApproved": "Approved, and a car assigned",
+  "supStepClosed": "Request closed",
+  "supStepRejected": "Request rejected",
+  "supStepCancelled": "Request cancelled",
+  "supStepInProgress": "In progress",
+  "supAddDetails": "You can add any details here. You will be notified of the reply.",
+  "supCarArrives": "The car arrives",
+  "supDriver": "Driver: {name}",
+  "@supDriver": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "supComment": "Write a comment…",
+  "supCommentFailed": "Could not send the comment. Please try again.",
+  "supEndedNote": "This request has ended and takes no more comments.",
+  "supLoadFailed": "Could not load the request.",
+  "supErrChanged": "The request has just changed. Check its status, then try again.",
+  "supErrTransition": "This can no longer be done to the request.",
+  "supErrSchedule": "You already have an approved trip at that time.",
+  "supErrNotFound": "The request was not found."
 }

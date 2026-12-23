@@ -4,6 +4,7 @@ import '../app/locale.dart';
 import '../app/theme.dart';
 import '../app/persona.dart';
 import '../app/widgets.dart';
+import 'contact_us_screen.dart';
 import 'ops_inquiry_screen.dart';
 
 /// Figma "38 · الدردشة · ضيف · غامق" (node 24:831): the guest's chat threads.
@@ -78,9 +79,12 @@ class _GuestChatScreenState extends State<GuestChatScreen> {
 
   void _open(int i) {
     setState(() => _read.add(i));
-    Navigator.of(
-      context,
-    ).push(vipRoute(OpsInquiryScreen(thread: _threads(context.l10n)[i].kind)));
+    final kind = _threads(context.l10n)[i].kind;
+    Navigator.of(context).push(
+      vipRoute(
+        kind == ChatThread.ops ? opsChannel() : OpsInquiryScreen(thread: kind),
+      ),
+    );
   }
 
   @override

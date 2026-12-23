@@ -37,7 +37,7 @@ class Push {
   static String? _token;
   static Future<void> _registering = Future.value();
 
-  /// The car request of a tapped notification, until a screen opens it. It
+  /// The support request of a tapped notification, until a screen opens it. It
   /// waits through sign-in when the tap started the app.
   static final openedRequest = ValueNotifier<int?>(null);
 
@@ -90,7 +90,7 @@ class Push {
   /// A notification was tapped. The server sends its data as strings.
   @visibleForTesting
   static void opened(Map<String, dynamic> data) {
-    final id = int.tryParse('${data['publicCarRequestId']}');
+    final id = int.tryParse('${data['supportRequestId']}');
     if (id != null) openedRequest.value = id;
   }
 

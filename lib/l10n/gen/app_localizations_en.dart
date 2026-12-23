@@ -1760,10 +1760,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeRideDetails => 'Request details';
 
   @override
-  String get myReqOneOpen =>
-      'You have an open car request. You can ask for a new car once it is closed or cancelled.';
-
-  @override
   String get carReqErrOpenExists =>
       'You already have an open car request. You can ask for a new car once it is closed or cancelled.';
 
@@ -1774,4 +1770,192 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get carReqErrNotesLong =>
       'The notes are too long. Please shorten them.';
+
+  @override
+  String get navSupport => 'Support';
+
+  @override
+  String get supEyebrow => 'We are here to help';
+
+  @override
+  String get supTitle => 'Support requests';
+
+  @override
+  String get supTypeCar => 'Car';
+
+  @override
+  String get supTypeStay => 'Stay';
+
+  @override
+  String get supTypeReception => 'Reception';
+
+  @override
+  String get supTypeInquiry => 'Inquiry';
+
+  @override
+  String get supYours => 'Your requests';
+
+  @override
+  String supOpen(String count) {
+    return 'Open $count';
+  }
+
+  @override
+  String supEnded(String count) {
+    return 'Ended $count';
+  }
+
+  @override
+  String get supYou => 'You';
+
+  @override
+  String get supTeam => 'Support team';
+
+  @override
+  String get supTeamOps => 'the operations room';
+
+  @override
+  String get supTeamStay => 'the accommodation officer';
+
+  @override
+  String get supTeamReception => 'the reception officer';
+
+  @override
+  String get supHelp => 'How can we help?';
+
+  @override
+  String get supEmpty =>
+      'Choose a request type above. It goes straight to the right team, and you follow the replies here.';
+
+  @override
+  String get supNoneOpen => 'No open requests.';
+
+  @override
+  String get supNoneEnded => 'No ended requests.';
+
+  @override
+  String get supNew => 'New request';
+
+  @override
+  String get supKind => 'Request type';
+
+  @override
+  String get supHint => 'Write your request here…';
+
+  @override
+  String get supTextRequired => 'Write your request first.';
+
+  @override
+  String get supAttach => 'Attach a photo or file';
+
+  @override
+  String get supAttachPhoto => 'Photo';
+
+  @override
+  String get supAttachFile => 'File';
+
+  @override
+  String get supNotify =>
+      'You get a notification for every reply or change to the request.';
+
+  @override
+  String get supSend => 'Send request';
+
+  @override
+  String get supPickup => 'Pick-up place';
+
+  @override
+  String get supPickupHint => 'For example: Al Masa Hotel, main entrance';
+
+  @override
+  String supCarTo(String place) {
+    return 'Car to $place';
+  }
+
+  @override
+  String supFrom(String place) {
+    return 'From: $place';
+  }
+
+  @override
+  String get supFileType => 'Only photos and PDF files can be attached.';
+
+  @override
+  String get supFileBig => 'The file is larger than 5 MB.';
+
+  @override
+  String get supFilePickFailed => 'Could not open the file.';
+
+  @override
+  String get supAttachFailed => 'Could not attach the file. Please try again.';
+
+  @override
+  String get supAttachFailedSent =>
+      'The request was sent, but a file was not attached. Attach it here.';
+
+  @override
+  String get supNotStarted => 'The team has not started the review yet';
+
+  @override
+  String get supInReview => 'The team is reviewing your request';
+
+  @override
+  String supStepSent(String team) {
+    return 'Request sent to $team';
+  }
+
+  @override
+  String get supStepApproved => 'Approved, and a car assigned';
+
+  @override
+  String get supStepClosed => 'Request closed';
+
+  @override
+  String get supStepRejected => 'Request rejected';
+
+  @override
+  String get supStepCancelled => 'Request cancelled';
+
+  @override
+  String get supStepInProgress => 'In progress';
+
+  @override
+  String get supAddDetails =>
+      'You can add any details here. You will be notified of the reply.';
+
+  @override
+  String get supCarArrives => 'The car arrives';
+
+  @override
+  String supDriver(String name) {
+    return 'Driver: $name';
+  }
+
+  @override
+  String get supComment => 'Write a comment…';
+
+  @override
+  String get supCommentFailed =>
+      'Could not send the comment. Please try again.';
+
+  @override
+  String get supEndedNote =>
+      'This request has ended and takes no more comments.';
+
+  @override
+  String get supLoadFailed => 'Could not load the request.';
+
+  @override
+  String get supErrChanged =>
+      'The request has just changed. Check its status, then try again.';
+
+  @override
+  String get supErrTransition => 'This can no longer be done to the request.';
+
+  @override
+  String get supErrSchedule =>
+      'You already have an approved trip at that time.';
+
+  @override
+  String get supErrNotFound => 'The request was not found.';
 }

@@ -137,10 +137,13 @@ void main() {
     expect(source.deleted, 1);
   });
 
-  test('a tap keeps the car request to open, other taps do not', () {
-    Push.opened({'supportRequestId': '7', 'requestType': 'Accommodation'});
+  test('a tap keeps the request of any type to open', () {
+    Push.opened({'type': 'other'});
     expect(Push.openedRequest.value, isNull);
-    Push.opened({'supportRequestId': '7', 'publicCarRequestId': '12'});
-    expect(Push.openedRequest.value, 12);
+    Push.opened({'supportRequestId': '7', 'requestType': 'Accommodation'});
+    expect(Push.openedRequest.value, 7);
+    // The support id, never the car request's own number.
+    Push.opened({'supportRequestId': '8', 'publicCarRequestId': '12'});
+    expect(Push.openedRequest.value, 8);
   });
 }

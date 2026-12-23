@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../api/api_client.dart';
 import '../api/car_requests.dart';
+import '../api/support_requests.dart';
 import '../app/cairo_time.dart';
 import '../app/formats.dart';
 import '../app/locale.dart';
@@ -10,12 +11,22 @@ import '../app/theme.dart';
 import '../app/widgets.dart';
 import 'my_requests_screen.dart';
 import 'request_sent_screen.dart';
+import 'support_thread_screen.dart';
+import 'support_widgets.dart';
 
 /// The car request form for a regular foreign guest (Mini-SRS FR-TRN-11):
 /// destination, Google Maps link, optional date, start time, optional end
 /// time and notes, checked by [validateCarRequest] before sending.
 class CarRequestScreen extends StatefulWidget {
-  const CarRequestScreen({super.key, this.now = cairoNow});
+  const CarRequestScreen({
+    super.key,
+    this.now = cairoNow,
+    this.fromSupport = false,
+  });
+
+  /// Opened from the Support tab: the other request types show above the
+  /// form, and the sent request opens as a conversation.
+  final bool fromSupport;
 
   /// The clock, so tests can fix "today".
   final DateTime Function() now;
@@ -25,6 +36,7 @@ class CarRequestScreen extends StatefulWidget {
 }
 
 class _CarRequestScreenState extends State<CarRequestScreen> {
+  final _pickup = TextEditingController();
   final _destination = TextEditingController();
   final _mapsLink = TextEditingController();
   final _notes = TextEditingController();
@@ -32,12 +44,14 @@ class _CarRequestScreenState extends State<CarRequestScreen> {
   DayTime? _start;
   DayTime? _end;
   bool _sending = false;
+  final _key = SendKey();
 
   /// Errors show only after the first send attempt, then update as the
   /// guest types.
   bool _tried = false;
 
   CarRequestDraft get _draft => CarRequestDraft(
+    pickup: _pickup.text,
     destination: _destination.text,
     mapsLink: _mapsLink.text,
     date: _date,
@@ -51,6 +65,7 @@ class _CarRequestScreenState extends State<CarRequestScreen> {
 
   @override
   void dispose() {
+    _pickup.dispose();
     _destination.dispose();
     _mapsLink.dispose();
     _notes.dispose();
@@ -104,9 +119,9 @@ class _CarRequestScreenState extends State<CarRequestScreen> {
       return;
     }
     setState(() => _sending = true);
-    final CarRequest request;
+    final Widget sent;
     try {
-      request = await CarRequestService.instance.submit(_draft);
+      sent = await _submit();
     } catch (e) {
       if (!mounted) return;
       setState(() => _sending = false);
@@ -119,8 +134,24 @@ class _CarRequestScreenState extends State<CarRequestScreen> {
     }
     if (!mounted) return;
     // The sent screen replaces the form, so Back does not reopen it filled.
-    Navigator.of(context).pushReplacement(
-      vipRoute(RequestSentScreen(request: request, now: widget.now)),
+    Navigator.of(context).pushReplacement(vipRoute(sent));
+  }
+
+  /// Sends the request and returns the screen that shows it.
+  Future<Widget> _submit() async {
+    if (!widget.fromSupport) {
+      final request = await CarRequestService.instance.submit(_draft);
+      return RequestSentScreen(request: request, now: widget.now);
+    }
+    final body = carBody(
+      _draft,
+      widget.now(),
+      subject: context.l10n.supCarTo(_draft.destination.trim()),
+    );
+    final created = await SupportService.instance.create(body, _key.of(body));
+    return SupportThreadScreen(
+      id: created.request.id,
+      request: created.request,
     );
   }
 
@@ -145,13 +176,27 @@ class _CarRequestScreenState extends State<CarRequestScreen> {
       body: SafeArea(
         child: Column(
           children: [
-            VipTopBar(trailing: _MyRequestsButton(label: l.carReqMyRequests)),
+            widget.fromSupport
+                ? VipTopBar(title: l.supNew)
+                : VipTopBar(
+                    trailing: _MyRequestsButton(label: l.carReqMyRequests),
+                  ),
             Expanded(
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(16, 2, 16, 24),
                 keyboardDismissBehavior:
                     ScrollViewKeyboardDismissBehavior.onDrag,
                 children: [
+                  if (widget.fromSupport) ...[
+                    const SizedBox(height: 8),
+                    SupportTypeHeader(
+                      selected: SupportType.transportation,
+                      onSelect: (t) {
+                        if (_sending || t == SupportType.transportation) return;
+                        swapSupportForm(context, t);
+                      },
+                    ),
+                  ],
                   _Heading(
                     child: FadeSlideIn(
                       child: Text(
@@ -172,6 +217,19 @@ class _CarRequestScreenState extends State<CarRequestScreen> {
                     ),
                   ),
                   const SizedBox(height: 16),
+                  if (widget.fromSupport)
+                    _Labeled(
+                      label: l.supPickup,
+                      optional: l.carReqOptional,
+                      child: _TextBox(
+                        key: const Key('carReqPickup'),
+                        controller: _pickup,
+                        icon: 'pin',
+                        maxLength: 200,
+                        hint: l.supPickupHint,
+                        textInputAction: TextInputAction.next,
+                      ),
+                    ),
                   FadeSlideIn(
                     delay: const Duration(milliseconds: 120),
                     child: _Labeled(
@@ -658,6 +716,7 @@ String carRequestSendError(AppLocalizations l, Object e) {
       'InvalidDestinationMapUrl' => l.carReqErrMapsInvalid,
       'DestinationTooLong' => l.carReqErrDestinationLong,
       'GuestNotesTooLong' => l.carReqErrNotesLong,
+      'SUPPORT_REQUEST_SCHEDULE_CONFLICT' => l.supErrSchedule,
       _ => null,
     };
     if (known != null) return known;

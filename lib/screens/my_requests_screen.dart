@@ -150,25 +150,11 @@ class _MyRequestsScreenState extends State<MyRequestsScreen> {
                               ),
                             ),
                         const SizedBox(height: 14),
-                        // One open request at a time: a new one waits
-                        // until it is rejected, closed or cancelled.
-                        if (all != null && openCarRequest(all) != null)
-                          Text(
-                            l.myReqOneOpen,
-                            key: const ValueKey('my-requests-one-open'),
-                            textAlign: TextAlign.center,
-                            style: body(
-                              size: 12,
-                              color: VipColors.textSecondary,
-                              height: 1.6,
-                            ),
-                          )
-                        else
-                          GoldButton(
-                            label: l.myReqNewCar,
-                            icon: 'a_car_ink',
-                            onTap: _newRequest,
-                          ),
+                        GoldButton(
+                          label: l.myReqNewCar,
+                          icon: 'a_car_ink',
+                          onTap: _newRequest,
+                        ),
                       ],
                     ),
                   ),

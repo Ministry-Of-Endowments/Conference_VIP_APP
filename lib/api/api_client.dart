@@ -4,6 +4,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
+import 'package:http_parser/http_parser.dart';
 
 import '../app/locale.dart';
 import 'api_config.dart';
@@ -33,6 +34,9 @@ class ApiClient {
 
   static final _http = http.Client();
   static const _timeout = Duration(seconds: 15);
+
+  /// A file takes longer than a JSON call on a phone network.
+  static const _uploadTimeout = Duration(seconds: 90);
 
   /// A server path, or a full link on the same server. A link to another
   /// host is refused, so the guest's token never leaves this server.
@@ -92,6 +96,7 @@ class ApiClient {
         );
       }
       Session.roles = roles;
+      Session.userId = ((me['id'] ?? me['userId']) as num?)?.toInt();
       final json = await get(profilePath);
       Session.profile = GuestProfile.fromJson(json);
       Session.profileJson = jsonEncode(json);
@@ -203,11 +208,56 @@ class ApiClient {
   static Future<Map<String, dynamic>> get(String path) =>
       _authorized('GET', path);
 
+  /// Authorized GET of a list: `data` is an array, not an object.
+  static Future<List<Map<String, dynamic>>> getList(String path) async {
+    final data = await _retrying(() => _sendAny('GET', path, auth: true));
+    return data is List
+        ? data.whereType<Map<String, dynamic>>().toList()
+        : const [];
+  }
+
   /// Authorized POST. On 401 it refreshes the access token once and retries.
+  ///
+  /// With an [idempotencyKey] the server answers a repeat of the same call
+  /// with the first result, so a retry never creates a second record.
   static Future<Map<String, dynamic>> post(
     String path, [
     Map<String, dynamic> body = const {},
-  ]) => _authorized('POST', path, body);
+    String? idempotencyKey,
+  ]) => _authorized('POST', path, body, idempotencyKey);
+
+  /// Authorized upload of one file, in the form field `file`.
+  static Future<Map<String, dynamic>> upload(
+    String path, {
+    required Uint8List bytes,
+    required String fileName,
+    required String contentType,
+    Map<String, String> fields = const {},
+    String? idempotencyKey,
+  }) => _retrying(() async {
+    // A request can be sent only once, so a retry builds it again.
+    final request = http.MultipartRequest('POST', _uri(path))
+      ..headers.addAll({
+        'Accept': 'application/json',
+        if (Session.accessToken != null)
+          'Authorization': 'Bearer ${Session.accessToken}',
+        'Idempotency-Key': ?idempotencyKey,
+      })
+      ..fields.addAll(fields)
+      ..files.add(
+        http.MultipartFile.fromBytes(
+          'file',
+          bytes,
+          filename: fileName,
+          contentType: MediaType.parse(contentType),
+        ),
+      );
+    final res = await _reach(
+      () async => http.Response.fromStream(await _http.send(request)),
+      _uploadTimeout,
+    );
+    return _object(_read(res));
+  });
 
   /// Authorized DELETE. On 401 it refreshes the access token once and retries.
   static Future<Map<String, dynamic>> delete(
@@ -219,13 +269,25 @@ class ApiClient {
     String method,
     String path, [
     Map<String, dynamic>? body,
-  ]) async {
+    String? idempotencyKey,
+  ]) => _retrying(
+    () => _send(
+      method,
+      path,
+      body: body,
+      auth: true,
+      idempotencyKey: idempotencyKey,
+    ),
+  );
+
+  /// Runs [call]; on 401 refreshes the access token once and runs it again.
+  static Future<T> _retrying<T>(Future<T> Function() call) async {
     try {
-      return await _send(method, path, body: body, auth: true);
+      return await call();
     } on ApiException catch (e) {
       if (e.statusCode != 401 || Session.refreshToken == null) rethrow;
       await _refreshOrEnd();
-      return _send(method, path, body: body, auth: true);
+      return call();
     }
   }
 
@@ -264,21 +326,42 @@ class ApiClient {
         data['refreshToken'] as String? ?? Session.refreshToken;
   }
 
+  static Map<String, dynamic> _object(Object? data) =>
+      data is Map<String, dynamic> ? data : const {};
+
   static Future<Map<String, dynamic>> _send(
     String method,
     String path, {
     Map<String, dynamic>? body,
     bool auth = false,
+    String? idempotencyKey,
+  }) async => _object(
+    await _sendAny(
+      method,
+      path,
+      body: body,
+      auth: auth,
+      idempotencyKey: idempotencyKey,
+    ),
+  );
+
+  /// Sends a call and returns the envelope's `data`, an object or a list.
+  static Future<Object?> _sendAny(
+    String method,
+    String path, {
+    Map<String, dynamic>? body,
+    bool auth = false,
+    String? idempotencyKey,
   }) async {
     final headers = <String, String>{
       'Accept': 'application/json',
       if (body != null) 'Content-Type': 'application/json',
       if (auth && Session.accessToken != null)
         'Authorization': 'Bearer ${Session.accessToken}',
+      'Idempotency-Key': ?idempotencyKey,
     };
-    final http.Response res;
-    try {
-      res = await switch (method) {
+    final res = await _reach(
+      () => switch (method) {
         'POST' => _http.post(
           _uri(path),
           headers: headers,
@@ -290,7 +373,19 @@ class ApiClient {
           body: jsonEncode(body),
         ),
         _ => _http.get(_uri(path), headers: headers),
-      }.timeout(_timeout);
+      },
+      _timeout,
+    );
+    return _read(res);
+  }
+
+  /// Runs [call], saying a network failure in the guest's language.
+  static Future<http.Response> _reach(
+    Future<http.Response> Function() call,
+    Duration timeout,
+  ) async {
+    try {
+      return await call().timeout(timeout);
     } on TimeoutException {
       throw ApiException(
         tr(
@@ -313,7 +408,10 @@ class ApiClient {
         ),
       );
     }
+  }
 
+  /// The envelope's `data`, or an [ApiException] with the server's reason.
+  static Object? _read(http.Response res) {
     Map<String, dynamic> json = const {};
     if (res.body.isNotEmpty) {
       try {
@@ -339,8 +437,7 @@ class ApiClient {
     final message = reason ?? (json['message'] ?? json['Message'])?.toString();
 
     if (res.statusCode >= 200 && res.statusCode < 300 && status != 'error') {
-      final data = json['data'] ?? json['Data'];
-      return data is Map<String, dynamic> ? data : const {};
+      return json['data'] ?? json['Data'];
     }
     throw ApiException(
       switch (res.statusCode) {
@@ -370,7 +467,8 @@ class ApiClient {
     );
   }
 
-  /// A code is one word in Latin letters, like `StartAtInPast`; a reason is
-  /// a sentence.
-  static bool _isErrorCode(String s) => RegExp(r'^[A-Z][A-Za-z]+$').hasMatch(s);
+  /// A code is one word in Latin letters, like `StartAtInPast` or
+  /// `SUPPORT_REQUEST_COMMENT_CLOSED`; a reason is a sentence.
+  static bool _isErrorCode(String s) =>
+      RegExp(r'^[A-Z][A-Za-z0-9_]+$').hasMatch(s);
 }

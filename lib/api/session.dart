@@ -139,6 +139,9 @@ class Session {
   static String? accessToken;
   static String? refreshToken;
   static List<String> roles = const [];
+
+  /// The account's id (not the guest's), as comments carry their author.
+  static int? userId;
   static GuestProfile? profile;
 
   /// The profile JSON as last loaded, to tell a real change from a reload
@@ -176,6 +179,7 @@ class Session {
     accessToken = null;
     refreshToken = null;
     roles = const [];
+    userId = null;
     profile = null;
     profileJson = null;
     photo.value = null;
