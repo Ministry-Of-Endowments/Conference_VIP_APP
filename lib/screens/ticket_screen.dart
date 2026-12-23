@@ -171,7 +171,9 @@ class _TicketCard extends StatelessWidget {
               children: [
                 const SizedBox(height: 19),
                 VipChip(
-                  label: context.l10n.homeGuestOfHonour,
+                  label: Persona.isVip
+                      ? context.l10n.homeGuestOfHonour
+                      : context.l10n.homeConferenceGuest,
                   solid: true,
                   height: 26,
                   hPad: 12,

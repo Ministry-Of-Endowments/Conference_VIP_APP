@@ -830,6 +830,12 @@ abstract class AppLocalizations {
   /// **'Enter your password.'**
   String get loginErrPassword;
 
+  /// No description provided for @loginErrUnexpected.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not sign you in. Please try again.'**
+  String get loginErrUnexpected;
+
   /// No description provided for @loginTitle.
   ///
   /// In en, this message translates to:
@@ -2672,6 +2678,12 @@ abstract class AppLocalizations {
   /// **'The request could not be sent. Please try again.'**
   String get carReqErrSend;
 
+  /// No description provided for @carReqErrNotReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Car requests are not available yet.'**
+  String get carReqErrNotReady;
+
   /// No description provided for @reqSentTitle.
   ///
   /// In en, this message translates to:
@@ -3254,12 +3266,6 @@ abstract class AppLocalizations {
   /// **'Request details'**
   String get homeRideDetails;
 
-  /// No description provided for @myReqOneOpen.
-  ///
-  /// In en, this message translates to:
-  /// **'You have an open car request. You can ask for a new car once it is closed or cancelled.'**
-  String get myReqOneOpen;
-
   /// No description provided for @carReqErrOpenExists.
   ///
   /// In en, this message translates to:
@@ -3277,6 +3283,342 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The notes are too long. Please shorten them.'**
   String get carReqErrNotesLong;
+
+  /// No description provided for @navSupport.
+  ///
+  /// In en, this message translates to:
+  /// **'Support'**
+  String get navSupport;
+
+  /// No description provided for @supEyebrow.
+  ///
+  /// In en, this message translates to:
+  /// **'We are here to help'**
+  String get supEyebrow;
+
+  /// No description provided for @supTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Support requests'**
+  String get supTitle;
+
+  /// No description provided for @supTypeCar.
+  ///
+  /// In en, this message translates to:
+  /// **'Car'**
+  String get supTypeCar;
+
+  /// No description provided for @supTypeStay.
+  ///
+  /// In en, this message translates to:
+  /// **'Stay'**
+  String get supTypeStay;
+
+  /// No description provided for @supTypeReception.
+  ///
+  /// In en, this message translates to:
+  /// **'Reception'**
+  String get supTypeReception;
+
+  /// No description provided for @supTypeInquiry.
+  ///
+  /// In en, this message translates to:
+  /// **'Inquiry'**
+  String get supTypeInquiry;
+
+  /// No description provided for @supYours.
+  ///
+  /// In en, this message translates to:
+  /// **'Your requests'**
+  String get supYours;
+
+  /// No description provided for @supOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open {count}'**
+  String supOpen(String count);
+
+  /// No description provided for @supEnded.
+  ///
+  /// In en, this message translates to:
+  /// **'Ended {count}'**
+  String supEnded(String count);
+
+  /// No description provided for @supYou.
+  ///
+  /// In en, this message translates to:
+  /// **'You'**
+  String get supYou;
+
+  /// No description provided for @supTeam.
+  ///
+  /// In en, this message translates to:
+  /// **'Support team'**
+  String get supTeam;
+
+  /// No description provided for @supTeamOps.
+  ///
+  /// In en, this message translates to:
+  /// **'the operations room'**
+  String get supTeamOps;
+
+  /// No description provided for @supTeamStay.
+  ///
+  /// In en, this message translates to:
+  /// **'the accommodation officer'**
+  String get supTeamStay;
+
+  /// No description provided for @supTeamReception.
+  ///
+  /// In en, this message translates to:
+  /// **'the reception officer'**
+  String get supTeamReception;
+
+  /// No description provided for @supHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'How can we help?'**
+  String get supHelp;
+
+  /// No description provided for @supEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a request type above. It goes straight to the right team, and you follow the replies here.'**
+  String get supEmpty;
+
+  /// No description provided for @supNoneOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'No open requests.'**
+  String get supNoneOpen;
+
+  /// No description provided for @supNoneEnded.
+  ///
+  /// In en, this message translates to:
+  /// **'No ended requests.'**
+  String get supNoneEnded;
+
+  /// No description provided for @supNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New request'**
+  String get supNew;
+
+  /// No description provided for @supKind.
+  ///
+  /// In en, this message translates to:
+  /// **'Request type'**
+  String get supKind;
+
+  /// No description provided for @supHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Write your request here…'**
+  String get supHint;
+
+  /// No description provided for @supTextRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Write your request first.'**
+  String get supTextRequired;
+
+  /// No description provided for @supAttach.
+  ///
+  /// In en, this message translates to:
+  /// **'Attach a photo or file'**
+  String get supAttach;
+
+  /// No description provided for @supAttachPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo'**
+  String get supAttachPhoto;
+
+  /// No description provided for @supAttachFile.
+  ///
+  /// In en, this message translates to:
+  /// **'File'**
+  String get supAttachFile;
+
+  /// No description provided for @supNotify.
+  ///
+  /// In en, this message translates to:
+  /// **'You get a notification for every reply or change to the request.'**
+  String get supNotify;
+
+  /// No description provided for @supSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send request'**
+  String get supSend;
+
+  /// No description provided for @supPickup.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick-up place'**
+  String get supPickup;
+
+  /// No description provided for @supPickupHint.
+  ///
+  /// In en, this message translates to:
+  /// **'For example: Al Masa Hotel, main entrance'**
+  String get supPickupHint;
+
+  /// No description provided for @supCarTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Car to {place}'**
+  String supCarTo(String place);
+
+  /// No description provided for @supFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'From: {place}'**
+  String supFrom(String place);
+
+  /// No description provided for @supFileType.
+  ///
+  /// In en, this message translates to:
+  /// **'Only photos and PDF files can be attached.'**
+  String get supFileType;
+
+  /// No description provided for @supFileBig.
+  ///
+  /// In en, this message translates to:
+  /// **'The file is larger than 5 MB.'**
+  String get supFileBig;
+
+  /// No description provided for @supFilePickFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open the file.'**
+  String get supFilePickFailed;
+
+  /// No description provided for @supAttachFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not attach the file. Please try again.'**
+  String get supAttachFailed;
+
+  /// No description provided for @supAttachFailedSent.
+  ///
+  /// In en, this message translates to:
+  /// **'The request was sent, but a file was not attached. Attach it here.'**
+  String get supAttachFailedSent;
+
+  /// No description provided for @supNotStarted.
+  ///
+  /// In en, this message translates to:
+  /// **'The team has not started the review yet'**
+  String get supNotStarted;
+
+  /// No description provided for @supInReview.
+  ///
+  /// In en, this message translates to:
+  /// **'The team is reviewing your request'**
+  String get supInReview;
+
+  /// No description provided for @supStepSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Request sent to {team}'**
+  String supStepSent(String team);
+
+  /// No description provided for @supStepApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'Approved, and a car assigned'**
+  String get supStepApproved;
+
+  /// No description provided for @supStepClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'Request closed'**
+  String get supStepClosed;
+
+  /// No description provided for @supStepRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Request rejected'**
+  String get supStepRejected;
+
+  /// No description provided for @supStepCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Request cancelled'**
+  String get supStepCancelled;
+
+  /// No description provided for @supStepInProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'In progress'**
+  String get supStepInProgress;
+
+  /// No description provided for @supAddDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'You can add any details here. You will be notified of the reply.'**
+  String get supAddDetails;
+
+  /// No description provided for @supCarArrives.
+  ///
+  /// In en, this message translates to:
+  /// **'The car arrives'**
+  String get supCarArrives;
+
+  /// No description provided for @supDriver.
+  ///
+  /// In en, this message translates to:
+  /// **'Driver: {name}'**
+  String supDriver(String name);
+
+  /// No description provided for @supComment.
+  ///
+  /// In en, this message translates to:
+  /// **'Write a comment…'**
+  String get supComment;
+
+  /// No description provided for @supCommentFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not send the comment. Please try again.'**
+  String get supCommentFailed;
+
+  /// No description provided for @supEndedNote.
+  ///
+  /// In en, this message translates to:
+  /// **'This request has ended and takes no more comments.'**
+  String get supEndedNote;
+
+  /// No description provided for @supLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load the request.'**
+  String get supLoadFailed;
+
+  /// No description provided for @supErrChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'The request has just changed. Check its status, then try again.'**
+  String get supErrChanged;
+
+  /// No description provided for @supErrTransition.
+  ///
+  /// In en, this message translates to:
+  /// **'This can no longer be done to the request.'**
+  String get supErrTransition;
+
+  /// No description provided for @supErrSchedule.
+  ///
+  /// In en, this message translates to:
+  /// **'You already have an approved trip at that time.'**
+  String get supErrSchedule;
+
+  /// No description provided for @supErrNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'The request was not found.'**
+  String get supErrNotFound;
 }
 
 class _AppLocalizationsDelegate

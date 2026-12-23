@@ -298,6 +298,10 @@ void main() {
         expect(say(['InvalidDestinationMapUrl']), l.carReqErrMapsInvalid);
         expect(say(['DestinationTooLong']), l.carReqErrDestinationLong);
         expect(say(['GuestNotesTooLong']), l.carReqErrNotesLong);
+        expect(
+          say(['SUPPORT_REQUEST_CUTOVER_NOT_READY']),
+          l.carReqErrNotReady,
+        );
         // An unknown code falls back to the server's reason.
         expect(say(['SomethingNew']), 'يوجد بالفعل طلب');
         expect(carRequestSendError(l, StateError('x')), l.carReqErrSend);

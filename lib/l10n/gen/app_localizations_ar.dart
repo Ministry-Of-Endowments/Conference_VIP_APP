@@ -408,6 +408,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get loginErrPassword => 'أدخلوا كلمة المرور.';
 
   @override
+  String get loginErrUnexpected => 'تعذّر إتمام الدخول. حاولوا مرة أخرى.';
+
+  @override
   String get loginTitle => 'الدخول بالدعوة الشخصية';
 
   @override
@@ -1405,6 +1408,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get carReqErrSend => 'تعذّر إرسال الطلب. حاولوا مرة أخرى.';
 
   @override
+  String get carReqErrNotReady => 'طلب السيارات غير متاح الآن.';
+
+  @override
   String get reqSentTitle => 'طلب سيارة';
 
   @override
@@ -1736,10 +1742,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get homeRideDetails => 'تفاصيل الطلب';
 
   @override
-  String get myReqOneOpen =>
-      'لديكم طلب سيارة مفتوح. يمكنكم طلب سيارة جديدة بعد إغلاقه أو إلغائه.';
-
-  @override
   String get carReqErrOpenExists =>
       'لديكم طلب سيارة مفتوح بالفعل. يمكنكم طلب سيارة جديدة بعد إغلاقه أو إلغائه.';
 
@@ -1749,4 +1751,189 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get carReqErrNotesLong => 'الملاحظات طويلة جدًا. اختصروها.';
+
+  @override
+  String get navSupport => 'الدعم';
+
+  @override
+  String get supEyebrow => 'نحن هنا لخدمتكم';
+
+  @override
+  String get supTitle => 'طلبات الدعم';
+
+  @override
+  String get supTypeCar => 'سيارة';
+
+  @override
+  String get supTypeStay => 'الإقامة';
+
+  @override
+  String get supTypeReception => 'الاستقبال';
+
+  @override
+  String get supTypeInquiry => 'استفسار';
+
+  @override
+  String get supYours => 'طلباتكم';
+
+  @override
+  String supOpen(String count) {
+    return 'مفتوحة $count';
+  }
+
+  @override
+  String supEnded(String count) {
+    return 'منتهية $count';
+  }
+
+  @override
+  String get supYou => 'أنتم';
+
+  @override
+  String get supTeam => 'فريق الدعم';
+
+  @override
+  String get supTeamOps => 'غرفة العمليات';
+
+  @override
+  String get supTeamStay => 'مسئول الإقامة';
+
+  @override
+  String get supTeamReception => 'مسئول الاستقبال';
+
+  @override
+  String get supHelp => 'كيف نساعدكم؟';
+
+  @override
+  String get supEmpty =>
+      'اختاروا نوع الطلب من الأعلى. يصل إلى الفريق المختص مباشرة، وتتابعون الردود من هنا.';
+
+  @override
+  String get supNoneOpen => 'لا توجد طلبات مفتوحة.';
+
+  @override
+  String get supNoneEnded => 'لا توجد طلبات منتهية.';
+
+  @override
+  String get supNew => 'طلب جديد';
+
+  @override
+  String get supKind => 'نوع الطلب';
+
+  @override
+  String get supHint => 'اكتبوا طلبكم هنا…';
+
+  @override
+  String get supTextRequired => 'اكتبوا طلبكم أولًا.';
+
+  @override
+  String get supAttach => 'إرفاق صورة أو ملف';
+
+  @override
+  String get supAttachPhoto => 'صورة';
+
+  @override
+  String get supAttachFile => 'ملف';
+
+  @override
+  String get supNotify => 'يصلكم إشعار عند كل رد أو تغيير في حالة الطلب.';
+
+  @override
+  String get supSend => 'إرسال الطلب';
+
+  @override
+  String get supPickup => 'مكان الانطلاق';
+
+  @override
+  String get supPickupHint => 'مثال: فندق الماسة · المدخل الرئيسي';
+
+  @override
+  String supCarTo(String place) {
+    return 'سيارة إلى $place';
+  }
+
+  @override
+  String supFrom(String place) {
+    return 'من: $place';
+  }
+
+  @override
+  String get supFileType => 'يمكن إرفاق الصور وملفات PDF فقط.';
+
+  @override
+  String get supFileBig => 'حجم الملف أكبر من ٥ ميجابايت.';
+
+  @override
+  String get supFilePickFailed => 'تعذّر فتح الملف.';
+
+  @override
+  String get supAttachFailed => 'تعذّر إرفاق الملف. حاولوا مرة أخرى.';
+
+  @override
+  String get supAttachFailedSent =>
+      'تم إرسال الطلب، لكن تعذّر إرفاق ملف. أرفقوه من هنا.';
+
+  @override
+  String get supNotStarted => 'لم يبدأ الفريق المراجعة بعد';
+
+  @override
+  String get supInReview => 'الفريق يراجع طلبكم';
+
+  @override
+  String supStepSent(String team) {
+    return 'تم إرسال الطلب إلى $team';
+  }
+
+  @override
+  String get supStepApproved => 'تمت الموافقة وتخصيص السيارة';
+
+  @override
+  String get supStepClosed => 'أُغلق الطلب';
+
+  @override
+  String get supStepRejected => 'رُفض الطلب';
+
+  @override
+  String get supStepCancelled => 'أُلغي الطلب';
+
+  @override
+  String get supStepInProgress => 'قيد التنفيذ';
+
+  @override
+  String get supAddDetails =>
+      'يمكنكم إضافة أي تفاصيل هنا، وسيصلكم إشعار عند الرد.';
+
+  @override
+  String get supCarArrives => 'تصل السيارة';
+
+  @override
+  String supDriver(String name) {
+    return 'السائق: $name';
+  }
+
+  @override
+  String get supComment => 'اكتبوا تعليقًا…';
+
+  @override
+  String get supCommentFailed => 'تعذّر إرسال التعليق. حاولوا مرة أخرى.';
+
+  @override
+  String get supEndedNote => 'انتهى هذا الطلب ولا يمكن إضافة تعليقات.';
+
+  @override
+  String get supLoadFailed => 'تعذّر تحميل الطلب.';
+
+  @override
+  String get supErrChanged =>
+      'تغيّر الطلب للتو. راجعوا حالته ثم حاولوا مرة أخرى.';
+
+  @override
+  String get supErrTransition => 'لم يعد هذا الإجراء متاحًا للطلب.';
+
+  @override
+  String get supErrSchedule =>
+      'لديكم رحلة أخرى تمت الموافقة عليها في نفس الموعد.';
+
+  @override
+  String get supErrNotFound => 'لم يتم العثور على الطلب.';
 }

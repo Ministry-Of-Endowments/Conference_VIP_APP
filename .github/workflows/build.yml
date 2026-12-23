@@ -168,15 +168,17 @@ jobs:
             <key>teamID</key><string>$TEAM_ID</string>
             <key>signingStyle</key><string>manual</string>
             <key>provisioningProfiles</key>
-            <dict><key>org.fekrahouse.vipApp</key><string>$NAME</string></dict>
+            <dict><key>ConferenceAPPLE</key><string>$NAME</string></dict>
           </dict>
           </plist>
           PLIST
 
           # Sign the Runner target manually with this team and profile.
-          # (Only the Runner target's lines end in "vipApp;"; RunnerTests is untouched.)
+          # (Only the Runner target's lines end in "ConferenceAPPLE;"; RunnerTests is untouched.)
+          # Distribution profiles use Apple's production push service.
           sed -i '' \
-            -e "s/PRODUCT_BUNDLE_IDENTIFIER = org.fekrahouse.vipApp;/PRODUCT_BUNDLE_IDENTIFIER = org.fekrahouse.vipApp; CODE_SIGN_STYLE = Manual; DEVELOPMENT_TEAM = $TEAM_ID; PROVISIONING_PROFILE_SPECIFIER = \"$NAME\"; CODE_SIGN_IDENTITY = \"Apple Distribution\";/g" \
+            -e "s/PRODUCT_BUNDLE_IDENTIFIER = ConferenceAPPLE;/PRODUCT_BUNDLE_IDENTIFIER = ConferenceAPPLE; CODE_SIGN_STYLE = Manual; DEVELOPMENT_TEAM = $TEAM_ID; PROVISIONING_PROFILE_SPECIFIER = \"$NAME\"; CODE_SIGN_IDENTITY = \"Apple Distribution\";/g" \
+            -e "s/APS_ENVIRONMENT = development;/APS_ENVIRONMENT = production;/g" \
             ios/Runner.xcodeproj/project.pbxproj
 
       - name: Build signed IPA

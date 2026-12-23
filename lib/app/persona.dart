@@ -68,11 +68,6 @@ class Persona {
     return plain.isEmpty ? '' : plain.characters.first;
   }
 
-  /// The guest record id as a five-digit VIP number, in the app's digits.
-  static String get vipNo {
-    return localDigits((_p?.id ?? 0).toString().padLeft(5, '0'));
-  }
-
   // Not served by the API yet: demo data in both languages.
   static const invitation = 'CN37-0412';
 

@@ -55,7 +55,7 @@ keyPassword=...
 
 ### iOS (installable IPA)
 
-Needs an Apple Developer account and an App ID `org.fekrahouse.vipApp`.
+Needs an Apple Developer account and an App ID `ConferenceAPPLE`.
 
 | Secret | Value |
 |---|---|
@@ -68,6 +68,9 @@ Needs an Apple Developer account and an App ID `org.fekrahouse.vipApp`.
 The profile type must match the export method: an Ad Hoc profile lists the
 iPhones it can be installed on; an App Store profile is for TestFlight and the
 App Store.
+
+The App ID needs the **Push Notifications** capability, and the profile must
+be created after turning it on. Otherwise signing fails on `aps-environment`.
 
 ### Email after each build
 

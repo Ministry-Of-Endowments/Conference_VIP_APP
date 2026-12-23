@@ -3,7 +3,9 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../api/api_client.dart';
-import '../api/car_requests.dart';
+import '../api/push.dart';
+import '../api/support_live.dart';
+import '../api/support_requests.dart';
 import '../app/biometric_prompt.dart';
 import '../app/glass.dart';
 import '../app/locale.dart';
@@ -14,6 +16,8 @@ import 'home_screen.dart';
 import 'account_screen.dart';
 import 'library_screen.dart';
 import 'program_screen.dart';
+import 'support_screen.dart';
+import 'support_thread_screen.dart';
 
 /// Bottom-navigation shell. Tabs match the Figma nav bar (RTL: home on the right).
 class VipShell extends StatefulWidget {
@@ -33,39 +37,76 @@ class _VipShellState extends State<VipShell> with WidgetsBindingObserver {
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
+    // The phone cuts the connection of an app in the background anyway.
+    if (state == AppLifecycleState.paused) SupportLive.stop();
     if (state != AppLifecycleState.resumed) return;
+    SupportLive.start();
     final now = DateTime.now();
     if (now.difference(_loadedAt) < _reloadAfter) return;
-    _loadedAt = now;
+    _reload();
+  }
+
+  void _reload() {
+    _loadedAt = DateTime.now();
     // A changed car or driver shows; an ended session goes to sign-in.
     ApiClient.reloadProfile().catchError((_) => false);
-    // Approved, closed or changed car requests show on the home card.
-    CarRequestService.changes.value++;
+    // Changed requests show on the Support tab and the home car card.
+    SupportService.changed();
   }
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    SupportLive.start();
     // The shell opens right after a sign-in: let it fade in, then offer the
-    // fingerprint (only the first time).
-    _offer = Timer(const Duration(milliseconds: 900), () {
-      if (mounted) offerBiometricLogin(context);
+    // fingerprint (only the first time), and after it the phone's own
+    // question about notifications.
+    _offer = Timer(const Duration(milliseconds: 900), () async {
+      if (!mounted) return;
+      await offerBiometricLogin(context);
+      if (mounted) await Push.start();
     });
+    _received = Push.received.listen(_onPush);
+    Push.openedRequest.addListener(_openTapped);
+    // A tap that started the app waited for the sign-in.
+    WidgetsBinding.instance.addPostFrameCallback((_) => _openTapped());
+  }
+
+  /// A notification arrived while the app is open: show it and load what it
+  /// is about.
+  void _onPush(String text) {
+    showVipToast(context, text, icon: 'bell');
+    _reload();
+  }
+
+  /// Opens the request of a tapped notification.
+  void _openTapped() {
+    final id = Push.openedRequest.value;
+    if (id == null || !mounted) return;
+    Push.openedRequest.value = null;
+    SupportService.changed();
+    Navigator.of(context).push(vipRoute(SupportThreadScreen(id: id)));
   }
 
   late final Timer _offer;
+  late final StreamSubscription<String> _received;
 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    SupportLive.stop();
+    SupportService.unread.value = const {};
     _offer.cancel();
+    _received.cancel();
+    Push.openedRequest.removeListener(_openTapped);
     super.dispose();
   }
 
   List<(String, String)> _items(BuildContext context) => [
     ('nav_home', context.l10n.navHome),
     ('nav_cal', context.l10n.navProgram),
+    ('nav_support', context.l10n.navSupport),
     ('nav_book', context.l10n.navLibrary),
     ('nav_user', context.l10n.navAccount),
   ];
@@ -82,6 +123,7 @@ class _VipShellState extends State<VipShell> with WidgetsBindingObserver {
           children: const [
             HomeScreen(),
             ProgramScreen(showBack: false),
+            SupportScreen(),
             LibraryScreen(showBack: false),
             AccountScreen(showBack: false),
           ],
@@ -179,12 +221,15 @@ class _NavBar extends StatelessWidget {
                       borderRadius: BorderRadius.circular(14),
                     ),
                     alignment: Alignment.center,
-                    child: VipIcon(
-                      items[i].$1,
-                      size: 20,
-                      color: selected == i
-                          ? VipColors.goldAccent
-                          : VipColors.textMuted,
+                    child: _UnreadBadge(
+                      show: items[i].$1 == 'nav_support',
+                      child: VipIcon(
+                        items[i].$1,
+                        size: 20,
+                        color: selected == i
+                            ? VipColors.goldAccent
+                            : VipColors.textMuted,
+                      ),
                     ),
                   ),
                   const SizedBox(height: 4),
@@ -209,6 +254,55 @@ class _NavBar extends StatelessWidget {
             ),
           ),
       ],
+    );
+  }
+}
+
+/// The number of unread support notifications on the tab's icon.
+class _UnreadBadge extends StatelessWidget {
+  const _UnreadBadge({required this.show, required this.child});
+
+  final bool show;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!show) return child;
+    return ValueListenableBuilder<Map<int, List<int>>>(
+      valueListenable: SupportService.unread,
+      builder: (context, unread, _) {
+        final count = unread.values.fold(0, (sum, ids) => sum + ids.length);
+        return Stack(
+          clipBehavior: Clip.none,
+          children: [
+            child,
+            if (count > 0)
+              PositionedDirectional(
+                end: -9,
+                top: -7,
+                child: Container(
+                  key: const ValueKey('support-unread'),
+                  constraints: const BoxConstraints(minWidth: 16),
+                  height: 16,
+                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: VipColors.orange,
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Text(
+                    localDigits(count > 99 ? '99+' : count),
+                    style: body(
+                      size: 9,
+                      weight: FontWeight.w800,
+                      color: Colors.white,
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        );
+      },
     );
   }
 }

@@ -2,6 +2,8 @@ import java.util.Properties
 
 plugins {
     id("com.android.application")
+    // Reads google-services.json (Firebase push notifications).
+    id("com.google.gms.google-services")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
@@ -25,8 +27,7 @@ android {
     }
 
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "org.fekrahouse.vip_app"
+        applicationId = "com.conference.app"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion
@@ -54,6 +55,12 @@ android {
                 keyPassword = keyProperties.getProperty("keyPassword")
             }
         }
+    }
+
+    // Android lint itself crashes on firebase_core's Kotlin file and stops the
+    // release build; `flutter analyze` still checks the app.
+    lint {
+        checkReleaseBuilds = false
     }
 
     buildTypes {

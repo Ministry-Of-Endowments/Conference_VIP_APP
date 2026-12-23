@@ -49,6 +49,10 @@ class _LoginScreenState extends State<LoginScreen>
   bool _busy = false;
   String? _error;
 
+  /// The username is what is missing, so its field turns red.
+  bool _userMissing = false;
+  Locale? _locale;
+
   /// Set when the guest can sign in with the fingerprint.
   BiometricKind _biometric = BiometricKind.none;
 
@@ -76,8 +80,24 @@ class _LoginScreenState extends State<LoginScreen>
     super.dispose();
   }
 
-  void _fail(String message) {
-    setState(() => _error = message);
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final locale = Localizations.localeOf(context);
+    // A message in the previous language goes away with it.
+    if (_locale != null && _locale != locale) _error = null;
+    _locale = locale;
+  }
+
+  void _clearError(String _) {
+    if (_error != null) setState(() => _error = null);
+  }
+
+  void _fail(String message, {bool userMissing = false}) {
+    setState(() {
+      _error = message;
+      _userMissing = userMissing;
+    });
     _shake.forward(from: 0);
     HapticFeedback.mediumImpact();
   }
@@ -87,7 +107,7 @@ class _LoginScreenState extends State<LoginScreen>
     FocusScope.of(context).unfocus();
     final login = _user.text.trim();
     if (login.isEmpty) {
-      _fail(context.l10n.loginErrUsername);
+      _fail(context.l10n.loginErrUsername, userMissing: true);
       return;
     }
     if (_code.text.isEmpty) {
@@ -105,6 +125,12 @@ class _LoginScreenState extends State<LoginScreen>
       setState(() => _busy = false);
       // Keep the password, so a typo can be fixed without typing it all again.
       _fail(e.message);
+      return;
+    } catch (_) {
+      // An answer the app cannot read: say so instead of checking for ever.
+      if (!mounted) return;
+      setState(() => _busy = false);
+      _fail(context.l10n.loginErrUnexpected);
       return;
     }
     await BiometricLogin.onPasswordSignIn();
@@ -135,6 +161,10 @@ class _LoginScreenState extends State<LoginScreen>
         if (e.statusCode == 401) _biometric = BiometricKind.none;
       });
       _fail(e.message);
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _busy = false);
+      _fail(l.loginErrUnexpected);
     }
   }
 
@@ -314,6 +344,8 @@ class _LoginScreenState extends State<LoginScreen>
           _Field(
             controller: _user,
             hint: context.l10n.loginUsernameHint,
+            error: _error != null && _userMissing,
+            onChanged: _clearError,
             keyboardType: TextInputType.emailAddress,
             ltr: true,
             textInputAction: TextInputAction.next,
@@ -335,17 +367,13 @@ class _LoginScreenState extends State<LoginScreen>
               controller: _code,
               focusNode: _codeFocus,
               hint: '••••••••',
-              error: _error != null,
+              error: _error != null && !_userMissing,
               obscure: _hidden,
               enabled: !_busy,
               keyboardType: TextInputType.visiblePassword,
               ltr: true,
               textInputAction: TextInputAction.done,
-              onChanged: (_) {
-                if (_error != null) {
-                  setState(() => _error = null);
-                }
-              },
+              onChanged: _clearError,
               onSubmitted: (_) => _submit(),
               trailing: GestureDetector(
                 onTap: () => setState(() => _hidden = !_hidden),

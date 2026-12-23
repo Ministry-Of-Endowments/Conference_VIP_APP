@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../api/api_client.dart';
 import '../api/biometric_login.dart';
+import '../api/push.dart';
 import '../api/session.dart';
 import '../app/glass.dart';
 import '../app/locale.dart';
@@ -42,6 +43,7 @@ class AccountScreen extends StatelessWidget {
 
   Future<void> _signOut(BuildContext context) async {
     final nav = Navigator.of(context, rootNavigator: true);
+    await Push.stop();
     // Fingerprint sign-in keeps this refresh token on the device, so it is
     // revoked on the server only when fingerprint sign-in is off.
     if (!await BiometricLogin.isEnabled()) await ApiClient.logout();
@@ -123,7 +125,11 @@ class AccountScreen extends StatelessWidget {
                       FadeSlideIn(
                         delay: _step * 3,
                         child: Center(
-                          child: GoldChip(label: l10n.homeGuestOfHonour),
+                          child: GoldChip(
+                            label: Persona.isVip
+                                ? l10n.homeGuestOfHonour
+                                : l10n.homeConferenceGuest,
+                          ),
                         ),
                       ),
                       const SizedBox(height: 16),

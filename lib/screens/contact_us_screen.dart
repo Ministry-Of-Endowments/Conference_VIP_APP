@@ -1,14 +1,21 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../api/session.dart';
 import '../app/locale.dart';
 import '../app/theme.dart';
 import '../app/persona.dart';
 import '../app/widgets.dart';
+import 'new_support_screen.dart';
 import 'ops_inquiry_screen.dart';
 
+/// Asks the operations room: a real support request for a signed-in guest.
+/// Before sign-in (this screen also opens from there) the demo chat stays.
+Widget opsChannel() =>
+    Session.isSignedIn ? const NewSupportScreen() : const OpsInquiryScreen();
+
 /// Figma "19 · تواصل معنا · غامق" (node 13:417).
-/// The operations-room channel opens [OpsInquiryScreen]; the coordinator
+/// The operations-room channel opens a support request; the coordinator
 /// channel opens the same chat on the coordinator thread.
 class ContactUsScreen extends StatelessWidget {
   const ContactUsScreen({super.key});
@@ -149,7 +156,7 @@ class ContactUsScreen extends StatelessWidget {
                             sub: l.contactOpsSub,
                             onTap: () =>
                                 Navigator.of(context)
-                                    .push(vipRoute(const OpsInquiryScreen())),
+                                    .push(vipRoute(opsChannel())),
                           ),
                         ),
                         const SizedBox(height: 12),

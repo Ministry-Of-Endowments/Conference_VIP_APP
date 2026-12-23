@@ -99,44 +99,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             delay: const Duration(milliseconds: 280),
                             child: const _ContactCard(),
                           ),
-                          const SizedBox(height: 20),
-                          _Inset(
-                            child: FadeSlideIn(
-                              delay: const Duration(milliseconds: 360),
-                              child: SizedBox(
-                                height: 26,
-                                child: Text(
-                                  context.l10n.profileStayPrefs,
-                                  style: body(
-                                    size: 13,
-                                    weight: FontWeight.w800,
-                                    color: VipColors.textSecondary,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                          FadeSlideIn(
-                            delay: const Duration(milliseconds: 420),
-                            child: Row(
-                              children: [
-                                _Pref(
-                                  icon: 'utensils',
-                                  label: context.l10n.profilePrefMeal,
-                                ),
-                                const SizedBox(width: 8),
-                                _Pref(
-                                  icon: 'hotel',
-                                  label: context.l10n.profilePrefHighFloor,
-                                ),
-                                const SizedBox(width: 8),
-                                _Pref(
-                                  icon: 'user_gold',
-                                  label: context.l10n.profilePrefCompanion,
-                                ),
-                              ],
-                            ),
-                          ),
                           const SizedBox(height: 24),
                         ],
                       ),
@@ -279,13 +241,12 @@ class _IdCard extends StatelessWidget {
               ),
             ),
           ),
-          PositionedDirectional(
-            start: 118,
-            top: 98,
-            child: VipChip(
-              label: Persona.isVip ? '${Persona.vipNo} · VIP' : Persona.vipNo,
-            ), // In RTL, VIP sits on the left, as in Figma
-          ),
+          if (Persona.isVip)
+            const PositionedDirectional(
+              start: 118,
+              top: 98,
+              child: VipChip(label: 'VIP'),
+            ),
           PositionedDirectional(
             end: 14,
             top: 126,
@@ -395,55 +356,6 @@ class _ContactRow extends StatelessWidget {
             child: Text(value, style: body(size: 14, weight: FontWeight.w700)),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _Pref extends StatelessWidget {
-  const _Pref({required this.icon, required this.label});
-
-  final String icon;
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    // Figma pref tile 100×64: icon at y 11, label at y 37 (outer).
-    return PressScale(
-      child: SizedBox(
-        width: 100,
-        height: 64,
-        child: VipCard(
-          radius: 18,
-          child: Stack(
-            children: [
-              Positioned(
-                left: 0,
-                right: 0,
-                top: 10,
-                child: Center(child: VipIcon(icon, size: 20)),
-              ),
-              Positioned(
-                left: 0,
-                right: 0,
-                top: 36,
-                // Shrinks a longer English label to fit the 100-wide tile.
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 4),
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    alignment: Alignment.topCenter,
-                    child: Text(
-                      label,
-                      textAlign: TextAlign.center,
-                      style: body(size: 11, weight: FontWeight.w700),
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
       ),
     );
   }
