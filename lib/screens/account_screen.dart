@@ -125,7 +125,11 @@ class AccountScreen extends StatelessWidget {
                       FadeSlideIn(
                         delay: _step * 3,
                         child: Center(
-                          child: GoldChip(label: l10n.homeGuestOfHonour),
+                          child: GoldChip(
+                            label: Persona.isVip
+                                ? l10n.homeGuestOfHonour
+                                : l10n.homeConferenceGuest,
+                          ),
                         ),
                       ),
                       const SizedBox(height: 16),
