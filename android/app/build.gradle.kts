@@ -57,6 +57,12 @@ android {
         }
     }
 
+    // Android lint itself crashes on firebase_core's Kotlin file and stops the
+    // release build; `flutter analyze` still checks the app.
+    lint {
+        checkReleaseBuilds = false
+    }
+
     buildTypes {
         release {
             signingConfig = signingConfigs.getByName(if (hasReleaseKey) "release" else "debug")
