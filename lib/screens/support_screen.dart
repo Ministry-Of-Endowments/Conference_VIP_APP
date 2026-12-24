@@ -126,7 +126,7 @@ class _SupportScreenState extends State<SupportScreen> {
                   ),
                   const SizedBox(height: 20),
                   if (all == null && _failed)
-                    _Empty(
+                    EmptyState(
                       title: l.myReqLoadFailed,
                       action: l.myReqRetry,
                       onAction: _load,
@@ -139,7 +139,7 @@ class _SupportScreenState extends State<SupportScreen> {
                       ),
                     )
                   else if (all.isEmpty)
-                    _Empty(title: l.supHelp, text: l.supEmpty)
+                    EmptyState(title: l.supHelp, text: l.supEmpty)
                   else ...[
                     Row(
                       children: [
@@ -371,57 +371,4 @@ class _Card extends StatelessWidget {
   }
 
   static String _or(String v, String other) => v.isEmpty ? other : v;
-}
-
-class _Empty extends StatelessWidget {
-  const _Empty({required this.title, this.text, this.action, this.onAction});
-
-  final String title;
-  final String? text;
-  final String? action;
-  final VoidCallback? onAction;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.fromLTRB(24, 60, 24, 0),
-    child: Column(
-      children: [
-        Container(
-          width: 76,
-          height: 76,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: VipColors.goldFill(0.08),
-            shape: BoxShape.circle,
-            border: Border.all(color: VipColors.goldA(0.45)),
-          ),
-          child: const VipIcon('nav_support', size: 26),
-        ),
-        const SizedBox(height: 16),
-        Text(title, textAlign: TextAlign.center, style: display(size: 22)),
-        if (text != null) ...[
-          const SizedBox(height: 10),
-          Text(
-            text!,
-            textAlign: TextAlign.center,
-            style: body(size: 13, color: VipColors.textSecondary, height: 1.7),
-          ),
-        ],
-        if (action != null) ...[
-          const SizedBox(height: 12),
-          PressScale(
-            onTap: onAction,
-            child: Text(
-              action!,
-              style: body(
-                size: 13,
-                weight: FontWeight.w800,
-                color: VipColors.goldAccent,
-              ),
-            ),
-          ),
-        ],
-      ],
-    ),
-  );
 }

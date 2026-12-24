@@ -16,7 +16,6 @@
   "homeDaySummary": "4 events · 1 speech by you",
   "homeAtYourService": "At Your Service",
   "homeManuscriptTitle": "The Book of Knowledge of Ingenious Mechanical Devices",
-  "homeNoNotifications": "No new notifications",
   "homeMinutes": "min",
   "homeNextEvent": "Next Event",
   "homeNextTime": "09:00 AM · Tue, 26 Jan",
@@ -883,5 +882,10 @@
   "supErrChanged": "The request has just changed. Check its status, then try again.",
   "supErrTransition": "This can no longer be done to the request.",
   "supErrSchedule": "You already have an approved trip at that time.",
-  "supErrNotFound": "The request was not found."
+  "supErrNotFound": "The request was not found.",
+  "notifMarkAll": "Mark all read",
+  "notifMarkFailed": "Could not mark the notifications as read. Please try again.",
+  "notifEmpty": "No notifications",
+  "notifEmptyText": "Updates on your requests and your car will appear here.",
+  "notifLoadFailed": "Could not load the notifications."
 }

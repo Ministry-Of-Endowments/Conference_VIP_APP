@@ -59,9 +59,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'The Book of Knowledge of Ingenious Mechanical Devices';
 
   @override
-  String get homeNoNotifications => 'No new notifications';
-
-  @override
   String get homeMinutes => 'min';
 
   @override
@@ -1961,4 +1958,21 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get supErrNotFound => 'The request was not found.';
+
+  @override
+  String get notifMarkAll => 'Mark all read';
+
+  @override
+  String get notifMarkFailed =>
+      'Could not mark the notifications as read. Please try again.';
+
+  @override
+  String get notifEmpty => 'No notifications';
+
+  @override
+  String get notifEmptyText =>
+      'Updates on your requests and your car will appear here.';
+
+  @override
+  String get notifLoadFailed => 'Could not load the notifications.';
 }

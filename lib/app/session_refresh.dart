@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../api/api_client.dart';
 import '../api/car_requests.dart';
+import '../api/notifications.dart';
 import '../api/session.dart';
 import 'theme.dart';
 
@@ -35,6 +36,7 @@ class ProfileRefresh extends StatelessWidget {
     color: VipColors.gold,
     onRefresh: () async {
       CarRequestService.changes.value++;
+      NotificationService.instance.loadUnread().catchError((_) {});
       try {
         await ApiClient.reloadProfile();
       } catch (_) {

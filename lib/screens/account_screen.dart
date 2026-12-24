@@ -14,6 +14,7 @@ import '../app/widgets.dart';
 import 'certificate_screen.dart';
 import 'login_screen.dart';
 import 'contact_us_screen.dart';
+import 'notifications_screen.dart';
 import '../screens/profile_screen.dart';
 
 /// Figma "13 · حسابي · غامق" (node 6:99). Also the 4th bottom-nav tab.
@@ -30,10 +31,6 @@ class AccountScreen extends StatelessWidget {
 
   void _openCertificate(BuildContext context) =>
       Navigator.of(context).push(vipRoute(const CertificateScreen()));
-
-  // Notifications screen is out of the demo's scope: a toast stands in.
-  void _openNotifications(BuildContext context) =>
-      showVipToast(context, context.l10n.homeNoNotifications, icon: 'bell');
 
   void _openContact(BuildContext context) =>
       Navigator.of(context).push(vipRoute(const ContactUsScreen()));
@@ -158,7 +155,8 @@ class AccountScreen extends StatelessWidget {
                               _MenuRow(
                                 icon: 'b_bell',
                                 label: l10n.accountMenuNotifications,
-                                onTap: () => _openNotifications(context),
+                                onTap: () =>
+                                    _push(context, const NotificationsScreen()),
                               ),
                               _MenuRow(
                                 icon: 'b_chat',

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../api/api_client.dart';
+import '../api/notifications.dart';
 import '../api/push.dart';
 import '../api/support_live.dart';
 import '../api/support_requests.dart';
@@ -68,10 +69,16 @@ class _VipShellState extends State<VipShell> with WidgetsBindingObserver {
       if (mounted) await Push.start();
     });
     _received = Push.received.listen(_onPush);
+    SupportService.changes.addListener(_countUnread);
+    _countUnread();
     Push.openedRequest.addListener(_openTapped);
     // A tap that started the app waited for the sign-in.
     WidgetsBinding.instance.addPostFrameCallback((_) => _openTapped());
   }
+
+  /// For the dot on the home bell. Any change may have brought a notification.
+  void _countUnread() =>
+      NotificationService.instance.loadUnread().catchError((_) {});
 
   /// A notification arrived while the app is open: show it and load what it
   /// is about.
@@ -96,7 +103,9 @@ class _VipShellState extends State<VipShell> with WidgetsBindingObserver {
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     SupportLive.stop();
+    SupportService.changes.removeListener(_countUnread);
     SupportService.unread.value = const {};
+    NotificationService.unread.value = 0;
     _offer.cancel();
     _received.cancel();
     Push.openedRequest.removeListener(_openTapped);
