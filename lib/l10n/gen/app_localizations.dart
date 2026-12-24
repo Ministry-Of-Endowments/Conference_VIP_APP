@@ -2636,12 +2636,6 @@ abstract class AppLocalizations {
   /// **'Enter the destination.'**
   String get carReqErrDestination;
 
-  /// No description provided for @carReqErrMapsRequired.
-  ///
-  /// In en, this message translates to:
-  /// **'Add the Google Maps link.'**
-  String get carReqErrMapsRequired;
-
   /// No description provided for @carReqErrMapsInvalid.
   ///
   /// In en, this message translates to:

@@ -423,7 +423,6 @@
   "carReqNotesHint": "أي تفاصيل تساعد غرفة العمليات",
   "carReqCairoTime": "كل المواعيد بتوقيت القاهرة.",
   "carReqErrDestination": "اكتبوا الوجهة.",
-  "carReqErrMapsRequired": "أضيفوا رابط الوجهة على خرائط Google.",
   "carReqErrMapsInvalid": "هذا ليس رابطًا من خرائط Google.",
   "carReqErrDatePast": "لا يكون التاريخ في الماضي.",
   "carReqErrStartRequired": "اختاروا وقت البداية.",

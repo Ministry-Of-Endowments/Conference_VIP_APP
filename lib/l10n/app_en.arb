@@ -578,7 +578,6 @@
   "carReqNotesHint": "Anything that helps the operations room",
   "carReqCairoTime": "All times are Cairo time.",
   "carReqErrDestination": "Enter the destination.",
-  "carReqErrMapsRequired": "Add the Google Maps link.",
   "carReqErrMapsInvalid": "This isn't a Google Maps link.",
   "carReqErrDatePast": "The date can't be in the past.",
   "carReqErrStartRequired": "Choose a start time.",

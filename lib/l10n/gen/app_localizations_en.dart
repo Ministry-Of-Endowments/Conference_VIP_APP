@@ -1407,9 +1407,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get carReqErrDestination => 'Enter the destination.';
 
   @override
-  String get carReqErrMapsRequired => 'Add the Google Maps link.';
-
-  @override
   String get carReqErrMapsInvalid => 'This isn\'t a Google Maps link.';
 
   @override

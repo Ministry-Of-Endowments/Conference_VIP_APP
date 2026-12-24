@@ -1387,9 +1387,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get carReqErrDestination => 'اكتبوا الوجهة.';
 
   @override
-  String get carReqErrMapsRequired => 'أضيفوا رابط الوجهة على خرائط Google.';
-
-  @override
   String get carReqErrMapsInvalid => 'هذا ليس رابطًا من خرائط Google.';
 
   @override
