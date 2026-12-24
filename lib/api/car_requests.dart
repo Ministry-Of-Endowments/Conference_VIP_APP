@@ -59,7 +59,7 @@ class CarRequestDraft {
   /// Required free text, for example a hotel and its entrance.
   final String destination;
 
-  /// Required Google Maps link to the destination.
+  /// Optional Google Maps link to the destination.
   final String mapsLink;
 
   /// Optional day of the trip. When left empty the trip is today.
@@ -100,7 +100,6 @@ enum CarRequestField { destination, mapsLink, date, start, end }
 /// Why a field is wrong.
 enum CarRequestError {
   destinationRequired,
-  mapsLinkRequired,
   mapsLinkInvalid,
   dateInPast,
   startRequired,
@@ -121,9 +120,7 @@ Map<CarRequestField, CarRequestError> validateCarRequest(
   }
 
   final link = d.mapsLink.trim();
-  if (link.isEmpty) {
-    errors[CarRequestField.mapsLink] = CarRequestError.mapsLinkRequired;
-  } else if (!isGoogleMapsLink(link)) {
+  if (link.isNotEmpty && !isGoogleMapsLink(link)) {
     errors[CarRequestField.mapsLink] = CarRequestError.mapsLinkInvalid;
   }
 

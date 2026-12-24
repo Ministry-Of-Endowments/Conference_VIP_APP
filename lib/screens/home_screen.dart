@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../api/notifications.dart';
 import '../app/locale.dart';
 import '../app/persona.dart';
 import '../app/session_refresh.dart';
@@ -10,6 +11,7 @@ import 'guest_chat_screen.dart';
 import 'car_entry.dart';
 import 'home_car_card.dart';
 import 'my_trip_screen.dart';
+import 'notifications_screen.dart';
 import 'program_screen.dart';
 import 'reader_screen.dart';
 import 'service_team_screen.dart';
@@ -190,13 +192,12 @@ class _TopRow extends StatelessWidget {
             onTap: () => _go(context, const GuestChatScreen()),
           ),
           const SizedBox(width: 8),
-          _IconBubble(
-            icon: 'bell',
-            badge: true,
-            onTap: () => showVipToast(
-              context,
-              context.l10n.homeNoNotifications,
+          ValueListenableBuilder<int>(
+            valueListenable: NotificationService.unread,
+            builder: (context, unread, _) => _IconBubble(
               icon: 'bell',
+              badge: unread > 0,
+              onTap: () => _go(context, const NotificationsScreen()),
             ),
           ),
         ],

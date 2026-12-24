@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 import '../app/cairo_time.dart';
 import 'api_client.dart';
 import 'car_requests.dart';
+import 'notifications.dart';
 import 'session.dart';
 
 // Support requests (/api/support-requests): what a guest asks the conference
@@ -561,6 +562,7 @@ class ApiSupportService implements SupportService {
       for (final n in ids) ApiClient.post('/api/notifications/$n/read'),
     ]);
     SupportService.unread.value = {...SupportService.unread.value}..remove(id);
+    await NotificationService.instance.loadUnread();
   }
 }
 

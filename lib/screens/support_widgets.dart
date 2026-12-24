@@ -327,3 +327,66 @@ void showSupportPhoto(BuildContext context, Uint8List bytes) =>
         ),
       ),
     );
+
+/// A list with nothing in it, or that could not be loaded.
+class EmptyState extends StatelessWidget {
+  const EmptyState({
+    super.key,
+    this.icon = 'nav_support',
+    required this.title,
+    this.text,
+    this.action,
+    this.onAction,
+  });
+
+  final String icon;
+
+  final String title;
+  final String? text;
+  final String? action;
+  final VoidCallback? onAction;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(24, 60, 24, 0),
+    child: Column(
+      children: [
+        Container(
+          width: 76,
+          height: 76,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: VipColors.goldFill(0.08),
+            shape: BoxShape.circle,
+            border: Border.all(color: VipColors.goldA(0.45)),
+          ),
+          child: VipIcon(icon, size: 26),
+        ),
+        const SizedBox(height: 16),
+        Text(title, textAlign: TextAlign.center, style: display(size: 22)),
+        if (text != null) ...[
+          const SizedBox(height: 10),
+          Text(
+            text!,
+            textAlign: TextAlign.center,
+            style: body(size: 13, color: VipColors.textSecondary, height: 1.7),
+          ),
+        ],
+        if (action != null) ...[
+          const SizedBox(height: 12),
+          PressScale(
+            onTap: onAction,
+            child: Text(
+              action!,
+              style: body(
+                size: 13,
+                weight: FontWeight.w800,
+                color: VipColors.goldAccent,
+              ),
+            ),
+          ),
+        ],
+      ],
+    ),
+  );
+}

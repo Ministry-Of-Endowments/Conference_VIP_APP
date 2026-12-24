@@ -16,7 +16,6 @@
   "homeDaySummary": "٤ فعاليات · كلمة واحدة لكم",
   "homeAtYourService": "في خدمتكم",
   "homeManuscriptTitle": "الجامع بين العلم والعمل النافع في صناعة الحيل",
-  "homeNoNotifications": "لا توجد إشعارات جديدة",
   "homeMinutes": "دقيقة",
   "homeNextEvent": "الفعالية التالية",
   "homeNextTime": "٠٩:٠٠ ص · الثلاثاء ٢٦ يناير",
@@ -423,7 +422,6 @@
   "carReqNotesHint": "أي تفاصيل تساعد غرفة العمليات",
   "carReqCairoTime": "كل المواعيد بتوقيت القاهرة.",
   "carReqErrDestination": "اكتبوا الوجهة.",
-  "carReqErrMapsRequired": "أضيفوا رابط الوجهة على خرائط Google.",
   "carReqErrMapsInvalid": "هذا ليس رابطًا من خرائط Google.",
   "carReqErrDatePast": "لا يكون التاريخ في الماضي.",
   "carReqErrStartRequired": "اختاروا وقت البداية.",
@@ -586,5 +584,10 @@
   "supErrChanged": "تغيّر الطلب للتو. راجعوا حالته ثم حاولوا مرة أخرى.",
   "supErrTransition": "لم يعد هذا الإجراء متاحًا للطلب.",
   "supErrSchedule": "لديكم رحلة أخرى تمت الموافقة عليها في نفس الموعد.",
-  "supErrNotFound": "لم يتم العثور على الطلب."
+  "supErrNotFound": "لم يتم العثور على الطلب.",
+  "notifMarkAll": "قراءة الكل",
+  "notifMarkFailed": "تعذّر تعليم الإشعارات كمقروءة. حاولوا مرة أخرى.",
+  "notifEmpty": "لا توجد إشعارات",
+  "notifEmptyText": "ستظهر هنا مستجدات طلباتكم وسيارتكم.",
+  "notifLoadFailed": "تعذّر تحميل الإشعارات."
 }

@@ -15,7 +15,7 @@ import 'support_thread_screen.dart';
 import 'support_widgets.dart';
 
 /// The car request form for a regular foreign guest (Mini-SRS FR-TRN-11):
-/// destination, Google Maps link, optional date, start time, optional end
+/// destination, optional Google Maps link and date, start time, optional end
 /// time and notes, checked by [validateCarRequest] before sending.
 class CarRequestScreen extends StatefulWidget {
   const CarRequestScreen({
@@ -166,7 +166,6 @@ class _CarRequestScreenState extends State<CarRequestScreen> {
     return switch (_errors[field]) {
       null => null,
       CarRequestError.destinationRequired => l.carReqErrDestination,
-      CarRequestError.mapsLinkRequired => l.carReqErrMapsRequired,
       CarRequestError.mapsLinkInvalid => l.carReqErrMapsInvalid,
       CarRequestError.dateInPast => l.carReqErrDatePast,
       CarRequestError.startRequired => l.carReqErrStartRequired,
@@ -258,6 +257,7 @@ class _CarRequestScreenState extends State<CarRequestScreen> {
                     delay: const Duration(milliseconds: 160),
                     child: _Labeled(
                       label: l.carReqMapsLink,
+                      optional: l.carReqOptional,
                       error: _message(CarRequestField.mapsLink),
                       child: _TextBox(
                         key: const Key('carReqMapsLink'),

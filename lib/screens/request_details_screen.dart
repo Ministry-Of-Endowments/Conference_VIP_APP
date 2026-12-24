@@ -128,12 +128,13 @@ class _RequestDetailsScreenState extends State<RequestDetailsScreen> {
                   _Card(
                     children: [
                       _Row(label: l.reqDetWhen, value: formatTrip(r, now)),
-                      _Row(
-                        label: l.carReqMapsLink,
-                        value: l.reqDetOpenMap,
-                        accent: true,
-                        onTap: _openMap,
-                      ),
+                      if (r.mapsLink.isNotEmpty)
+                        _Row(
+                          label: l.carReqMapsLink,
+                          value: l.reqDetOpenMap,
+                          accent: true,
+                          onTap: _openMap,
+                        ),
                       if (r.notes.isNotEmpty)
                         _Row(label: l.carReqNotesLabel, value: r.notes),
                     ],

@@ -59,9 +59,6 @@ class AppLocalizationsAr extends AppLocalizations {
       'الجامع بين العلم والعمل النافع في صناعة الحيل';
 
   @override
-  String get homeNoNotifications => 'لا توجد إشعارات جديدة';
-
-  @override
   String get homeMinutes => 'دقيقة';
 
   @override
@@ -1387,9 +1384,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get carReqErrDestination => 'اكتبوا الوجهة.';
 
   @override
-  String get carReqErrMapsRequired => 'أضيفوا رابط الوجهة على خرائط Google.';
-
-  @override
   String get carReqErrMapsInvalid => 'هذا ليس رابطًا من خرائط Google.';
 
   @override
@@ -1936,4 +1930,20 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get supErrNotFound => 'لم يتم العثور على الطلب.';
+
+  @override
+  String get notifMarkAll => 'قراءة الكل';
+
+  @override
+  String get notifMarkFailed =>
+      'تعذّر تعليم الإشعارات كمقروءة. حاولوا مرة أخرى.';
+
+  @override
+  String get notifEmpty => 'لا توجد إشعارات';
+
+  @override
+  String get notifEmptyText => 'ستظهر هنا مستجدات طلباتكم وسيارتكم.';
+
+  @override
+  String get notifLoadFailed => 'تعذّر تحميل الإشعارات.';
 }

@@ -34,14 +34,18 @@ void main() {
       );
     });
 
-    test('date, end time and notes are optional', () {
+    test('the map link, date, end time and notes are optional', () {
       expect(validateCarRequest(valid(), now), isEmpty);
+      const noLink = CarRequestDraft(
+        destination: 'فندق الماسة',
+        start: DayTime(12, 0),
+      );
+      expect(validateCarRequest(noLink, now), isEmpty);
     });
 
     test('an empty form names every required field', () {
       expect(validateCarRequest(const CarRequestDraft(), now), {
         CarRequestField.destination: CarRequestError.destinationRequired,
-        CarRequestField.mapsLink: CarRequestError.mapsLinkRequired,
         CarRequestField.start: CarRequestError.startRequired,
       });
     });
@@ -197,7 +201,6 @@ void main() {
       await send(tester, l);
 
       expect(find.text(l.carReqErrDestination), findsOneWidget);
-      expect(find.text(l.carReqErrMapsRequired), findsOneWidget);
       expect(find.text(l.carReqErrStartRequired), findsOneWidget);
       expect(service.sent, isEmpty);
     });
@@ -232,6 +235,12 @@ void main() {
       expect(find.text(l.carReqErrMapsInvalid), findsOneWidget);
 
       await tester.enterText(find.byKey(const Key('carReqMapsLink')), link);
+      await tester.pump();
+      expect(find.text(l.carReqErrMapsInvalid), findsNothing);
+      // Left empty it is fine too.
+      await tester.enterText(find.byKey(const Key('carReqMapsLink')), 'abc');
+      await tester.pump();
+      await tester.enterText(find.byKey(const Key('carReqMapsLink')), '');
       await tester.pump();
       expect(find.text(l.carReqErrMapsInvalid), findsNothing);
       // Still no start time, so still nothing sent.

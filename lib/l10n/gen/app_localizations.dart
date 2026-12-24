@@ -194,12 +194,6 @@ abstract class AppLocalizations {
   /// **'The Book of Knowledge of Ingenious Mechanical Devices'**
   String get homeManuscriptTitle;
 
-  /// No description provided for @homeNoNotifications.
-  ///
-  /// In en, this message translates to:
-  /// **'No new notifications'**
-  String get homeNoNotifications;
-
   /// No description provided for @homeMinutes.
   ///
   /// In en, this message translates to:
@@ -2636,12 +2630,6 @@ abstract class AppLocalizations {
   /// **'Enter the destination.'**
   String get carReqErrDestination;
 
-  /// No description provided for @carReqErrMapsRequired.
-  ///
-  /// In en, this message translates to:
-  /// **'Add the Google Maps link.'**
-  String get carReqErrMapsRequired;
-
   /// No description provided for @carReqErrMapsInvalid.
   ///
   /// In en, this message translates to:
@@ -3619,6 +3607,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The request was not found.'**
   String get supErrNotFound;
+
+  /// No description provided for @notifMarkAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark all read'**
+  String get notifMarkAll;
+
+  /// No description provided for @notifMarkFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not mark the notifications as read. Please try again.'**
+  String get notifMarkFailed;
+
+  /// No description provided for @notifEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No notifications'**
+  String get notifEmpty;
+
+  /// No description provided for @notifEmptyText.
+  ///
+  /// In en, this message translates to:
+  /// **'Updates on your requests and your car will appear here.'**
+  String get notifEmptyText;
+
+  /// No description provided for @notifLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load the notifications.'**
+  String get notifLoadFailed;
 }
 
 class _AppLocalizationsDelegate
