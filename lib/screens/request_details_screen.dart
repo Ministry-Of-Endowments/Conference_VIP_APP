@@ -164,7 +164,10 @@ class _RequestDetailsScreenState extends State<RequestDetailsScreen> {
                             accent: true,
                           ),
                         _Row(label: l.reqDetCar, value: formatCarLine(car)),
-                        _Row(label: l.reqDetPlate, value: formatPlate(car)),
+                        _Row(
+                          label: l.reqDetPlate,
+                          trailing: CarPlateHero(formatPlate(car), width: 132),
+                        ),
                         _Row(
                           label: l.reqDetDriver,
                           value: formatDriverName(car),
@@ -187,6 +190,11 @@ class _RequestDetailsScreenState extends State<RequestDetailsScreen> {
                             ),
                           ),
                         ),
+                        if (car.driverPhone.isNotEmpty)
+                          _Row(
+                            label: l.reqDetDriverPhone,
+                            value: formatPhone(car.driverPhone),
+                          ),
                       ],
                     ),
                   ],
@@ -259,14 +267,16 @@ class _Card extends StatelessWidget {
 class _Row extends StatelessWidget {
   const _Row({
     required this.label,
-    required this.value,
+    this.value,
     this.accent = false,
     this.onTap,
     this.trailing,
   });
 
   final String label;
-  final String value;
+
+  /// Null when [trailing] shows the value.
+  final String? value;
   final bool accent;
   final VoidCallback? onTap;
   final Widget? trailing;
@@ -285,17 +295,19 @@ class _Row extends StatelessWidget {
                   label,
                   style: body(size: 11, color: VipColors.textTertiary),
                 ),
-                const SizedBox(height: 3),
-                Text(
-                  value,
-                  style: body(
-                    size: 14,
-                    weight: FontWeight.w700,
-                    color: accent
-                        ? VipColors.goldAccent
-                        : VipColors.textPrimary,
+                if (value case final value?) ...[
+                  const SizedBox(height: 3),
+                  Text(
+                    value,
+                    style: body(
+                      size: 14,
+                      weight: FontWeight.w700,
+                      color: accent
+                          ? VipColors.goldAccent
+                          : VipColors.textPrimary,
+                    ),
                   ),
-                ),
+                ],
               ],
             ),
           ),

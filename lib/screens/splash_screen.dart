@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../app/gears.dart';
 import '../app/locale.dart';
 import '../app/theme.dart';
 import '../app/widgets.dart';
@@ -234,42 +235,6 @@ class _Unveil extends StatelessWidget {
   }
 }
 
-/// A toothed wheel, centred on the origin with a tooth at angle 0.
-class _Gear {
-  _Gear(this.teeth) : radius = teeth * module / 2 {
-    final pitch = 2 * math.pi / teeth;
-    final root = radius - module * 1.1;
-    final tip = radius + module * 0.9;
-    for (var i = 0; i < teeth; i++) {
-      final a = i * pitch;
-      for (final (r, d) in [
-        (root, -0.30),
-        (tip, -0.14),
-        (tip, 0.14),
-        (root, 0.30),
-      ]) {
-        final p = Offset.fromDirection(a + d * pitch, r);
-        i == 0 && d == -0.30
-            ? outline.moveTo(p.dx, p.dy)
-            : outline.lineTo(p.dx, p.dy);
-      }
-    }
-    outline.close();
-  }
-
-  /// Pitch diameter per tooth. Wheels mesh only if they share it.
-  static const module = 7.5;
-
-  final int teeth;
-  final double radius;
-  final Path outline = Path();
-  late final _metric = outline.computeMetrics().first;
-
-  /// The first part of the outline, as far as it has been engraved.
-  Path upTo(double t) =>
-      t >= 1 ? outline : _metric.extractPath(0, _metric.length * t);
-}
-
 class _GearTrainPainter extends CustomPainter {
   _GearTrainPainter({
     required this.animation,
@@ -285,12 +250,12 @@ class _GearTrainPainter extends CustomPainter {
   final Color line;
   final Color glow;
 
-  static final _main = _Gear(48);
+  static final _main = Gear(48);
 
   /// The driven wheels, and the direction each one lies in from the main wheel.
   static final _driven = [
-    (_Gear(32), -52 * math.pi / 180),
-    (_Gear(20), 148 * math.pi / 180),
+    (Gear(32), -52 * math.pi / 180),
+    (Gear(20), 148 * math.pi / 180),
   ];
 
   double _part(double from, double to, Curve curve) =>
@@ -391,18 +356,13 @@ class _GearTrainPainter extends CustomPainter {
 
   void _paintDriven(
     Canvas canvas,
-    _Gear gear,
+    Gear gear,
     double direction,
     double turn,
     double t,
   ) {
     if (t <= 0) return;
-    // Its gap faces the main wheel's tooth at the point where they meet, and
-    // it turns the other way at the speed its tooth count gives.
-    final toothAtContact =
-        (direction - (turn - math.pi / 2)) * _main.teeth / (2 * math.pi);
-    final rotation =
-        direction + math.pi - (0.5 - toothAtContact) * 2 * math.pi / gear.teeth;
+    final rotation = _main.turnOf(gear, direction, turn - math.pi / 2);
     final at = Offset.fromDirection(direction, _main.radius + gear.radius);
     final rim = gear.radius * 0.80;
     final hub = gear.radius * 0.20;

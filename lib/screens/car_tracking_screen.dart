@@ -230,7 +230,9 @@ class _MapCardState extends State<_MapCard> with TickerProviderStateMixin {
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Text(
-                    Persona.hotel,
+                    Persona.hotel.isEmpty
+                        ? context.l10n.homeStay
+                        : Persona.hotel,
                     style: body(size: 11, weight: FontWeight.w800),
                   ),
                 ),
@@ -459,7 +461,7 @@ class _DriverCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      height: 72,
+      height: 128,
       decoration: BoxDecoration(
         color: VipColors.surfaceCard,
         borderRadius: BorderRadius.circular(20),
@@ -502,7 +504,7 @@ class _DriverCard extends StatelessWidget {
             end: 110,
             top: 35,
             child: Text(
-              '${Persona.plate} · ${Persona.carModel}',
+              context.l10n.myCarDriverRole,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: body(size: 11, color: VipColors.textTertiary),
@@ -524,6 +526,40 @@ class _DriverCard extends StatelessWidget {
               icon: 'chat',
               color: VipColors.goldA(0.16),
               onTap: onChat,
+            ),
+          ),
+          PositionedDirectional(
+            start: 15,
+            end: 15,
+            top: 70,
+            child: Divider(
+              height: 1,
+              thickness: 1,
+              color: VipColors.borderSubtle,
+            ),
+          ),
+          PositionedDirectional(
+            start: 15,
+            end: 15,
+            top: 80,
+            height: 36.3,
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    Persona.carModel,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: body(
+                      size: 12,
+                      weight: FontWeight.w700,
+                      color: VipColors.textSecondary,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                CarPlate(Persona.plate, width: 132),
+              ],
             ),
           ),
         ],

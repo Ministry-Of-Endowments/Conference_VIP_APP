@@ -9,14 +9,45 @@ import 'widgets.dart';
 /// assigned driver's (`assignedCar.driverPhoneNumber`). When there is no
 /// number, or the device cannot place calls (a simulator, a tablet), a
 /// message says so instead.
-Future<void> callDriver(BuildContext context, {String? phone}) async {
-  phone = (phone ?? Persona.driverPhone).replaceAll(RegExp(r'[^\d+]'), '');
-  if (phone.isEmpty) {
-    showVipToast(
+Future<void> callDriver(BuildContext context, {String? phone}) => _call(
+  context,
+  phone ?? Persona.driverPhone,
+  missing: tr(
+    'لا يوجد رقم هاتف للسائق بعد.',
+    'No phone number for the driver yet.',
+  ),
+  who: tr('رقم السائق', 'Driver'),
+);
+
+/// The same for the officer who meets the guest at the airport.
+Future<void> callReception(BuildContext context, String phone) => _call(
+  context,
+  phone,
+  missing: tr(
+    'لا يوجد رقم هاتف لمسؤول الاستقبال بعد.',
+    'No phone number for the reception officer yet.',
+  ),
+  who: tr('رقم مسؤول الاستقبال', 'Reception'),
+);
+
+/// The hotel, or the conference's person there: [name] is who answers.
+Future<void> callHotel(BuildContext context, String phone, String name) =>
+    _call(
       context,
-      tr('لا يوجد رقم هاتف للسائق بعد.', 'No phone number for the driver yet.'),
-      icon: 'phone',
+      phone,
+      missing: tr('لا يوجد رقم هاتف بعد.', 'No phone number yet.'),
+      who: name,
     );
+
+Future<void> _call(
+  BuildContext context,
+  String phone, {
+  required String missing,
+  required String who,
+}) async {
+  phone = phone.replaceAll(RegExp(r'[^\d+]'), '');
+  if (phone.isEmpty) {
+    showVipToast(context, missing, icon: 'phone');
     return;
   }
   var opened = false;
@@ -29,8 +60,8 @@ Future<void> callDriver(BuildContext context, {String? phone}) async {
     showVipToast(
       context,
       tr(
-        'تعذّر بدء الاتصال من هذا الجهاز. رقم السائق: \u200e$phone',
-        'Could not start a call on this device. Driver: $phone',
+        'تعذّر بدء الاتصال من هذا الجهاز. $who: \u200e$phone',
+        'Could not start a call on this device. $who: $phone',
       ),
       icon: 'phone',
     );

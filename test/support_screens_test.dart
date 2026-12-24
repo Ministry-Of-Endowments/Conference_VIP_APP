@@ -7,6 +7,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:vip_app/screens/support_widgets.dart';
 import 'package:vip_app/api/api_client.dart';
 import 'package:vip_app/api/car_requests.dart';
 import 'package:vip_app/api/session.dart';
@@ -112,12 +113,30 @@ void main() {
     expect(find.text(l.supEmpty), findsOneWidget);
   });
 
+  testWidgets('a VIP is never offered a car request (FR-TRN-10)', (
+    tester,
+  ) async {
+    final l = await pump(tester, SupportScreen(now: () => _now));
+    expect(find.text(l.supTypeCar), findsWidgets);
+    await tester.pumpWidget(const SizedBox());
+
+    Session.roles = const [Session.vipRole];
+    addTearDown(Session.clear);
+    service.threads.clear();
+    await pump(tester, SupportScreen(now: () => _now));
+    expect(find.text(l.supTypeCar), findsNothing);
+    expect(find.text(l.supTypeReception), findsOneWidget);
+    // Even from an old car request, a new one is a general request.
+    expect(newSupportForm(SupportType.transportation), isA<NewSupportScreen>());
+  });
+
   testWidgets('an approved car shows on top of its conversation', (
     tester,
   ) async {
     final l = await pump(tester, SupportThreadScreen(id: 1, now: () => _now));
     expect(find.text(l.supCarArrives), findsOneWidget);
     expect(find.text(l.supDriver('سائق تجريبي')), findsOneWidget);
+    expect(find.text('\u200e+201000000003'), findsOneWidget);
     expect(find.text(l.reqDetCancel), findsNothing);
     expect(find.textContaining(l.supStepApproved), findsOneWidget);
     expect(service.read, contains(1));

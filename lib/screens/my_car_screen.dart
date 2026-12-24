@@ -4,8 +4,9 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../api/session.dart';
-
+import '../app/car_art.dart';
 import '../app/dial.dart';
+import '../app/formats.dart';
 import '../app/locale.dart';
 import '../app/persona.dart';
 import '../app/session_refresh.dart';
@@ -57,45 +58,21 @@ class MyCarScreen extends StatelessWidget {
                                   delay: const Duration(milliseconds: 60),
                                   child: SizedBox(
                                     height: 58,
-                                    child: Row(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        Text(
-                                          l.myCarTitle,
-                                          style: display(size: 30),
-                                        ),
-                                        const Spacer(),
-                                        Padding(
-                                          padding: const EdgeInsets.only(
-                                            top: 10,
-                                          ),
-                                          child: GoldChip(
-                                            label: l.myCarWaitingChip,
-                                            color: VipColors.successTint,
-                                            textColor: VipColors.success,
-                                          ),
-                                        ),
-                                      ],
+                                    child: Text(
+                                      l.myCarTitle,
+                                      style: display(size: 30),
                                     ),
                                   ),
                                 ),
                               ),
-                              const FadeSlideIn(
-                                delay: Duration(milliseconds: 120),
-                                child: _CarHero(),
-                              ),
+                              // Not faded in: the plate lands on it.
+                              const _CarHero(),
                               const SizedBox(height: 16),
                               FadeSlideIn(
                                 delay: const Duration(milliseconds: 180),
                                 child: _DriverCard(
                                   onCall: () => callDriver(context),
                                 ),
-                              ),
-                              const SizedBox(height: 14),
-                              const FadeSlideIn(
-                                delay: Duration(milliseconds: 240),
-                                child: _WaitingCard(),
                               ),
                               const Spacer(),
                               const SizedBox(height: 24),
@@ -144,7 +121,9 @@ BoxDecoration _cardDecoration({
   ],
 );
 
-/// Hero 358×260: car outline floats gently over the lattice, plate below.
+/// Hero 358×260: the guest's car drives in over the lattice, brakes, and
+/// flashes its lights above the plate. After that a light passes over it now
+/// and then. With reduced motion it is simply there.
 class _CarHero extends StatefulWidget {
   const _CarHero();
 
@@ -152,18 +131,68 @@ class _CarHero extends StatefulWidget {
   State<_CarHero> createState() => _CarHeroState();
 }
 
-class _CarHeroState extends State<_CarHero>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _c = AnimationController(
+class _CarHeroState extends State<_CarHero> with TickerProviderStateMixin {
+  late final AnimationController _arrive = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 2800),
-  )..repeat();
+    duration: const Duration(milliseconds: 2600),
+  );
+  late final AnimationController _shine = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 5200),
+  );
+  bool _started = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_started) return;
+    _started = true;
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _arrive.value = 1;
+    } else {
+      _arrive.forward().whenComplete(() {
+        if (mounted) _shine.repeat();
+      });
+    }
+  }
 
   @override
   void dispose() {
-    _c.dispose();
+    _arrive.dispose();
+    _shine.dispose();
     super.dispose();
   }
+
+  Widget _car(BuildContext context) {
+    final car = Session.profile?.assignedCar;
+    // Nothing assigned yet: the plain outline, and nothing drives in.
+    if (car == null) return const VipIcon('a_car_big', size: 120);
+    final t = _arrive.value;
+    const drive = Interval(0.08, 0.66, curve: Curves.easeOutCubic);
+    final left = 1 - drive.transform(t);
+    // The nose dips as the car stops, then settles.
+    final brake = ((t - 0.42) / 0.36).clamp(0.0, 1.0);
+    // On while driving, then two flashes on arrival.
+    final flash = ((t - 0.72) / 0.28).clamp(0.0, 1.0);
+    final lights = t < 0.72
+        ? 1 - const Interval(0.6, 0.72).transform(t)
+        : math.pow(math.sin(flash * math.pi * 2), 2).toDouble();
+    final toStart = Directionality.of(context) == TextDirection.rtl ? 1 : -1;
+    return Transform.translate(
+      offset: Offset(toStart * left * _travel, 0),
+      child: CarArt(
+        car: car,
+        width: _carWidth,
+        travel: left * _travel / _carWidth,
+        lights: lights,
+        pitch: 0.022 * math.sin(brake * math.pi),
+        sheen: (_shine.value * 3.4).clamp(0.0, 1.0),
+      ),
+    );
+  }
+
+  static const double _carWidth = 262;
+  static const double _travel = 340;
 
   @override
   Widget build(BuildContext context) {
@@ -185,17 +214,15 @@ class _CarHeroState extends State<_CarHero>
             ),
           ),
           Positioned(
-            top: 39,
-            child: AnimatedBuilder(
-              animation: _c,
-              builder: (context, child) => Transform.translate(
-                offset: Offset(0, -3 * math.sin(_c.value * math.pi * 2)),
-                child: child,
+            top: Persona.hasCar ? 52 : 39,
+            child: RepaintBoundary(
+              child: AnimatedBuilder(
+                animation: Listenable.merge([_arrive, _shine]),
+                builder: (context, _) => _car(context),
               ),
-              child: const VipIcon('a_car_big', size: 120),
             ),
           ),
-          Positioned(top: 169, child: _Plate()),
+          Positioned(top: 169, child: CarPlateHero(Persona.plate)),
           Positioned(
             top: 225,
             left: 16,
@@ -209,62 +236,6 @@ class _CarHeroState extends State<_CarHero>
                 size: 12,
                 weight: FontWeight.w700,
                 color: VipColors.textSecondary,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// Egyptian plate 160×44: green band with "Egypt" in both scripts, plate
-/// number below.
-class _Plate extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: 160,
-      height: 44,
-      clipBehavior: Clip.antiAlias,
-      decoration: BoxDecoration(
-        color: VipColors.plateBg,
-        borderRadius: BorderRadius.circular(8),
-      ),
-      foregroundDecoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: VipColors.borderStrong),
-      ),
-      child: Stack(
-        alignment: Alignment.topCenter,
-        children: [
-          Positioned(
-            top: 0,
-            left: 0,
-            right: 0,
-            height: 12,
-            child: Container(
-              color: VipColors.success,
-              alignment: Alignment.center,
-              child: Text(
-                context.l10n.myCarPlateBand,
-                style: body(
-                  size: 7,
-                  weight: FontWeight.w800,
-                  color: Colors.white,
-                  height: 1,
-                ),
-              ),
-            ),
-          ),
-          Positioned(
-            top: 15,
-            child: Text(
-              Persona.plate,
-              style: body(
-                size: 20,
-                weight: FontWeight.w800,
-                color: VipColors.ink,
               ),
             ),
           ),
@@ -339,7 +310,9 @@ class _DriverCard extends StatelessWidget {
             end: 64,
             top: 45,
             child: Text(
-              l.myCarDriverRole,
+              Persona.driverPhone.isEmpty
+                  ? l.myCarDriverRole
+                  : formatPhone(Persona.driverPhone),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: body(size: 11, color: VipColors.textTertiary),
@@ -382,76 +355,6 @@ class _RoundButton extends StatelessWidget {
         alignment: Alignment.center,
         decoration: BoxDecoration(color: color, shape: BoxShape.circle),
         child: VipIcon(icon, size: 20),
-      ),
-    );
-  }
-}
-
-class _WaitingCard extends StatelessWidget {
-  const _WaitingCard();
-
-  @override
-  Widget build(BuildContext context) {
-    final l = context.l10n;
-    return Container(
-      height: 96,
-      decoration: _cardDecoration(
-        color: VipColors.surfaceCard,
-        border: VipColors.borderSubtle,
-      ),
-      child: Stack(
-        children: [
-          const PositionedDirectional(
-            start: 15,
-            top: 17,
-            child: VipIcon('pin_gold', size: 20),
-          ),
-          PositionedDirectional(
-            start: 43,
-            top: 17,
-            child: Text(
-              l.myCarWaitSpot,
-              style: body(size: 11, color: VipColors.textTertiary),
-            ),
-          ),
-          PositionedDirectional(
-            start: 43,
-            end: 15,
-            top: 35,
-            child: Text(
-              l.myCarWaitPlace(Persona.hotel),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: body(size: 14, weight: FontWeight.w800),
-            ),
-          ),
-          Positioned(
-            left: 15,
-            right: 15,
-            top: 63,
-            child: Container(height: 1, color: VipColors.borderSubtle),
-          ),
-          PositionedDirectional(
-            start: 15,
-            top: 71,
-            child: Text(
-              l.myCarLastUpdate(localDigits('14:42')),
-              style: body(size: 10, color: VipColors.textMuted),
-            ),
-          ),
-          PositionedDirectional(
-            end: 15,
-            top: 71,
-            child: Text(
-              l.myCarWalk,
-              style: body(
-                size: 10,
-                weight: FontWeight.w700,
-                color: VipColors.goldAccent,
-              ),
-            ),
-          ),
-        ],
       ),
     );
   }

@@ -1,5 +1,6 @@
 import '../api/car_requests.dart';
 import '../api/session.dart';
+import '../api/travel.dart';
 import 'locale.dart';
 
 /// For example «الثلاثاء ٢٦ يناير» or «Tue, 26 Jan».
@@ -91,3 +92,38 @@ String formatPlate(AssignedCar c) =>
         .trim();
 
 String formatDriverName(AssignedCar c) => _pick(c.driverNameAr, c.driverNameEn);
+
+String formatClock(DateTime d) => formatTime(DayTime(d.hour, d.minute));
+
+/// «٤ س ٥٠ د» or "4h 50m".
+String formatDuration(Duration d) {
+  final h = d.inHours;
+  final m = d.inMinutes % 60;
+  return [
+    if (h > 0) tr('${localDigits(h)} س', '${h}h'),
+    if (m > 0 || h == 0) tr('${localDigits(m)} د', '${m}m'),
+  ].join(' ');
+}
+
+/// The airport's name, or its code when there is no name.
+String formatAirport(Airport a) {
+  final name = _pick(a.nameAr, a.nameEn);
+  return name.isEmpty ? a.code : name;
+}
+
+/// «مصر للطيران · MS 912».
+String formatFlight(FlightLeg leg) => [
+  _pick(leg.airlineAr, leg.airlineEn),
+  leg.number,
+].where((v) => v.isNotEmpty).join(' · ');
+
+/// The server has terminals in Arabic only: «صالة 2» or «الصالة الموسمية».
+String formatTerminal(String name) {
+  if (AppLocale.isAr) return localDigits(name);
+  final number = RegExp(r'^صالة\s*(\d+)$').firstMatch(name)?.group(1);
+  if (number != null) return 'Terminal $number';
+  return name == 'الصالة الموسمية' ? 'Seasonal Terminal' : name;
+}
+
+/// A phone number that reads left to right inside Arabic text.
+String formatPhone(String phone) => phone.isEmpty ? '' : '\u200e$phone';

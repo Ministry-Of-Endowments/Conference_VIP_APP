@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vip_app/api/api_client.dart';
 import 'package:vip_app/api/api_config.dart';
+import 'package:vip_app/api/notifications.dart';
 import 'package:vip_app/api/push.dart';
 import 'package:vip_app/api/session.dart';
 import 'package:vip_app/app/locale.dart';
@@ -78,6 +79,7 @@ void main() {
   tearDown(() async {
     Push.use(null);
     Push.openedRequest.value = null;
+    Push.openedTopic.value = null;
     Session.clear();
     await server.close(force: true);
   });
@@ -144,6 +146,16 @@ void main() {
     expect(Push.openedRequest.value, 7);
     // The support id, never the car request's own number.
     Push.opened({'supportRequestId': '8', 'publicCarRequestId': '12'});
+    expect(Push.openedRequest.value, 8);
+    expect(Push.openedTopic.value, isNull);
+
+    // As AccommodationNotifier sends it.
+    Push.opened({
+      'type': 'AccommodationAssigned',
+      'entityName': 'GuestAccommodation',
+      'entityId': '1',
+    });
+    expect(Push.openedTopic.value, NoticeTopic.stay);
     expect(Push.openedRequest.value, 8);
   });
 }

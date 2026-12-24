@@ -546,24 +546,7 @@ class _CarCard extends StatelessWidget {
                         ],
                       ),
               ),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 7,
-                ),
-                decoration: BoxDecoration(
-                  color: VipColors.cream,
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Text(
-                  formatPlate(car),
-                  style: body(
-                    size: 14,
-                    weight: FontWeight.w800,
-                    color: VipColors.ink,
-                  ),
-                ),
-              ),
+              CarPlate(formatPlate(car), width: 132),
             ],
           ),
           const SizedBox(height: 12),
@@ -583,6 +566,13 @@ class _CarCard extends StatelessWidget {
                       const SizedBox(height: 4),
                       Text(
                         l.supDriver(driver),
+                        style: body(size: 12, color: VipColors.textSecondary),
+                      ),
+                    ],
+                    if (car.driverPhone.isNotEmpty) ...[
+                      const SizedBox(height: 4),
+                      Text(
+                        formatPhone(car.driverPhone),
                         style: body(size: 12, color: VipColors.textSecondary),
                       ),
                     ],

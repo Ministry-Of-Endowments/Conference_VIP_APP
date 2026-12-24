@@ -37,6 +37,87 @@ class AppLocalizationsAr extends AppLocalizations {
   String get homeWelcome => 'أهلًا بكم في القاهرة · اليوم الأول';
 
   @override
+  String get homeWelcomeSoon => 'نلتقي قريبًا في القاهرة';
+
+  @override
+  String get homeWelcomeDay2 => 'أهلًا بكم في القاهرة · اليوم الثاني';
+
+  @override
+  String get homeWelcomeAfter => 'شكرًا لمشاركتكم';
+
+  @override
+  String get homeDayEvents => '٤ فعاليات';
+
+  @override
+  String homeCountDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'يوم',
+      many: 'يومًا',
+      few: 'أيام',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String homeCountHours(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ساعة',
+      few: 'ساعات',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String homeCountMinutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'دقيقة',
+      few: 'دقائق',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String homeCountSeconds(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ثانية',
+      few: 'ثوانٍ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get homeStarted => 'تفضلوا';
+
+  @override
+  String get homeNow => 'الآن';
+
+  @override
+  String get homeConferenceOver => 'اختُتم المؤتمر';
+
+  @override
+  String get homeOverTitle => 'إلى لقاء قريب';
+
+  @override
+  String get homeRailSession3 => 'الثالثة';
+
+  @override
+  String get homeRailSession4 => 'الرابعة';
+
+  @override
+  String get homeRailClosing => 'الختام';
+
+  @override
+  String get homeRailHonoring => 'التكريم';
+
+  @override
   String get homeGuestOfHonour => 'ضيف شرف · VIP';
 
   @override
@@ -56,16 +137,7 @@ class AppLocalizationsAr extends AppLocalizations {
       'الجامع بين العلم والعمل النافع في صناعة الحيل';
 
   @override
-  String get homeMinutes => 'دقيقة';
-
-  @override
   String get homeNextEvent => 'الفعالية التالية';
-
-  @override
-  String get homeNextTime => '٠٩:٠٠ ص · الثلاثاء ٢٦ يناير';
-
-  @override
-  String get homeOpeningSession => 'الجلسة الافتتاحية';
 
   @override
   String get homeSeatInfo => 'القاعة الرئيسية · الصف ٣ · مقعد ١٢';
@@ -87,9 +159,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get homeMyCar => 'سيارتي';
-
-  @override
-  String get homeCarWaiting => 'في انتظاركم';
 
   @override
   String get homeRequestCar => 'طلب سيارة';
@@ -241,54 +310,56 @@ class AppLocalizationsAr extends AppLocalizations {
   String get stayEyebrow => 'إقامتكم';
 
   @override
+  String get stayNotSet => 'لم يُحدَّد بعد';
+
+  @override
+  String get stayNoneTitle => 'لم يُخصَّص فندق لكم بعد';
+
+  @override
+  String get stayNoneText => 'سيظهر هنا فور تخصيصه، ونخبركم بإشعار.';
+
+  @override
+  String get stayLoadFailed => 'تعذّر تحميل بيانات الإقامة.';
+
+  @override
+  String get stayRoomLater => 'سيُحدَّد رقم الغرفة لاحقًا';
+
+  @override
+  String get stayAwaiting => 'بانتظار الوصول';
+
+  @override
+  String get stayInHotel => 'متواجد بالفندق';
+
+  @override
+  String get stayLeft => 'غادر الفندق';
+
+  @override
+  String stayArrivedAt(String when) {
+    return 'سُجّل وصولكم: $when';
+  }
+
+  @override
+  String stayLeftAt(String when) {
+    return 'سُجّلت مغادرتكم: $when';
+  }
+
+  @override
+  String get stayCallHotel => 'اتصال بالفندق';
+
+  @override
+  String get staySupervisor => 'مسؤول إقامتكم';
+
+  @override
   String get stayHotelServices => 'خدمات الفندق';
 
   @override
-  String get stayRestaurant => 'المطعم';
-
-  @override
-  String get stayRestaurantHours => '٧ ص – ١١ م';
-
-  @override
-  String get stayRestaurantToast => 'المطعم مفتوح الآن حتى ١١ مساءً';
-
-  @override
-  String get stayRoomService => 'خدمة الغرف';
-
-  @override
-  String get stayRoomServiceSub => 'اتصل ٠';
-
-  @override
-  String get stayRoomServiceToast => 'جارٍ الاتصال بخدمة الغرف';
-
-  @override
   String get stayCar => 'السيارة';
-
-  @override
-  String get stayCarSub => 'البوابة ٢';
-
-  @override
-  String get stayBreakfast => 'الإفطار';
-
-  @override
-  String get stayBreakfastHours => '٦:٣٠ – ١٠:٣٠';
-
-  @override
-  String get stayBreakfastToast => 'الإفطار في المطعم الرئيسي · الطابق الأرضي';
 
   @override
   String get stayMapButton => 'الموقع على الخريطة';
 
   @override
   String get stayYourRoom => 'غرفتكم';
-
-  @override
-  String staySuiteFloor(String floor) {
-    return 'جناح تنفيذي · $floor';
-  }
-
-  @override
-  String get stayCheckedIn => 'تم تسجيل الدخول';
 
   @override
   String get stayCheckInLabel => 'الوصول';
@@ -300,15 +371,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get stayNights => 'الليالي';
 
   @override
-  String get stayReceptionTitle => 'مكتب استقبال المؤتمر';
-
-  @override
-  String get stayReceptionSub => 'بهو الفندق · ٧ ص – ١٠ م';
-
-  @override
-  String get stayReceptionToast => 'جارٍ الاتصال بمكتب الاستقبال';
-
-  @override
   String get tripEyebrow => 'السفر والوصول';
 
   @override
@@ -318,60 +380,76 @@ class AppLocalizationsAr extends AppLocalizations {
   String get tripOnArrival => 'عند الوصول';
 
   @override
-  String get tripBoardingPdf => 'بطاقة الصعود PDF';
+  String get tripArrivalFlight => 'رحلة الوصول';
 
   @override
-  String get tripPdfSaved => 'تم حفظ بطاقة الصعود في الملفات';
+  String get tripReturnFlight => 'رحلة العودة';
 
   @override
-  String tripAirline(String flightNo) {
-    return 'مصر للطيران · $flightNo';
-  }
+  String get tripPnr => 'رقم الحجز';
 
   @override
-  String get tripConfirmed => 'مؤكدة';
+  String get tripTerminal => 'صالة القاهرة';
 
   @override
-  String get tripCairo => 'القاهرة';
+  String get tripStops => 'التوقفات';
 
   @override
-  String get tripDuration => '٤ س ٥٠ د';
+  String get tripDirect => 'مباشرة';
+
+  @override
+  String get tripLocalTimes => 'المواعيد بالتوقيت المحلي لكل مطار';
+
+  @override
+  String get tripLegs => 'مراحل الرحلة';
+
+  @override
+  String get tripReception => 'في استقبالكم';
+
+  @override
+  String get tripOfficerResident => 'مسؤول المطار';
+
+  @override
+  String get tripOfficerLeader => 'القيادة المرافقة';
+
+  @override
+  String get tripTicket => 'تذكرة السفر';
+
+  @override
+  String get tripTicketFailed => 'تعذّر فتح التذكرة. حاولوا مرة أخرى.';
+
+  @override
+  String get tripNotSet => 'لم تُحدَّد بعد';
+
+  @override
+  String get tripNoneTitle => 'لم تُسجَّل رحلتكم بعد';
+
+  @override
+  String get tripNoneText => 'ستظهر هنا فور تسجيلها، ونخبركم بإشعار.';
+
+  @override
+  String get tripLoadFailed => 'تعذّر تحميل بيانات الرحلة.';
+
+  @override
+  String get tripStepReception => 'الاستقبال في المطار';
+
+  @override
+  String get tripStepReceptionSub => 'مندوب المؤتمر بانتظاركم';
+
+  @override
+  String get teamReceptionNotSet => 'لم يُعيَّن بعد';
 
   @override
   String get tripDeparture => 'الإقلاع';
 
   @override
-  String get tripDepartureTime => '٨:٤٠ ص';
-
-  @override
   String get tripArrival => 'الوصول';
-
-  @override
-  String get tripArrivalTime => '٢:٣٠ م';
 
   @override
   String get tripDate => 'التاريخ';
 
   @override
-  String get tripSeat => 'المقعد';
-
-  @override
-  String get tripClass => 'الدرجة';
-
-  @override
-  String get tripBusiness => 'رجال الأعمال';
-
-  @override
-  String get tripGate => 'البوابة';
-
-  @override
   String get tripStepVip => 'استقبال كبار الزوار';
-
-  @override
-  String get tripStepVipSub => 'صالة ٢ · مندوب المؤتمر بانتظاركم';
-
-  @override
-  String get tripStepVipToast => 'مندوب المؤتمر بانتظاركم في صالة ٢';
 
   @override
   String get tripStepCar => 'السيارة إلى الفندق';
@@ -382,18 +460,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get tripStepCarTime => '٣:٠٠ م';
-
-  @override
   String get tripStepCheckIn => 'تسجيل الدخول';
-
-  @override
-  String tripStepCheckInSub(String hotel) {
-    return '$hotel · جاهز مسبقًا';
-  }
-
-  @override
-  String get tripStepCheckInTime => '٣:٤٠ م';
 
   @override
   String get loginErrUsername => 'أدخلوا اسم المستخدم أو البريد الإلكتروني.';
@@ -919,13 +986,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get teamOthers => 'باقي الفريق';
 
   @override
-  String get teamReceptionistName => 'أ. ضياء الدين فؤاد';
-
-  @override
   String get teamDriverInitial => 'م';
-
-  @override
-  String get teamReceptionInitial => 'ض';
 
   @override
   String get teamOpsInitial => 'ع';
@@ -933,11 +994,6 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String teamDriverSub(String plate) {
     return 'السائق · سيارة $plate';
-  }
-
-  @override
-  String teamReceptionSub(String hotel) {
-    return 'الاستقبال · $hotel';
   }
 
   @override
@@ -1450,9 +1506,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get myCarTitle => 'سيارتي';
 
   @override
-  String get myCarWaitingChip => 'في انتظاركم';
-
-  @override
   String get myCarCalling => 'جارٍ الاتصال بالسائق…';
 
   @override
@@ -1472,22 +1525,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get myCarDriverRole => 'سائقكم طوال أيام المؤتمر';
-
-  @override
-  String get myCarWaitSpot => 'مكان الانتظار';
-
-  @override
-  String myCarWaitPlace(String hotel) {
-    return '$hotel · البوابة ٢';
-  }
-
-  @override
-  String myCarLastUpdate(String time) {
-    return 'آخر تحديث $time';
-  }
-
-  @override
-  String get myCarWalk => '٣ دقائق سيرًا';
 
   @override
   String get carTrackTitle => 'تتبع السيارة';
@@ -1687,6 +1724,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get reqDetDriver => 'السائق';
+
+  @override
+  String get reqDetDriverPhone => 'هاتف السائق';
 
   @override
   String get reqDetFinal => 'انتهى هذا الطلب ولا يمكن تعديله.';

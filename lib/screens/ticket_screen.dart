@@ -4,6 +4,7 @@ import 'package:qr_flutter/qr_flutter.dart';
 import '../app/locale.dart';
 import '../app/persona.dart';
 import '../app/theme.dart';
+import '../app/tilt.dart';
 import '../app/widgets.dart';
 import 'map_screen.dart';
 
@@ -24,8 +25,28 @@ class _TicketScreenState extends State<TicketScreen>
     duration: const Duration(milliseconds: 2200),
   )..repeat(reverse: true);
 
+  /// Brings the light onto the foil once the card has landed.
+  late final AnimationController _shine = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1900),
+  );
+  bool _started = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_started) return;
+    _started = true;
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _shine.value = 1;
+    } else {
+      _shine.forward();
+    }
+  }
+
   @override
   void dispose() {
+    _shine.dispose();
     _scan.dispose();
     super.dispose();
   }
@@ -66,17 +87,27 @@ class _TicketScreenState extends State<TicketScreen>
                       padding: const EdgeInsets.fromLTRB(16, 10, 16, 20),
                       child: Column(
                         children: [
-                          Hero(
-                            tag: 'ticket-card',
-                            child: Material(
-                              color: Colors.transparent,
-                              child: TweenAnimationBuilder<double>(
-                                tween: Tween(begin: 0.9, end: 1),
-                                duration: const Duration(milliseconds: 600),
-                                curve: Curves.easeOutBack,
-                                builder: (context, s, child) =>
-                                    Transform.scale(scale: s, child: child),
-                                child: _TicketCard(scan: _scan),
+                          Tilt(
+                            builder: (context, tilt) => TiltTransform(
+                              tilt: tilt,
+                              child: Hero(
+                                tag: 'ticket-card',
+                                flightShuttleBuilder: _cardToTicket,
+                                child: Material(
+                                  color: Colors.transparent,
+                                  child: TweenAnimationBuilder<double>(
+                                    tween: Tween(begin: 0.9, end: 1),
+                                    duration: const Duration(milliseconds: 600),
+                                    curve: Curves.easeOutBack,
+                                    builder: (context, s, child) =>
+                                        Transform.scale(scale: s, child: child),
+                                    child: _TicketCard(
+                                      scan: _scan,
+                                      tilt: tilt,
+                                      shine: _shine,
+                                    ),
+                                  ),
+                                ),
                               ),
                             ),
                           ),
@@ -131,11 +162,48 @@ class _TicketScreenState extends State<TicketScreen>
   }
 }
 
+/// Home's card turns into the ticket on the way, not at once.
+Widget _cardToTicket(
+  BuildContext context,
+  Animation<double> animation,
+  HeroFlightDirection direction,
+  BuildContext from,
+  BuildContext to,
+) {
+  final push = direction == HeroFlightDirection.push;
+  final card = ((push ? from : to).widget as Hero).child;
+  final ticket = ((push ? to : from).widget as Hero).child;
+  // 0 is Home's card both ways.
+  Animation<double> part(double a, double b) =>
+      CurvedAnimation(parent: animation, curve: Interval(a, b));
+  return Stack(
+    fit: StackFit.expand,
+    children: [
+      FadeTransition(opacity: part(0, .15), child: ticket),
+      FadeTransition(
+        opacity: ReverseAnimation(part(.15, .42)),
+        child: OverflowBox(
+          alignment: Alignment.topCenter,
+          minHeight: 0,
+          maxHeight: double.infinity,
+          child: card,
+        ),
+      ),
+    ],
+  );
+}
+
 /// The ticket follows the mode: navy in dark, white in light.
 class _TicketCard extends StatelessWidget {
-  const _TicketCard({required this.scan});
+  const _TicketCard({
+    required this.scan,
+    required this.tilt,
+    required this.shine,
+  });
 
   final Animation<double> scan;
+  final Animation<Offset> tilt;
+  final Animation<double> shine;
 
   @override
   Widget build(BuildContext context) {
@@ -157,10 +225,13 @@ class _TicketCard extends StatelessWidget {
       ),
       child: Stack(
         children: [
-          const PositionedDirectional(
-            end: -60,
-            top: 40,
-            child: LatticeBackground(size: 300, opacity: 0.6),
+          // Under everything, so it never crosses the QR code.
+          Positioned.fill(
+            child: RepaintBoundary(
+              child: CustomPaint(
+                painter: FoilPainter(tilt: tilt, enter: shine),
+              ),
+            ),
           ),
           // Hero flight animates the card's height; lay out at full size and let the card clip.
           OverflowBox(
@@ -296,6 +367,13 @@ class _TicketCard extends StatelessWidget {
                   ),
                 ),
               ],
+            ),
+          ),
+          Positioned.fill(
+            child: IgnorePointer(
+              child: CustomPaint(
+                painter: FoilPainter(tilt: tilt, enter: shine, edge: true),
+              ),
             ),
           ),
         ],

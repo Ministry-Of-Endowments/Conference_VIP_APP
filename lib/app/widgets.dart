@@ -7,6 +7,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 
 import '../api/session.dart';
 import 'glass.dart';
+import 'locale.dart';
 import 'theme.dart';
 
 /// Icon exported from the Figma file (assets/icons/<name>.svg).
@@ -256,6 +257,122 @@ class _PressScaleState extends State<PressScale> {
       ),
     );
   }
+}
+
+/// Egyptian number plate: green band with "Egypt" in both scripts, the plate
+/// number below. Drawn at 160×44 and scaled as a whole to [width], so it looks
+/// the same wherever it shows. A long number shrinks to stay inside.
+class CarPlate extends StatelessWidget {
+  const CarPlate(this.text, {super.key, this.width = 160});
+
+  final String text;
+  final double width;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    width: width,
+    height: width * 44 / 160,
+    child: FittedBox(
+      child: Container(
+        width: 160,
+        height: 44,
+        clipBehavior: Clip.antiAlias,
+        decoration: BoxDecoration(
+          color: VipColors.plateBg,
+          borderRadius: BorderRadius.circular(8),
+        ),
+        foregroundDecoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(color: VipColors.borderStrong),
+        ),
+        child: Column(
+          children: [
+            Container(
+              height: 12,
+              color: VipColors.success,
+              alignment: Alignment.center,
+              child: Text(
+                context.l10n.myCarPlateBand,
+                style: body(
+                  size: 7,
+                  weight: FontWeight.w800,
+                  color: Colors.white,
+                  height: 1,
+                ),
+              ),
+            ),
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    text,
+                    maxLines: 1,
+                    style: body(
+                      size: 20,
+                      weight: FontWeight.w800,
+                      color: VipColors.ink,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
+/// A [CarPlate] that flies to the plate on the next screen, lifting off the
+/// page and tilting a little on the way. Use it once per screen.
+class CarPlateHero extends StatelessWidget {
+  const CarPlateHero(this.text, {super.key, this.width = 160});
+
+  static const tag = 'car-plate';
+
+  final String text;
+  final double width;
+
+  @override
+  Widget build(BuildContext context) => Hero(
+    tag: tag,
+    flightShuttleBuilder: (context, animation, _, _, _) => AnimatedBuilder(
+      animation: animation,
+      builder: (context, child) {
+        final lift = MediaQuery.disableAnimationsOf(context)
+            ? 0.0
+            : math.sin(animation.value * math.pi);
+        return Transform(
+          alignment: Alignment.center,
+          transform: Matrix4.identity()
+            ..setEntry(3, 2, 0.002)
+            ..rotateX(-0.45 * lift)
+            ..rotateZ(-0.05 * lift)
+            ..scaleByDouble(1 + 0.14 * lift, 1 + 0.14 * lift, 1, 1),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(8),
+              boxShadow: [
+                BoxShadow(
+                  color: VipColors.ink.withValues(alpha: 0.28 * lift),
+                  blurRadius: 28 * lift,
+                  offset: Offset(0, 16 * lift),
+                ),
+              ],
+            ),
+            child: child,
+          ),
+        );
+      },
+      child: Material(
+        type: MaterialType.transparency,
+        child: CarPlate(text, width: width),
+      ),
+    ),
+    child: CarPlate(text, width: width),
+  );
 }
 
 /// Slow drifting dome lattice used as background glow (Motif/Lattice).
@@ -668,11 +785,12 @@ class VipTopBar extends StatelessWidget {
   }
 }
 
-/// Route that fades + slides in from the start edge (RTL-aware).
-Route<T> vipRoute<T>(Widget page) {
+/// Route that fades + slides in from the start edge (RTL-aware). [showsPlate]
+/// gives a [CarPlateHero] more time to fly.
+Route<T> vipRoute<T>(Widget page, {bool showsPlate = false}) {
   return PageRouteBuilder<T>(
-    transitionDuration: const Duration(milliseconds: 420),
-    reverseTransitionDuration: const Duration(milliseconds: 320),
+    transitionDuration: Duration(milliseconds: showsPlate ? 640 : 420),
+    reverseTransitionDuration: Duration(milliseconds: showsPlate ? 480 : 320),
     pageBuilder: (_, __, ___) => page,
     transitionsBuilder: (context, anim, __, child) {
       final curved = CurvedAnimation(parent: anim, curve: Curves.easeOutCubic);

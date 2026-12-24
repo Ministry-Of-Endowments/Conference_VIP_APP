@@ -1,14 +1,16 @@
 import 'package:flutter/widgets.dart';
 
 import '../api/session.dart';
+import '../api/stay.dart';
 import 'locale.dart';
 
 /// The guest shown across the app.
 ///
 /// Identity fields (name, title, country, phone, email, VIP number) and the
 /// assigned car and driver come from the signed-in guest's profile
-/// (`GET /api/vip-guests/me`). Everything the API does not serve yet (hotel,
-/// flight, coordinator, companion, invitation) is demo data.
+/// (`GET /api/vip-guests/me`). The hotel comes from
+/// [StayService]. Everything the API does not serve yet (coordinator,
+/// companion, invitation) is demo data.
 class Persona {
   static GuestProfile? get _p => Session.profile;
 
@@ -75,15 +77,10 @@ class Persona {
   static String get companionRole =>
       tr('مرافقة · مديرة المكتب', 'Companion · Office Director');
 
-  static String get hotel => tr('فندق الماسة', 'Al Masa Hotel');
-  static String get room => tr('جناح ١٢٠٤', 'Suite 1204');
-  static String get floor => tr('الطابق ١٢', 'Floor 12');
-  static String get checkIn => tr('الأحد ٢٥ يناير', 'Sun, 25 Jan');
-  static String get checkOut => tr('الأربعاء ٢٨ يناير', 'Wed, 28 Jan');
+  /// The assigned hotel, or empty until there is one.
+  static String get hotel => _iso(StayService.current.value?.stay?.hotel ?? '');
 
-  static const flightNo = 'MS 912';
-  static String get flightFrom => tr('الدار البيضاء', 'Casablanca');
-  static String get flightArrive => localDigits('14:30');
+  static String get room => tr('جناح ١٢٠٤', 'Suite 1204');
 
   static String get coordinator =>
       tr('أ. نور الهدى سالم', 'Ms. Nour El-Hoda Salem');

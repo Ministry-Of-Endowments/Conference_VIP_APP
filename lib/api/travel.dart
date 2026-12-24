@@ -1,0 +1,353 @@
+import 'dart:async';
+import 'dart:typed_data';
+
+import 'package:flutter/foundation.dart';
+
+import '../app/cairo_time.dart';
+import 'api_client.dart';
+
+// The guest's flights and the people who meet them at the airport
+// (/api/guest-travel/me). The guest only reads them.
+
+@immutable
+class Airport {
+  const Airport({required this.code, this.nameAr = '', this.nameEn = ''});
+
+  final String code;
+  final String nameAr;
+
+  /// Empty when the lookup did not load: the Arabic name shows instead.
+  final String nameEn;
+}
+
+/// One flight, from take-off to landing.
+@immutable
+class FlightLeg {
+  const FlightLeg({
+    required this.number,
+    required this.from,
+    required this.to,
+    required this.departs,
+    required this.arrives,
+    required this.departsUtc,
+    required this.arrivesUtc,
+    this.sequence = 1,
+    this.airlineAr = '',
+    this.airlineEn = '',
+    this.fromTerminal = '',
+    this.toTerminal = '',
+  });
+
+  /// For example `MS 912`.
+  final String number;
+  final int sequence;
+  final String airlineAr;
+  final String airlineEn;
+  final Airport from;
+  final Airport to;
+
+  /// Wall-clock times at each airport, as on a ticket.
+  final DateTime departs;
+  final DateTime arrives;
+  final DateTime departsUtc;
+  final DateTime arrivesUtc;
+
+  /// As the server names them, in Arabic. Known only for Cairo.
+  final String fromTerminal;
+  final String toTerminal;
+}
+
+/// One way, to Cairo or back: a single flight, or several with stops.
+@immutable
+class FlightWay {
+  const FlightWay(this.legs, {required this.toCairo}) : assert(legs.length > 0);
+
+  final List<FlightLeg> legs;
+  final bool toCairo;
+
+  FlightLeg get first => legs.first;
+  FlightLeg get last => legs.last;
+
+  /// With the waits between flights.
+  Duration get duration => last.arrivesUtc.difference(first.departsUtc);
+
+  List<Airport> get stops => [for (final leg in legs.skip(1)) leg.from];
+
+  /// The Cairo terminal.
+  String get terminal => toCairo ? last.toTerminal : first.fromTerminal;
+
+  /// Days from take-off to landing on the calendar.
+  int get daysLater =>
+      DateTime.utc(last.arrives.year, last.arrives.month, last.arrives.day)
+          .difference(
+            DateTime.utc(
+              first.departs.year,
+              first.departs.month,
+              first.departs.day,
+            ),
+          )
+          .inDays;
+}
+
+@immutable
+class GuestTravel {
+  const GuestTravel({
+    this.pnr = '',
+    this.hasTicket = false,
+    this.arrival,
+    this.departure,
+  });
+
+  /// [airports] and [airlines] are English names by id.
+  factory GuestTravel.fromJson(
+    Map<String, dynamic> j, {
+    Map<int, String> airports = const {},
+    Map<int, String> airlines = const {},
+  }) {
+    final arrival = <FlightLeg>[];
+    final departure = <FlightLeg>[];
+    final legs = j['legs'];
+    for (final l
+        in legs is List
+            ? legs.whereType<Map<String, dynamic>>()
+            : const <Map<String, dynamic>>[]) {
+      final leg = _leg(l, airports, airlines);
+      if (leg == null) continue;
+      switch (l['direction']) {
+        case 'Arrival':
+          arrival.add(leg);
+        case 'Departure':
+          departure.add(leg);
+      }
+    }
+    FlightWay? way(List<FlightLeg> legs, {required bool toCairo}) {
+      if (legs.isEmpty) return null;
+      legs.sort((a, b) => a.sequence.compareTo(b.sequence));
+      return FlightWay(legs, toCairo: toCairo);
+    }
+
+    return GuestTravel(
+      pnr: _text(j['pnr']),
+      hasTicket: j['ticketAttachmentId'] != null,
+      arrival: way(arrival, toCairo: true),
+      departure: way(departure, toCairo: false),
+    );
+  }
+
+  /// The booking reference, or empty.
+  final String pnr;
+  final bool hasTicket;
+  final FlightWay? arrival;
+  final FlightWay? departure;
+
+  /// The way that matters now: to Cairo until the guest has landed, then the
+  /// way back.
+  FlightWay? next(DateTime nowUtc) {
+    final to = arrival;
+    final back = departure;
+    if (to == null) return back;
+    if (back == null) return to;
+    return nowUtc.isBefore(to.last.arrivesUtc) ? to : back;
+  }
+
+  static String _text(Object? v) => v is String ? v.trim() : '';
+
+  static int? _int(Object? v) => v is num ? v.toInt() : null;
+
+  /// An airport's own time: the fields as sent, whatever zone the phone is in.
+  static DateTime? _wall(Object? v) => v is! String
+      ? null
+      : DateTime.tryParse(v.replaceFirst(RegExp(r'(Z|[+-]\d\d:?\d\d)$'), ''));
+
+  static FlightLeg? _leg(
+    Map<String, dynamic> j,
+    Map<int, String> airports,
+    Map<int, String> airlines,
+  ) {
+    final departs = _wall(j['departureLocal']);
+    final arrives = _wall(j['arrivalLocal']);
+    final departsUtc = parseUtc(j['departureAtUtc']);
+    final arrivesUtc = parseUtc(j['arrivalAtUtc']);
+    if (departs == null ||
+        arrives == null ||
+        departsUtc == null ||
+        arrivesUtc == null) {
+      return null;
+    }
+    Airport airport(String side) => Airport(
+      code: _text(j['${side}AirportCode']),
+      nameAr: _text(j['${side}AirportName']),
+      nameEn: airports[_int(j['${side}AirportId'])] ?? '',
+    );
+    return FlightLeg(
+      number: _text(j['flightNumber']),
+      sequence: _int(j['sequence']) ?? 1,
+      airlineAr: _text(j['airlineName']),
+      airlineEn: airlines[_int(j['airlineId'])] ?? '',
+      from: airport('departure'),
+      to: airport('arrival'),
+      departs: departs,
+      arrives: arrives,
+      departsUtc: departsUtc,
+      arrivesUtc: arrivesUtc,
+      fromTerminal: _text(j['departureTerminalName']),
+      toTerminal: _text(j['arrivalTerminalName']),
+    );
+  }
+}
+
+/// Someone from the conference who meets the guest at the airport.
+@immutable
+class ReceptionOfficer {
+  const ReceptionOfficer({
+    required this.id,
+    required this.name,
+    this.title = '',
+    this.phone = '',
+    this.photoUrl,
+    this.accompanying = false,
+  });
+
+  factory ReceptionOfficer.fromJson(Map<String, dynamic> j) => ReceptionOfficer(
+    id: (j['id'] as num).toInt(),
+    name: GuestTravel._text(j['fullName']),
+    title: GuestTravel._text(j['title']),
+    phone: GuestTravel._text(j['phoneNumber']),
+    photoUrl: j['photoDownloadUrl'] as String?,
+    accompanying: j['level'] == 'AccompanyingLeadership',
+  );
+
+  final int id;
+  final String name;
+  final String title;
+  final String phone;
+  final String? photoUrl;
+
+  /// A leader who accompanies a VIP, not the officer based at the airport.
+  final bool accompanying;
+}
+
+/// What the server has for the guest. [travel] is null until the flight
+/// office enters it.
+@immutable
+class GuestTrip {
+  const GuestTrip({this.travel, this.officers = const []});
+
+  final GuestTravel? travel;
+
+  /// The one based at the airport first.
+  final List<ReceptionOfficer> officers;
+}
+
+abstract class TravelService {
+  /// Tests put a fake here.
+  static TravelService instance = ApiTravelService();
+
+  /// The trip as last loaded; null before the first load.
+  static final current = ValueNotifier<GuestTrip?>(null);
+
+  static int _loads = 0;
+
+  Future<GuestTrip> load();
+
+  /// The ticket file: a PDF or a picture.
+  Future<Uint8List> ticket();
+
+  /// Loads [current] again. A late answer never replaces a newer one, nor
+  /// shows to the next guest who signs in.
+  static Future<void> refresh() async {
+    final load = ++_loads;
+    final trip = await instance.load();
+    if (load == _loads) current.value = trip;
+  }
+
+  static void clear() {
+    _loads++;
+    current.value = null;
+  }
+}
+
+class ApiTravelService implements TravelService {
+  static const _root = '/api/guest-travel/me';
+
+  // The trip has only Arabic names; these lists have the English ones.
+  Map<int, String>? _airports;
+  Map<int, String>? _airlines;
+
+  @override
+  Future<GuestTrip> load() async {
+    final (travel, officers) = await (_travel(), _officers()).wait;
+    return GuestTrip(travel: travel, officers: officers);
+  }
+
+  Future<GuestTravel?> _travel() async {
+    final Map<String, dynamic> json;
+    try {
+      json = await ApiClient.get(_root);
+    } on ApiException catch (e) {
+      // Nothing entered for this guest yet.
+      if (e.statusCode == 404) return null;
+      rethrow;
+    }
+    await _names();
+    return GuestTravel.fromJson(
+      json,
+      airports: _airports ?? const {},
+      airlines: _airlines ?? const {},
+    );
+  }
+
+  Future<List<ReceptionOfficer>> _officers() async {
+    try {
+      final list = await ApiClient.getList('$_root/reception-officers');
+      final officers = [
+        for (final j in list)
+          if (j['id'] is num) ReceptionOfficer.fromJson(j),
+      ];
+      return [
+        ...officers.where((o) => !o.accompanying),
+        ...officers.where((o) => o.accompanying),
+      ];
+    } on ApiException catch (e) {
+      if (e.statusCode == 404) return const [];
+      // The flight still shows, with the officers known so far.
+      if (e.statusCode == 401) rethrow;
+      return TravelService.current.value?.officers ?? const [];
+    }
+  }
+
+  /// Loads the English names once. Without them the Arabic ones show, so a
+  /// failure or a slow answer holds nothing up.
+  Future<void> _names() async {
+    Map<int, String> read(Object? list) => {
+      if (list is List)
+        for (final j in list.whereType<Map<String, dynamic>>())
+          if (j['id'] is num && GuestTravel._text(j['nameEn']).isNotEmpty)
+            (j['id'] as num).toInt(): GuestTravel._text(j['nameEn']),
+    };
+    Future<void> quietly(Future<void> Function() call) async {
+      try {
+        await call().timeout(const Duration(seconds: 4));
+      } catch (_) {}
+    }
+
+    await Future.wait([
+      if (_airports == null)
+        quietly(
+          () async =>
+              _airports = read(await ApiClient.getList('/api/airports')),
+        ),
+      if (_airlines == null)
+        quietly(
+          () async => _airlines = read(
+            (await ApiClient.get(
+              '/api/airlines?pageNumber=1&pageSize=100',
+            ))['items'],
+          ),
+        ),
+    ]);
+  }
+
+  @override
+  Future<Uint8List> ticket() => ApiClient.getBytes('$_root/ticket');
+}

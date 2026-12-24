@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../api/travel.dart';
 import '../app/dial.dart';
 import '../app/locale.dart';
 import '../app/persona.dart';
@@ -111,11 +112,7 @@ class ServiceTeamScreen extends StatelessWidget {
                       const SizedBox(height: 12),
                       FadeSlideIn(
                         delay: _step * 6,
-                        child: _Member(
-                          initial: l.teamReceptionInitial,
-                          name: l.teamReceptionistName,
-                          sub: l.teamReceptionSub(Persona.hotel),
-                          onCall: () => _call(context, l.teamWhoReception),
+                        child: _ReceptionMember(
                           onMessage: () =>
                               _message(context, l.teamWhoReception),
                         ),
@@ -263,7 +260,16 @@ class _TeamOrbitState extends State<_TeamOrbit>
               // Satellites at −150°, −30° and 90° on the outer orbit.
               at(-103.92, -60, 40, _Avatar(initial: Persona.driverInitial)),
               label(-103.92, 87, l.teamDriverLabel),
-              at(103.92, -60, 40, _Avatar(initial: l.teamReceptionInitial)),
+              at(
+                103.92,
+                -60,
+                40,
+                ValueListenableBuilder(
+                  valueListenable: TravelService.current,
+                  builder: (context, trip, _) =>
+                      _Avatar(initial: _officerInitial(trip)),
+                ),
+              ),
               label(103.92, 87, l.teamReceptionLabel),
               at(0, 120, 40, _Avatar(initial: l.teamOpsInitial)),
               label(-53.5, 226, l.teamOpsLabel),
@@ -465,6 +471,38 @@ class _CoordinatorCard extends StatelessWidget {
       ),
     );
   }
+}
+
+String _officerInitial(GuestTrip? trip) {
+  final name = trip?.officers.firstOrNull?.name ?? '';
+  return name.isEmpty ? '–' : name.characters.first;
+}
+
+/// The officer who meets the guest at the airport, once there is one.
+class _ReceptionMember extends StatelessWidget {
+  const _ReceptionMember({required this.onMessage});
+
+  final VoidCallback onMessage;
+
+  @override
+  Widget build(BuildContext context) => ValueListenableBuilder(
+    valueListenable: TravelService.current,
+    builder: (context, trip, _) {
+      final l = context.l10n;
+      final officer = trip?.officers.firstOrNull;
+      return _Member(
+        initial: _officerInitial(trip),
+        name: officer?.name ?? l.teamReceptionLabel,
+        sub: officer == null
+            ? l.teamReceptionNotSet
+            : officer.title.isEmpty
+            ? l.teamReceptionLabel
+            : officer.title,
+        onCall: () => callReception(context, officer?.phone ?? ''),
+        onMessage: onMessage,
+      );
+    },
+  );
 }
 
 /// Team member row card (Figma 358×68).

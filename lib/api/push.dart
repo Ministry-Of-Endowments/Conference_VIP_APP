@@ -9,6 +9,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../app/locale.dart';
 import 'api_client.dart';
+import 'notifications.dart';
 import 'session.dart';
 
 /// What [Push] needs from Firebase, so tests can stand in for it.
@@ -40,6 +41,9 @@ class Push {
   /// The support request of a tapped notification, until a screen opens it. It
   /// waits through sign-in when the tap started the app.
   static final openedRequest = ValueNotifier<int?>(null);
+
+  /// The same for a notification about the trip or the hotel.
+  static final openedTopic = ValueNotifier<NoticeTopic?>(null);
 
   static final _received = StreamController<String>.broadcast();
 
@@ -91,7 +95,12 @@ class Push {
   @visibleForTesting
   static void opened(Map<String, dynamic> data) {
     final id = int.tryParse('${data['supportRequestId']}');
-    if (id != null) openedRequest.value = id;
+    if (id != null) {
+      openedRequest.value = id;
+      return;
+    }
+    final topic = NoticeTopic.of('${data['type']}', '${data['entityName']}');
+    if (topic != null) openedTopic.value = topic;
   }
 
   /// After sign-in: asks for permission, then registers this phone.

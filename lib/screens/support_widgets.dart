@@ -9,6 +9,7 @@ import '../api/car_requests.dart';
 import '../api/support_requests.dart';
 import '../app/formats.dart';
 import '../app/locale.dart';
+import '../app/persona.dart';
 import '../app/theme.dart';
 import '../app/widgets.dart';
 import 'car_request_screen.dart';
@@ -28,8 +29,16 @@ String supportTypeIcon(SupportType t) => switch (t) {
   SupportType.general => 'chat',
 };
 
-/// The form for a new request of type [t].
-Widget newSupportForm(SupportType t) => t == SupportType.transportation
+/// Whether the guest may ask for [t]. A VIP has a car for the whole stay and
+/// is never offered a car request (Mini-SRS FR-TRN-10, BR-TRN-04).
+bool _canAsk(SupportType t) =>
+    t != SupportType.transportation || !Persona.isVip;
+
+/// The form for a new request of type [t], or a general one when the guest
+/// may not ask for [t].
+Widget newSupportForm(SupportType t) => !_canAsk(t)
+    ? const NewSupportScreen(type: SupportType.general)
+    : t == SupportType.transportation
     ? const CarRequestScreen(fromSupport: true)
     : NewSupportScreen(type: t);
 
@@ -128,7 +137,9 @@ class SupportTypeRow extends StatelessWidget {
       ValueListenableBuilder<Set<SupportType>>(
         valueListenable: SupportService.types,
         builder: (context, types, _) {
-          final shown = SupportType.values.where(types.contains).toList();
+          final shown = SupportType.values
+              .where((t) => types.contains(t) && _canAsk(t))
+              .toList();
           return Row(
             children: [
               for (final (i, t) in shown.indexed) ...[

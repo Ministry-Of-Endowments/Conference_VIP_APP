@@ -9,16 +9,57 @@
   "navLibrary": "Library",
   "navAccount": "Account",
   "homeWelcome": "Welcome to Cairo · Day One",
+  "homeWelcomeSoon": "See you soon in Cairo",
+  "homeWelcomeDay2": "Welcome to Cairo · Day Two",
+  "homeWelcomeAfter": "Thank you for joining us",
+  "homeDayEvents": "4 events",
+  "homeCountDays": "{count, plural, one{day} other{days}}",
+  "@homeCountDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeCountHours": "{count, plural, one{hour} other{hours}}",
+  "@homeCountHours": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeCountMinutes": "{count, plural, one{min} other{min}}",
+  "@homeCountMinutes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeCountSeconds": "{count, plural, one{sec} other{sec}}",
+  "@homeCountSeconds": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeStarted": "please join",
+  "homeNow": "Now",
+  "homeConferenceOver": "Conference closed",
+  "homeOverTitle": "Until we meet again",
+  "homeRailSession3": "Session 3",
+  "homeRailSession4": "Session 4",
+  "homeRailClosing": "Closing",
+  "homeRailHonoring": "Awards",
   "homeGuestOfHonour": "Guest of Honour · VIP",
   "homeConferenceGuest": "Conference Guest",
   "homeYourDay": "Your Day",
   "homeDaySummary": "4 events · 1 speech by you",
   "homeAtYourService": "At Your Service",
   "homeManuscriptTitle": "The Book of Knowledge of Ingenious Mechanical Devices",
-  "homeMinutes": "min",
   "homeNextEvent": "Next Event",
-  "homeNextTime": "09:00 AM · Tue, 26 Jan",
-  "homeOpeningSession": "Opening Session",
   "homeSeatInfo": "Main Hall · Row 3 · Seat 12",
   "homeEntryTicket": "Entry Pass",
   "homeRailOpening": "Opening",
@@ -26,7 +67,6 @@
   "homeRailWorkshop": "Workshop",
   "homeRailBookFair": "Book Fair",
   "homeMyCar": "My Car",
-  "homeCarWaiting": "Waiting for you",
   "homeRequestCar": "Request a car",
   "homeMyTrip": "My Trip",
   "homeFair": "Book Fair",
@@ -97,63 +137,66 @@
     }
   },
   "stayEyebrow": "Your Stay",
-  "stayHotelServices": "Hotel Services",
-  "stayRestaurant": "Restaurant",
-  "stayRestaurantHours": "7 AM – 11 PM",
-  "stayRestaurantToast": "The restaurant is open now until 11 PM",
-  "stayRoomService": "Room Service",
-  "stayRoomServiceSub": "Dial 0",
-  "stayRoomServiceToast": "Calling room service",
-  "stayCar": "Car",
-  "stayCarSub": "Gate 2",
-  "stayBreakfast": "Breakfast",
-  "stayBreakfastHours": "6:30 – 10:30",
-  "stayBreakfastToast": "Breakfast in the main restaurant · Ground floor",
-  "stayMapButton": "View on Map",
-  "stayYourRoom": "Your Room",
-  "staySuiteFloor": "Executive Suite · {floor}",
-  "@staySuiteFloor": {
+  "stayNotSet": "Not set yet",
+  "stayNoneTitle": "No hotel yet",
+  "stayNoneText": "It will show here once it is assigned, and we will notify you.",
+  "stayLoadFailed": "Could not load your stay.",
+  "stayRoomLater": "Room number to follow",
+  "stayAwaiting": "Awaiting check-in",
+  "stayInHotel": "Checked in",
+  "stayLeft": "Checked out",
+  "stayArrivedAt": "Checked in: {when}",
+  "@stayArrivedAt": {
     "placeholders": {
-      "floor": {
+      "when": {
         "type": "String"
       }
     }
   },
-  "stayCheckedIn": "Checked In",
+  "stayLeftAt": "Checked out: {when}",
+  "@stayLeftAt": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "stayCallHotel": "Call the Hotel",
+  "staySupervisor": "Your Hotel Host",
+  "stayHotelServices": "Hotel Services",
+  "stayCar": "Car",
+  "stayMapButton": "View on Map",
+  "stayYourRoom": "Your Room",
   "stayCheckInLabel": "Check-in",
   "stayCheckOutLabel": "Check-out",
   "stayNights": "Nights",
-  "stayReceptionTitle": "Conference Reception Desk",
-  "stayReceptionSub": "Hotel lobby · 7 AM – 10 PM",
-  "stayReceptionToast": "Calling the reception desk",
   "tripEyebrow": "Travel & Arrival",
   "tripTitle": "My Trip",
   "tripOnArrival": "On Arrival",
-  "tripBoardingPdf": "Boarding Pass PDF",
-  "tripPdfSaved": "Boarding pass saved to Files",
-  "tripAirline": "EgyptAir · {flightNo}",
-  "@tripAirline": {
-    "placeholders": {
-      "flightNo": {
-        "type": "String"
-      }
-    }
-  },
-  "tripConfirmed": "Confirmed",
-  "tripCairo": "Cairo",
-  "tripDuration": "4h 50m",
+  "tripArrivalFlight": "Arrival",
+  "tripReturnFlight": "Return",
+  "tripPnr": "Booking Ref",
+  "tripTerminal": "Cairo Terminal",
+  "tripStops": "Stops",
+  "tripDirect": "Direct",
+  "tripLocalTimes": "Times are local to each airport",
+  "tripLegs": "Flights",
+  "tripReception": "Meeting You",
+  "tripOfficerResident": "Airport officer",
+  "tripOfficerLeader": "Accompanying leader",
+  "tripTicket": "Flight Ticket",
+  "tripTicketFailed": "Could not open the ticket. Please try again.",
+  "tripNotSet": "Not set yet",
+  "tripNoneTitle": "No flight yet",
+  "tripNoneText": "It will show here once it is entered, and we will notify you.",
+  "tripLoadFailed": "Could not load your trip.",
+  "tripStepReception": "Airport Reception",
+  "tripStepReceptionSub": "A conference host awaits you",
+  "teamReceptionNotSet": "Not assigned yet",
   "tripDeparture": "Departure",
-  "tripDepartureTime": "8:40 AM",
   "tripArrival": "Arrival",
-  "tripArrivalTime": "2:30 PM",
   "tripDate": "Date",
-  "tripSeat": "Seat",
-  "tripClass": "Class",
-  "tripBusiness": "Business",
-  "tripGate": "Gate",
   "tripStepVip": "VIP Reception",
-  "tripStepVipSub": "Terminal 2 · A conference host awaits you",
-  "tripStepVipToast": "A conference host is waiting for you in Terminal 2",
   "tripStepCar": "Car to the Hotel",
   "tripStepCarSub": "{plate} · Driver {driver}",
   "@tripStepCarSub": {
@@ -166,17 +209,7 @@
       }
     }
   },
-  "tripStepCarTime": "3:00 PM",
   "tripStepCheckIn": "Hotel Check-in",
-  "tripStepCheckInSub": "{hotel} · Ready in advance",
-  "@tripStepCheckInSub": {
-    "placeholders": {
-      "hotel": {
-        "type": "String"
-      }
-    }
-  },
-  "tripStepCheckInTime": "3:40 PM",
   "loginErrUsername": "Enter your username or email.",
   "loginErrPassword": "Enter your password.",
   "loginErrUnexpected": "Could not sign you in. Please try again.",
@@ -393,22 +426,12 @@
   "teamWhoReception": "reception",
   "teamWhoOps": "the Operations Room",
   "teamOthers": "Rest of the team",
-  "teamReceptionistName": "Mr. Diaa El-Din Fouad",
   "teamDriverInitial": "M",
-  "teamReceptionInitial": "D",
   "teamOpsInitial": "O",
   "teamDriverSub": "Driver · Car {plate}",
   "@teamDriverSub": {
     "placeholders": {
       "plate": {
-        "type": "String"
-      }
-    }
-  },
-  "teamReceptionSub": "Reception · {hotel}",
-  "@teamReceptionSub": {
-    "placeholders": {
-      "hotel": {
         "type": "String"
       }
     }
@@ -605,7 +628,6 @@
   },
   "myCarSection": "Your assigned car",
   "myCarTitle": "My car",
-  "myCarWaitingChip": "Waiting for you",
   "myCarCalling": "Calling the driver…",
   "myCarChatOpened": "Chat with the driver opened",
   "myCarTrack": "Track car",
@@ -613,24 +635,6 @@
   "myCarPlateBand": "مصر EGYPT",
   "myCarDriverInitial": "M",
   "myCarDriverRole": "Your driver throughout the conference",
-  "myCarWaitSpot": "Waiting point",
-  "myCarWaitPlace": "{hotel} · Gate 2",
-  "@myCarWaitPlace": {
-    "placeholders": {
-      "hotel": {
-        "type": "String"
-      }
-    }
-  },
-  "myCarLastUpdate": "Last update {time}",
-  "@myCarLastUpdate": {
-    "placeholders": {
-      "time": {
-        "type": "String"
-      }
-    }
-  },
-  "myCarWalk": "3 min walk",
   "carTrackTitle": "Car tracking",
   "carTrackShareSpot": "Share waiting point",
   "carTrackShared": "Waiting point shared with the driver",
@@ -760,6 +764,7 @@
   "reqDetCar": "Car",
   "reqDetPlate": "Plate",
   "reqDetDriver": "Driver",
+  "reqDetDriverPhone": "Driver’s Phone",
   "reqDetFinal": "This request has ended and can't be changed.",
   "reqDetCancel": "Cancel request",
   "reqDetCancelling": "Cancelling…",
