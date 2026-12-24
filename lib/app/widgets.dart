@@ -171,6 +171,55 @@ class _FadeSlideInState extends State<FadeSlideIn> {
   }
 }
 
+/// The two logos as one row, as placed in the Figma brand: awqaf 104 and
+/// council 112 wide, 100 tall, 20 apart. Shared by the splash and the sign-in
+/// screen, so they can glide from one to the other.
+class BrandLogos extends StatelessWidget {
+  const BrandLogos({super.key, this.entrance = false, this.onCouncilLongPress});
+
+  static const double width = 236;
+  static const double height = 100;
+  static const heroTag = 'brand-logos';
+
+  /// Fades the logos in when they first show.
+  final bool entrance;
+  final VoidCallback? onCouncilLongPress;
+
+  Widget _enter(int delay, Widget child) => entrance
+      ? FadeSlideIn(
+          delay: Duration(milliseconds: delay),
+          child: child,
+        )
+      : child;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    width: width,
+    height: height,
+    child: Row(
+      children: [
+        _enter(
+          120,
+          Image.asset(awqafLogo, width: 104, height: 100, fit: BoxFit.contain),
+        ),
+        const SizedBox(width: 20),
+        _enter(
+          60,
+          GestureDetector(
+            onLongPress: onCouncilLongPress,
+            child: Image.asset(
+              councilLogo,
+              width: 112,
+              height: 100,
+              fit: BoxFit.contain,
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
 /// Scales down slightly while pressed, gives tactile feedback on taps.
 class PressScale extends StatefulWidget {
   const PressScale({

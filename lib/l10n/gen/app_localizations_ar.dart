@@ -34,9 +34,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get navAccount => 'حسابي';
 
   @override
-  String get splashVip => 'كبار الزوار';
-
-  @override
   String get homeWelcome => 'أهلًا بكم في القاهرة · اليوم الأول';
 
   @override

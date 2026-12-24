@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
@@ -12,6 +10,7 @@ import 'app/locale.dart';
 import 'app/theme.dart';
 import 'app/widgets.dart';
 import 'screens/login_screen.dart';
+import 'screens/splash_screen.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -79,96 +78,7 @@ class _VipAppState extends State<VipApp> {
           GlobalWidgetsLocalizations.delegate,
           GlobalCupertinoLocalizations.delegate,
         ],
-        home: const _Splash(),
-      ),
-    );
-  }
-}
-
-/// Logo reveal: a gold ring draws in while the two logos fade up, then the shell appears.
-class _Splash extends StatefulWidget {
-  const _Splash();
-
-  @override
-  State<_Splash> createState() => _SplashState();
-}
-
-class _SplashState extends State<_Splash> with SingleTickerProviderStateMixin {
-  late final AnimationController _c = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 1800),
-  )..forward();
-
-  @override
-  void initState() {
-    super.initState();
-    _c.addStatusListener((s) {
-      if (s == AnimationStatus.completed && mounted) {
-        Navigator.of(context).pushReplacement(
-          PageRouteBuilder(
-            transitionDuration: const Duration(milliseconds: 500),
-            pageBuilder: (_, _, _) => const LoginScreen(askBiometric: true),
-            transitionsBuilder: (_, a, __, child) =>
-                FadeTransition(opacity: a, child: child),
-          ),
-        );
-      }
-    });
-  }
-
-  @override
-  void dispose() {
-    _c.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      body: Center(
-        child: AnimatedBuilder(
-          animation: _c,
-          builder: (context, _) {
-            final t = Curves.easeOutCubic.transform(_c.value);
-            return Stack(
-              alignment: Alignment.center,
-              children: [
-                Opacity(
-                  opacity: t,
-                  child: const LatticeBackground(size: 420, opacity: 0.9),
-                ),
-                SizedBox(
-                  width: 170,
-                  height: 170,
-                  child: CustomPaint(
-                    painter: RingPainter(
-                      progress: math.min(1, _c.value * 1.4),
-                      color: VipColors.gold,
-                      track: VipColors.borderStrong,
-                    ),
-                  ),
-                ),
-                Opacity(
-                  opacity: math.max(0, math.min(1, (_c.value - 0.3) / 0.5)),
-                  child: Transform.translate(
-                    offset: Offset(0, 12 * (1 - t)),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Image.asset('assets/images/logo_awqaf.png', height: 64),
-                        const SizedBox(height: 14),
-                        Text(
-                          context.l10n.splashVip,
-                          style: display(size: 22, color: VipColors.goldText),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ],
-            );
-          },
-        ),
+        home: const SplashScreen(),
       ),
     );
   }

@@ -146,12 +146,6 @@ abstract class AppLocalizations {
   /// **'Account'**
   String get navAccount;
 
-  /// No description provided for @splashVip.
-  ///
-  /// In en, this message translates to:
-  /// **'VIP Guests'**
-  String get splashVip;
-
   /// No description provided for @homeWelcome.
   ///
   /// In en, this message translates to:

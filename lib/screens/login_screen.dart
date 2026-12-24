@@ -21,11 +21,19 @@ import 'shell.dart';
 /// 6-digit code; the API has no code sign-in yet, so the second field is a
 /// password.
 class LoginScreen extends StatefulWidget {
-  const LoginScreen({super.key, this.askBiometric = false, this.notice});
+  const LoginScreen({
+    super.key,
+    this.askBiometric = false,
+    this.fromSplash = false,
+    this.notice,
+  });
 
   /// Asks for the fingerprint at once, if it is on. Used when the app opens,
   /// not after a sign-out.
   final bool askBiometric;
+
+  /// The logos glide in from the splash, so they do not fade in again.
+  final bool fromSplash;
 
   /// Shown under the form when the screen opens, for example after the
   /// server ended the session.
@@ -180,6 +188,9 @@ class _LoginScreenState extends State<LoginScreen>
     );
   }
 
+  /// Figma y of the logo row in the brand.
+  static const double _logosTop = 106;
+
   /// Height of the brand area with the keyboard closed. The full brand keeps
   /// this size while it fades, so it does not shrink frame by frame as the
   /// keyboard slides up; the sheet simply covers it.
@@ -252,14 +263,14 @@ class _LoginScreenState extends State<LoginScreen>
       math.min(
         1.0,
         math.min(
-          (room - 12) / _BrandLogos.height,
-          (width - 32) / _BrandLogos.width,
+          (room - 12) / BrandLogos.height,
+          (width - 32) / BrandLogos.width,
         ),
       ),
     );
     // Logo row centre: Figma y 106 + 50 in the brand; mid-room when compact.
     final centerY = lerpDouble(
-      _BrandLogos.top * fullScale + 50 * fullScale,
+      _logosTop * fullScale + 50 * fullScale,
       room / 2,
       t,
     )!;
@@ -304,12 +315,21 @@ class _LoginScreenState extends State<LoginScreen>
         Positioned(
           left: 0,
           right: 0,
-          top: centerY - _BrandLogos.height / 2,
-          height: _BrandLogos.height,
+          top: centerY - BrandLogos.height / 2,
+          height: BrandLogos.height,
           child: Center(
             child: Transform.scale(
               scale: scale,
-              child: const RepaintBoundary(child: _BrandLogos()),
+              child: RepaintBoundary(
+                child: Hero(
+                  tag: BrandLogos.heroTag,
+                  child: BrandLogos(
+                    entrance: !widget.fromSplash,
+                    // Set the API server address (for testing).
+                    onCouncilLongPress: () => _editServer(context),
+                  ),
+                ),
+              ),
             ),
           ),
         ),
@@ -516,52 +536,6 @@ class _LoginScreenState extends State<LoginScreen>
   }
 }
 
-/// The two logos as one row, as placed in the Figma brand: awqaf 104 and
-/// council 112 wide, 100 tall, 20 apart, centred. Drawn apart from [_Brand]
-/// so they can move on their own while the keyboard opens.
-class _BrandLogos extends StatelessWidget {
-  const _BrandLogos();
-
-  static const double width = 236;
-  static const double height = 100;
-
-  /// Figma y of the row in the brand.
-  static const double top = 106;
-
-  @override
-  Widget build(BuildContext context) => SizedBox(
-    width: width,
-    height: height,
-    child: Row(
-      children: [
-        FadeSlideIn(
-          delay: const Duration(milliseconds: 120),
-          child: Image.asset(
-            'assets/images/logo_awqaf.png',
-            width: 104,
-            height: 100,
-            fit: BoxFit.contain,
-          ),
-        ),
-        const SizedBox(width: 20),
-        FadeSlideIn(
-          delay: const Duration(milliseconds: 60),
-          // Long-press: set the API server address (for testing).
-          child: GestureDetector(
-            onLongPress: () => _editServer(context),
-            child: Image.asset(
-              councilLogo,
-              width: 112,
-              height: 100,
-              fit: BoxFit.contain,
-            ),
-          ),
-        ),
-      ],
-    ),
-  );
-}
-
 /// Round-ended 44-tall button at the top of the brand block: glass in glass
 /// mode, a card-coloured pill otherwise.
 class _TopButton extends StatelessWidget {
@@ -643,7 +617,7 @@ class _Brand extends StatelessWidget {
             ),
           ),
         ),
-        // The logos (Figma y 106) are drawn by [_BrandLogos], above this.
+        // The logos (Figma y 106) are drawn by [BrandLogos], above this.
         Positioned(
           left: 0,
           right: 0,

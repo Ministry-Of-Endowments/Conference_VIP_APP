@@ -34,9 +34,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navAccount => 'Account';
 
   @override
-  String get splashVip => 'VIP Guests';
-
-  @override
   String get homeWelcome => 'Welcome to Cairo · Day One';
 
   @override
