@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../app/cairo_time.dart';
 import '../app/locale.dart';
+import '../app/schedule.dart';
 import '../app/theme.dart';
 import '../app/widgets.dart';
 import 'session_details_screen.dart';
@@ -8,10 +10,13 @@ import 'session_details_screen.dart';
 /// Figma "03 · البرنامج" (day 1) and "44 · البرنامج · اليوم الثاني" (day 2).
 /// One screen with a day switcher; the timeline cross-fades between days.
 class ProgramScreen extends StatefulWidget {
-  const ProgramScreen({super.key, this.showBack = true});
+  const ProgramScreen({super.key, this.showBack = true, this.now = cairoNow});
 
   /// The program is also a tab in the shell, where there is no back button.
   final bool showBack;
+
+  /// The clock, so tests can fix the time.
+  final DateTime Function() now;
 
   @override
   State<ProgramScreen> createState() => _ProgramScreenState();
@@ -37,78 +42,24 @@ class _Session {
   final bool isBreak;
 }
 
-List<_Session> _day1(AppLocalizations l) => [
-  _Session(
-    localDigits('09:00'),
-    l.programAm,
-    l.programOpeningSession,
-    l.programMainHall,
-    kind: _Kind.now,
-  ),
-  _Session(
-    localDigits('11:00'),
-    l.programAm,
-    l.programScientificSession1,
-    l.programIncludesYourTalk,
-    kind: _Kind.talk,
-  ),
-  _Session(
-    localDigits('1:00'),
-    l.programPm,
-    l.programLunchBreak,
-    l.programNileHall,
-    isBreak: true,
-  ),
-  _Session(
-    localDigits('1:30'),
-    l.programPm,
-    l.programWorkshopDevices,
-    l.programHallB,
-  ),
-  _Session(
-    localDigits('4:30'),
-    l.programPm,
-    l.programBookFairVisit,
-    l.programEgyptExhibitionCenter,
-  ),
-];
-
-List<_Session> _day2(AppLocalizations l) => [
-  _Session(
-    localDigits('09:30'),
-    l.programAm,
-    l.programScientificSession3,
-    l.programMainHall,
-  ),
-  _Session(
-    localDigits('11:30'),
-    l.programAm,
-    l.programScientificSession4,
-    l.programMainHall,
-  ),
-  _Session(
-    localDigits('1:00'),
-    l.programPm,
-    l.programLunchBreak,
-    l.programNileHall,
-    isBreak: true,
-  ),
-  _Session(
-    localDigits('2:00'),
-    l.programPm,
-    l.programClosingSession,
-    l.programMainHall,
-  ),
-  _Session(
-    localDigits('3:30'),
-    l.programPm,
-    l.programHonoringCeremony,
-    l.programMainHall,
-  ),
+List<_Session> _sessions(int day, AppLocalizations l, DateTime now) => [
+  for (final e in ConferenceEvent.onDay(day))
+    _Session(
+      e.clock,
+      e.period(l),
+      e.title(l),
+      e.isTalk ? l.programIncludesYourTalk : e.place(l),
+      kind: e.isTalk
+          ? _Kind.talk
+          : e.isRunning(now) && !e.isBreak
+          ? _Kind.now
+          : _Kind.normal,
+      isBreak: e.isBreak,
+    ),
 ];
 
 class _ProgramScreenState extends State<ProgramScreen> {
-  int _day = 0;
+  late int _day = ConferenceEvent.dayAt(widget.now());
 
   void _open(_Session s) {
     if (s.isBreak) {
@@ -120,7 +71,6 @@ class _ProgramScreenState extends State<ProgramScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final sessions = _day == 0 ? _day1(context.l10n) : _day2(context.l10n);
     final rtl = Directionality.of(context) == TextDirection.rtl;
     return Scaffold(
       body: Stack(
@@ -218,10 +168,14 @@ class _ProgramScreenState extends State<ProgramScreen> {
                                     ),
                                   );
                                 },
-                                child: _Timeline(
+                                child: LiveClock(
                                   key: ValueKey(_day),
-                                  sessions: sessions,
-                                  onOpen: _open,
+                                  now: widget.now,
+                                  select: LiveClock.byMinute,
+                                  builder: (context, t) => _Timeline(
+                                    sessions: _sessions(_day, context.l10n, t),
+                                    onOpen: _open,
+                                  ),
                                 ),
                               ),
                             ],
@@ -324,7 +278,7 @@ class _DayTab extends StatelessWidget {
 /// Figma timeline (358 wide): times flush right, rail 84 from the right,
 /// session cards fill the rest with a 104 right inset.
 class _Timeline extends StatefulWidget {
-  const _Timeline({super.key, required this.sessions, required this.onOpen});
+  const _Timeline({required this.sessions, required this.onOpen});
 
   final List<_Session> sessions;
   final ValueChanged<_Session> onOpen;

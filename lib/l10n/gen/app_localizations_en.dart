@@ -34,10 +34,87 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navAccount => 'Account';
 
   @override
-  String get splashVip => 'VIP Guests';
+  String get homeWelcome => 'Welcome to Cairo · Day One';
 
   @override
-  String get homeWelcome => 'Welcome to Cairo · Day One';
+  String get homeWelcomeSoon => 'See you soon in Cairo';
+
+  @override
+  String get homeWelcomeDay2 => 'Welcome to Cairo · Day Two';
+
+  @override
+  String get homeWelcomeAfter => 'Thank you for joining us';
+
+  @override
+  String get homeDayEvents => '4 events';
+
+  @override
+  String homeCountDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'days',
+      one: 'day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String homeCountHours(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'hours',
+      one: 'hour',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String homeCountMinutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'min',
+      one: 'min',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String homeCountSeconds(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'sec',
+      one: 'sec',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get homeStarted => 'please join';
+
+  @override
+  String get homeNow => 'Now';
+
+  @override
+  String get homeConferenceOver => 'Conference closed';
+
+  @override
+  String get homeOverTitle => 'Until we meet again';
+
+  @override
+  String get homeRailSession3 => 'Session 3';
+
+  @override
+  String get homeRailSession4 => 'Session 4';
+
+  @override
+  String get homeRailClosing => 'Closing';
+
+  @override
+  String get homeRailHonoring => 'Awards';
 
   @override
   String get homeGuestOfHonour => 'Guest of Honour · VIP';
@@ -59,16 +136,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'The Book of Knowledge of Ingenious Mechanical Devices';
 
   @override
-  String get homeMinutes => 'min';
-
-  @override
   String get homeNextEvent => 'Next Event';
-
-  @override
-  String get homeNextTime => '09:00 AM · Tue, 26 Jan';
-
-  @override
-  String get homeOpeningSession => 'Opening Session';
 
   @override
   String get homeSeatInfo => 'Main Hall · Row 3 · Seat 12';
@@ -90,9 +158,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homeMyCar => 'My Car';
-
-  @override
-  String get homeCarWaiting => 'Waiting for you';
 
   @override
   String get homeRequestCar => 'Request a car';
@@ -247,55 +312,57 @@ class AppLocalizationsEn extends AppLocalizations {
   String get stayEyebrow => 'Your Stay';
 
   @override
+  String get stayNotSet => 'Not set yet';
+
+  @override
+  String get stayNoneTitle => 'No hotel yet';
+
+  @override
+  String get stayNoneText =>
+      'It will show here once it is assigned, and we will notify you.';
+
+  @override
+  String get stayLoadFailed => 'Could not load your stay.';
+
+  @override
+  String get stayRoomLater => 'Room number to follow';
+
+  @override
+  String get stayAwaiting => 'Awaiting check-in';
+
+  @override
+  String get stayInHotel => 'Checked in';
+
+  @override
+  String get stayLeft => 'Checked out';
+
+  @override
+  String stayArrivedAt(String when) {
+    return 'Checked in: $when';
+  }
+
+  @override
+  String stayLeftAt(String when) {
+    return 'Checked out: $when';
+  }
+
+  @override
+  String get stayCallHotel => 'Call the Hotel';
+
+  @override
+  String get staySupervisor => 'Your Hotel Host';
+
+  @override
   String get stayHotelServices => 'Hotel Services';
 
   @override
-  String get stayRestaurant => 'Restaurant';
-
-  @override
-  String get stayRestaurantHours => '7 AM – 11 PM';
-
-  @override
-  String get stayRestaurantToast => 'The restaurant is open now until 11 PM';
-
-  @override
-  String get stayRoomService => 'Room Service';
-
-  @override
-  String get stayRoomServiceSub => 'Dial 0';
-
-  @override
-  String get stayRoomServiceToast => 'Calling room service';
-
-  @override
   String get stayCar => 'Car';
-
-  @override
-  String get stayCarSub => 'Gate 2';
-
-  @override
-  String get stayBreakfast => 'Breakfast';
-
-  @override
-  String get stayBreakfastHours => '6:30 – 10:30';
-
-  @override
-  String get stayBreakfastToast =>
-      'Breakfast in the main restaurant · Ground floor';
 
   @override
   String get stayMapButton => 'View on Map';
 
   @override
   String get stayYourRoom => 'Your Room';
-
-  @override
-  String staySuiteFloor(String floor) {
-    return 'Executive Suite · $floor';
-  }
-
-  @override
-  String get stayCheckedIn => 'Checked In';
 
   @override
   String get stayCheckInLabel => 'Check-in';
@@ -307,15 +374,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get stayNights => 'Nights';
 
   @override
-  String get stayReceptionTitle => 'Conference Reception Desk';
-
-  @override
-  String get stayReceptionSub => 'Hotel lobby · 7 AM – 10 PM';
-
-  @override
-  String get stayReceptionToast => 'Calling the reception desk';
-
-  @override
   String get tripEyebrow => 'Travel & Arrival';
 
   @override
@@ -325,61 +383,77 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tripOnArrival => 'On Arrival';
 
   @override
-  String get tripBoardingPdf => 'Boarding Pass PDF';
+  String get tripArrivalFlight => 'Arrival';
 
   @override
-  String get tripPdfSaved => 'Boarding pass saved to Files';
+  String get tripReturnFlight => 'Return';
 
   @override
-  String tripAirline(String flightNo) {
-    return 'EgyptAir · $flightNo';
-  }
+  String get tripPnr => 'Booking Ref';
 
   @override
-  String get tripConfirmed => 'Confirmed';
+  String get tripTerminal => 'Cairo Terminal';
 
   @override
-  String get tripCairo => 'Cairo';
+  String get tripStops => 'Stops';
 
   @override
-  String get tripDuration => '4h 50m';
+  String get tripDirect => 'Direct';
+
+  @override
+  String get tripLocalTimes => 'Times are local to each airport';
+
+  @override
+  String get tripLegs => 'Flights';
+
+  @override
+  String get tripReception => 'Meeting You';
+
+  @override
+  String get tripOfficerResident => 'Airport officer';
+
+  @override
+  String get tripOfficerLeader => 'Accompanying leader';
+
+  @override
+  String get tripTicket => 'Flight Ticket';
+
+  @override
+  String get tripTicketFailed => 'Could not open the ticket. Please try again.';
+
+  @override
+  String get tripNotSet => 'Not set yet';
+
+  @override
+  String get tripNoneTitle => 'No flight yet';
+
+  @override
+  String get tripNoneText =>
+      'It will show here once it is entered, and we will notify you.';
+
+  @override
+  String get tripLoadFailed => 'Could not load your trip.';
+
+  @override
+  String get tripStepReception => 'Airport Reception';
+
+  @override
+  String get tripStepReceptionSub => 'A conference host awaits you';
+
+  @override
+  String get teamReceptionNotSet => 'Not assigned yet';
 
   @override
   String get tripDeparture => 'Departure';
 
   @override
-  String get tripDepartureTime => '8:40 AM';
-
-  @override
   String get tripArrival => 'Arrival';
-
-  @override
-  String get tripArrivalTime => '2:30 PM';
 
   @override
   String get tripDate => 'Date';
 
   @override
-  String get tripSeat => 'Seat';
-
-  @override
-  String get tripClass => 'Class';
-
-  @override
-  String get tripBusiness => 'Business';
-
-  @override
-  String get tripGate => 'Gate';
-
-  @override
   String get tripStepVip => 'VIP Reception';
-
-  @override
-  String get tripStepVipSub => 'Terminal 2 · A conference host awaits you';
-
-  @override
-  String get tripStepVipToast =>
-      'A conference host is waiting for you in Terminal 2';
 
   @override
   String get tripStepCar => 'Car to the Hotel';
@@ -390,18 +464,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get tripStepCarTime => '3:00 PM';
-
-  @override
   String get tripStepCheckIn => 'Hotel Check-in';
-
-  @override
-  String tripStepCheckInSub(String hotel) {
-    return '$hotel · Ready in advance';
-  }
-
-  @override
-  String get tripStepCheckInTime => '3:40 PM';
 
   @override
   String get loginErrUsername => 'Enter your username or email.';
@@ -931,13 +994,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get teamOthers => 'Rest of the team';
 
   @override
-  String get teamReceptionistName => 'Mr. Diaa El-Din Fouad';
-
-  @override
   String get teamDriverInitial => 'M';
-
-  @override
-  String get teamReceptionInitial => 'D';
 
   @override
   String get teamOpsInitial => 'O';
@@ -945,11 +1002,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String teamDriverSub(String plate) {
     return 'Driver · Car $plate';
-  }
-
-  @override
-  String teamReceptionSub(String hotel) {
-    return 'Reception · $hotel';
   }
 
   @override
@@ -1476,9 +1528,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get myCarTitle => 'My car';
 
   @override
-  String get myCarWaitingChip => 'Waiting for you';
-
-  @override
   String get myCarCalling => 'Calling the driver…';
 
   @override
@@ -1498,22 +1547,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get myCarDriverRole => 'Your driver throughout the conference';
-
-  @override
-  String get myCarWaitSpot => 'Waiting point';
-
-  @override
-  String myCarWaitPlace(String hotel) {
-    return '$hotel · Gate 2';
-  }
-
-  @override
-  String myCarLastUpdate(String time) {
-    return 'Last update $time';
-  }
-
-  @override
-  String get myCarWalk => '3 min walk';
 
   @override
   String get carTrackTitle => 'Car tracking';
@@ -1712,6 +1745,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reqDetDriver => 'Driver';
+
+  @override
+  String get reqDetDriverPhone => 'Driver’s Phone';
 
   @override
   String get reqDetFinal => 'This request has ended and can\'t be changed.';

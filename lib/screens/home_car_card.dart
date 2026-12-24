@@ -1,13 +1,11 @@
-import 'dart:typed_data';
-
 import 'package:flutter/material.dart';
 
-import '../api/api_client.dart';
 import '../api/car_requests.dart';
-import '../api/session.dart';
 import '../app/dial.dart';
 import '../app/formats.dart';
 import '../app/locale.dart';
+import '../app/opens_to.dart';
+import '../app/person_photo.dart';
 import '../app/theme.dart';
 import '../app/widgets.dart';
 import 'car_request_screen.dart';
@@ -74,9 +72,7 @@ class _GuestCarTileState extends State<GuestCarTile> {
         title: l.homeRequestCar,
         chip: requestStatusLabel(context, waiting.status),
         line: waiting.destination,
-        onTap: () =>
-            Navigator.of(context)
-                .push(vipRoute(RequestDetailsScreen(request: waiting))),
+        page: () => RequestDetailsScreen(request: waiting),
       );
     }
     if (ride == null || ride.car == null) {
@@ -84,8 +80,7 @@ class _GuestCarTileState extends State<GuestCarTile> {
         key: const ValueKey('home-car-request'),
         title: l.homeRequestCar,
         chip: l.carReqService,
-        onTap: () =>
-            Navigator.of(context).push(vipRoute(const CarRequestScreen())),
+        page: () => const CarRequestScreen(),
       );
     }
     final car = ride.car!;
@@ -107,7 +102,8 @@ class _Tile extends StatelessWidget {
     super.key,
     required this.title,
     required this.chip,
-    required this.onTap,
+    this.onTap,
+    this.page,
     this.line,
     this.plate,
   });
@@ -116,94 +112,75 @@ class _Tile extends StatelessWidget {
   final String chip;
   final String? line;
   final String? plate;
-  final VoidCallback onTap;
+
+  /// A tap opens [page], or runs [onTap] if there is none.
+  final VoidCallback? onTap;
+  final Widget Function()? page;
 
   @override
   Widget build(BuildContext context) {
-    return PressScale(
-      onTap: onTap,
-      child: VipCard(
-        radius: 22,
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(21),
-          child: Stack(
-            children: [
-              const PositionedDirectional(
-                end: -24,
-                top: 60,
-                child: VipIcon('car_big', size: 120),
+    final card = VipCard(
+      radius: 22,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(21),
+        child: Stack(
+          children: [
+            const PositionedDirectional(
+              end: -24,
+              top: 60,
+              child: VipIcon('car_big', size: 120),
+            ),
+            PositionedDirectional(
+              start: 16,
+              end: 16,
+              top: 14,
+              child: Text(
+                title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: body(size: 15, weight: FontWeight.w800),
               ),
+            ),
+            PositionedDirectional(
+              start: 16,
+              top: 40,
+              child: GoldChip(
+                label: chip,
+                color: VipColors.successTint,
+                textColor: VipColors.success,
+              ),
+            ),
+            if (line != null)
               PositionedDirectional(
                 start: 16,
                 end: 16,
-                top: 14,
+                top: 74,
                 child: Text(
-                  title,
+                  line!,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: body(size: 15, weight: FontWeight.w800),
-                ),
-              ),
-              PositionedDirectional(
-                start: 16,
-                top: 40,
-                child: GoldChip(
-                  label: chip,
-                  color: VipColors.successTint,
-                  textColor: VipColors.success,
-                ),
-              ),
-              if (line != null)
-                PositionedDirectional(
-                  start: 16,
-                  end: 16,
-                  top: 74,
-                  child: Text(
-                    line!,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: body(
-                      size: 11,
-                      weight: FontWeight.w600,
-                      color: VipColors.textSecondary,
-                    ),
+                  style: body(
+                    size: 11,
+                    weight: FontWeight.w600,
+                    color: VipColors.textSecondary,
                   ),
                 ),
-              if (plate != null)
-                PositionedDirectional(
-                  start: 16,
-                  top: 102,
-                  child: _Plate(plate!),
-                ),
-            ],
-          ),
+              ),
+            if (plate != null)
+              PositionedDirectional(
+                start: 16,
+                top: 102,
+                child: CarPlateHero(plate!, width: 132),
+              ),
+          ],
         ),
       ),
     );
+    return switch (page) {
+      final page? => OpensTo(page: page, child: card),
+      null => PressScale(onTap: onTap, child: card),
+    };
   }
-}
-
-class _Plate extends StatelessWidget {
-  const _Plate(this.text);
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) => Container(
-    width: 120,
-    height: 32,
-    alignment: Alignment.center,
-    decoration: BoxDecoration(
-      color: VipColors.plateBg,
-      borderRadius: BorderRadius.circular(6),
-      border: Border.all(color: VipColors.borderStrong),
-    ),
-    child: Text(
-      text,
-      maxLines: 1,
-      style: body(size: 14, weight: FontWeight.w800, color: VipColors.ink),
-    ),
-  );
 }
 
 /// The driver's name, photo and a call button for an approved request,
@@ -253,7 +230,7 @@ class RideSheet extends StatelessWidget {
             const SizedBox(height: 20),
             Row(
               children: [
-                _DriverPhoto(car: car, name: name),
+                PersonPhoto(url: car.driverPhotoUrl, name: name),
                 const SizedBox(width: 14),
                 Expanded(
                   child: Column(
@@ -275,7 +252,15 @@ class RideSheet extends StatelessWidget {
             ),
             const SizedBox(height: 18),
             _Info(label: l.reqDetCar, value: formatCarLine(car)),
-            _Info(label: l.reqDetPlate, value: formatPlate(car)),
+            _Info(
+              label: l.reqDetPlate,
+              child: CarPlate(formatPlate(car), width: 132),
+            ),
+            if (car.driverPhone.isNotEmpty)
+              _Info(
+                label: l.reqDetDriverPhone,
+                value: formatPhone(car.driverPhone),
+              ),
             if (ride.eta != null)
               _Info(label: l.reqDetEta, value: formatTime(ride.eta!)),
             const SizedBox(height: 20),
@@ -290,7 +275,12 @@ class RideSheet extends StatelessWidget {
               onTap: () {
                 final nav = Navigator.of(context);
                 nav.pop();
-                nav.push(vipRoute(RequestDetailsScreen(request: ride)));
+                nav.push(
+                  vipRoute(
+                    RequestDetailsScreen(request: ride),
+                    showsPlate: true,
+                  ),
+                );
               },
               child: Container(
                 height: 54,
@@ -316,83 +306,22 @@ class RideSheet extends StatelessWidget {
   }
 }
 
-/// The driver's photo when there is one, else the first letter of the name.
-/// The driver's photo, or their initial while it loads or when there is
-/// none. The photo is a server path that needs the guest's token
-/// (`/api/car-requests/me/{id}/driver-photo`), so it is fetched through
-/// [ApiClient.getBytes], not as a plain image link.
-class _DriverPhoto extends StatefulWidget {
-  const _DriverPhoto({required this.car, required this.name});
-
-  final AssignedCar car;
-  final String name;
-
-  @override
-  State<_DriverPhoto> createState() => _DriverPhotoState();
-}
-
-class _DriverPhotoState extends State<_DriverPhoto> {
-  Uint8List? _bytes;
-
-  @override
-  void initState() {
-    super.initState();
-    _load();
-  }
-
-  Future<void> _load() async {
-    final url = widget.car.driverPhotoUrl;
-    if (url == null || url.isEmpty) return;
-    try {
-      final bytes = await ApiClient.getBytes(url);
-      if (mounted && bytes.isNotEmpty) setState(() => _bytes = bytes);
-    } catch (_) {
-      // No photo or offline: keep the initial.
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final name = widget.name;
-    final bytes = _bytes;
-    final initial = Text(
-      name.isEmpty ? '' : name.characters.first,
-      style: body(size: 22, weight: FontWeight.w800, color: VipColors.goldText),
-    );
-    return Container(
-      width: 56,
-      height: 56,
-      alignment: Alignment.center,
-      clipBehavior: Clip.antiAlias,
-      decoration: BoxDecoration(
-        color: VipColors.goldFill(0.12),
-        shape: BoxShape.circle,
-        border: Border.all(color: VipColors.goldA(0.35)),
-      ),
-      child: bytes == null
-          ? initial
-          : Image.memory(
-              bytes,
-              width: 56,
-              height: 56,
-              fit: BoxFit.cover,
-              errorBuilder: (_, _, _) => initial,
-            ),
-    );
-  }
-}
-
 class _Info extends StatelessWidget {
-  const _Info({required this.label, required this.value});
+  const _Info({required this.label, this.value = '', this.child});
 
   final String label;
   final String value;
+
+  /// Shown in place of [value].
+  final Widget? child;
 
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.symmetric(vertical: 7),
     child: Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: child == null
+          ? CrossAxisAlignment.start
+          : CrossAxisAlignment.center,
       children: [
         SizedBox(
           width: 110,
@@ -402,7 +331,9 @@ class _Info extends StatelessWidget {
           ),
         ),
         Expanded(
-          child: Text(value, style: body(size: 13, weight: FontWeight.w700)),
+          child: child != null
+              ? Align(alignment: AlignmentDirectional.centerStart, child: child)
+              : Text(value, style: body(size: 13, weight: FontWeight.w700)),
         ),
       ],
     ),

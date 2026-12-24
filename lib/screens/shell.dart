@@ -6,7 +6,9 @@ import '../api/api_client.dart';
 import '../api/notifications.dart';
 import '../api/push.dart';
 import '../api/support_live.dart';
+import '../api/stay.dart';
 import '../api/support_requests.dart';
+import '../api/travel.dart';
 import '../app/biometric_prompt.dart';
 import '../app/glass.dart';
 import '../app/locale.dart';
@@ -18,6 +20,8 @@ import 'account_screen.dart';
 import 'library_screen.dart';
 import 'program_screen.dart';
 import 'support_screen.dart';
+import 'my_trip_screen.dart';
+import 'stay_screen.dart';
 import 'support_thread_screen.dart';
 
 /// Bottom-navigation shell. Tabs match the Figma nav bar (RTL: home on the right).
@@ -53,12 +57,21 @@ class _VipShellState extends State<VipShell> with WidgetsBindingObserver {
     ApiClient.reloadProfile().catchError((_) => false);
     // Changed requests show on the Support tab and the home car card.
     SupportService.changed();
+    _loadTrip();
+  }
+
+  /// The flight and the hotel, for every screen that names them. Their own
+  /// screens say when they cannot load.
+  void _loadTrip() {
+    TravelService.refresh().catchError((_) {});
+    StayService.refresh().catchError((_) {});
   }
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    _loadTrip();
     SupportLive.start();
     // The shell opens right after a sign-in: let it fade in, then offer the
     // fingerprint (only the first time), and after it the phone's own
@@ -72,8 +85,10 @@ class _VipShellState extends State<VipShell> with WidgetsBindingObserver {
     SupportService.changes.addListener(_countUnread);
     _countUnread();
     Push.openedRequest.addListener(_openTapped);
+    Push.openedTopic.addListener(_openTopic);
     // A tap that started the app waited for the sign-in.
     WidgetsBinding.instance.addPostFrameCallback((_) => _openTapped());
+    WidgetsBinding.instance.addPostFrameCallback((_) => _openTopic());
   }
 
   /// For the dot on the home bell. Any change may have brought a notification.
@@ -96,6 +111,19 @@ class _VipShellState extends State<VipShell> with WidgetsBindingObserver {
     Navigator.of(context).push(vipRoute(SupportThreadScreen(id: id)));
   }
 
+  /// Opens the trip or the hotel of a tapped notification.
+  void _openTopic() {
+    final topic = Push.openedTopic.value;
+    if (topic == null || !mounted) return;
+    Push.openedTopic.value = null;
+    Navigator.of(context).push(
+      vipRoute(switch (topic) {
+        NoticeTopic.trip => const MyTripScreen(),
+        NoticeTopic.stay => const StayScreen(),
+      }),
+    );
+  }
+
   late final Timer _offer;
   late final StreamSubscription<String> _received;
 
@@ -106,9 +134,12 @@ class _VipShellState extends State<VipShell> with WidgetsBindingObserver {
     SupportService.changes.removeListener(_countUnread);
     SupportService.unread.value = const {};
     NotificationService.unread.value = 0;
+    TravelService.clear();
+    StayService.clear();
     _offer.cancel();
     _received.cancel();
     Push.openedRequest.removeListener(_openTapped);
+    Push.openedTopic.removeListener(_openTopic);
     super.dispose();
   }
 

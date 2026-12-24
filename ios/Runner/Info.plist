@@ -40,6 +40,8 @@
 	</dict>
 	<key>NSFaceIDUsageDescription</key>
 	<string>للدخول إلى التطبيق بواسطة بصمة الوجه دون كتابة كلمة المرور. Sign in without typing your password.</string>
+	<key>NSMotionUsageDescription</key>
+	<string>لتحريك لمعة تذكرة الدخول مع ميل الهاتف. To move the shine on your entry ticket as you tilt the phone.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>لإرفاق صورة بطلب الدعم. To attach a photo to a support request.</string>
 	<key>UIApplicationSceneManifest</key>

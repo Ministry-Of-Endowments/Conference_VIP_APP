@@ -11,6 +11,8 @@ import '../app/theme.dart';
 import '../app/widgets.dart';
 import 'my_car_screen.dart';
 import 'my_requests_screen.dart';
+import 'my_trip_screen.dart';
+import 'stay_screen.dart';
 import 'support_thread_screen.dart';
 import 'support_widgets.dart';
 
@@ -111,6 +113,10 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     }
     final Widget? page = request != null
         ? SupportThreadScreen(id: request)
+        : item.topic == NoticeTopic.trip
+        ? const MyTripScreen()
+        : item.topic == NoticeTopic.stay
+        ? const StayScreen()
         : !item.isCar
         ? null
         : Persona.isVip
@@ -362,6 +368,8 @@ class _Card extends StatelessWidget {
   /// request's type.
   String get _icon {
     if (item.isCar) return 'b_car';
+    if (item.topic == NoticeTopic.trip) return 'plane';
+    if (item.topic == NoticeTopic.stay) return 'hotel';
     if (item.supportRequestId == null || item.type.isEmpty) return 'bell';
     return switch (item.type[0]) {
       'T' => supportTypeIcon(SupportType.transportation),

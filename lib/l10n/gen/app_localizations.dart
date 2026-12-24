@@ -146,17 +146,107 @@ abstract class AppLocalizations {
   /// **'Account'**
   String get navAccount;
 
-  /// No description provided for @splashVip.
-  ///
-  /// In en, this message translates to:
-  /// **'VIP Guests'**
-  String get splashVip;
-
   /// No description provided for @homeWelcome.
   ///
   /// In en, this message translates to:
   /// **'Welcome to Cairo · Day One'**
   String get homeWelcome;
+
+  /// No description provided for @homeWelcomeSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'See you soon in Cairo'**
+  String get homeWelcomeSoon;
+
+  /// No description provided for @homeWelcomeDay2.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome to Cairo · Day Two'**
+  String get homeWelcomeDay2;
+
+  /// No description provided for @homeWelcomeAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'Thank you for joining us'**
+  String get homeWelcomeAfter;
+
+  /// No description provided for @homeDayEvents.
+  ///
+  /// In en, this message translates to:
+  /// **'4 events'**
+  String get homeDayEvents;
+
+  /// No description provided for @homeCountDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{day} other{days}}'**
+  String homeCountDays(int count);
+
+  /// No description provided for @homeCountHours.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{hour} other{hours}}'**
+  String homeCountHours(int count);
+
+  /// No description provided for @homeCountMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{min} other{min}}'**
+  String homeCountMinutes(int count);
+
+  /// No description provided for @homeCountSeconds.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{sec} other{sec}}'**
+  String homeCountSeconds(int count);
+
+  /// No description provided for @homeStarted.
+  ///
+  /// In en, this message translates to:
+  /// **'please join'**
+  String get homeStarted;
+
+  /// No description provided for @homeNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Now'**
+  String get homeNow;
+
+  /// No description provided for @homeConferenceOver.
+  ///
+  /// In en, this message translates to:
+  /// **'Conference closed'**
+  String get homeConferenceOver;
+
+  /// No description provided for @homeOverTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Until we meet again'**
+  String get homeOverTitle;
+
+  /// No description provided for @homeRailSession3.
+  ///
+  /// In en, this message translates to:
+  /// **'Session 3'**
+  String get homeRailSession3;
+
+  /// No description provided for @homeRailSession4.
+  ///
+  /// In en, this message translates to:
+  /// **'Session 4'**
+  String get homeRailSession4;
+
+  /// No description provided for @homeRailClosing.
+  ///
+  /// In en, this message translates to:
+  /// **'Closing'**
+  String get homeRailClosing;
+
+  /// No description provided for @homeRailHonoring.
+  ///
+  /// In en, this message translates to:
+  /// **'Awards'**
+  String get homeRailHonoring;
 
   /// No description provided for @homeGuestOfHonour.
   ///
@@ -194,29 +284,11 @@ abstract class AppLocalizations {
   /// **'The Book of Knowledge of Ingenious Mechanical Devices'**
   String get homeManuscriptTitle;
 
-  /// No description provided for @homeMinutes.
-  ///
-  /// In en, this message translates to:
-  /// **'min'**
-  String get homeMinutes;
-
   /// No description provided for @homeNextEvent.
   ///
   /// In en, this message translates to:
   /// **'Next Event'**
   String get homeNextEvent;
-
-  /// No description provided for @homeNextTime.
-  ///
-  /// In en, this message translates to:
-  /// **'09:00 AM · Tue, 26 Jan'**
-  String get homeNextTime;
-
-  /// No description provided for @homeOpeningSession.
-  ///
-  /// In en, this message translates to:
-  /// **'Opening Session'**
-  String get homeOpeningSession;
 
   /// No description provided for @homeSeatInfo.
   ///
@@ -259,12 +331,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'My Car'**
   String get homeMyCar;
-
-  /// No description provided for @homeCarWaiting.
-  ///
-  /// In en, this message translates to:
-  /// **'Waiting for you'**
-  String get homeCarWaiting;
 
   /// No description provided for @homeRequestCar.
   ///
@@ -518,77 +584,89 @@ abstract class AppLocalizations {
   /// **'Your Stay'**
   String get stayEyebrow;
 
+  /// No description provided for @stayNotSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Not set yet'**
+  String get stayNotSet;
+
+  /// No description provided for @stayNoneTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No hotel yet'**
+  String get stayNoneTitle;
+
+  /// No description provided for @stayNoneText.
+  ///
+  /// In en, this message translates to:
+  /// **'It will show here once it is assigned, and we will notify you.'**
+  String get stayNoneText;
+
+  /// No description provided for @stayLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load your stay.'**
+  String get stayLoadFailed;
+
+  /// No description provided for @stayRoomLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Room number to follow'**
+  String get stayRoomLater;
+
+  /// No description provided for @stayAwaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Awaiting check-in'**
+  String get stayAwaiting;
+
+  /// No description provided for @stayInHotel.
+  ///
+  /// In en, this message translates to:
+  /// **'Checked in'**
+  String get stayInHotel;
+
+  /// No description provided for @stayLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Checked out'**
+  String get stayLeft;
+
+  /// No description provided for @stayArrivedAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Checked in: {when}'**
+  String stayArrivedAt(String when);
+
+  /// No description provided for @stayLeftAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Checked out: {when}'**
+  String stayLeftAt(String when);
+
+  /// No description provided for @stayCallHotel.
+  ///
+  /// In en, this message translates to:
+  /// **'Call the Hotel'**
+  String get stayCallHotel;
+
+  /// No description provided for @staySupervisor.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Hotel Host'**
+  String get staySupervisor;
+
   /// No description provided for @stayHotelServices.
   ///
   /// In en, this message translates to:
   /// **'Hotel Services'**
   String get stayHotelServices;
 
-  /// No description provided for @stayRestaurant.
-  ///
-  /// In en, this message translates to:
-  /// **'Restaurant'**
-  String get stayRestaurant;
-
-  /// No description provided for @stayRestaurantHours.
-  ///
-  /// In en, this message translates to:
-  /// **'7 AM – 11 PM'**
-  String get stayRestaurantHours;
-
-  /// No description provided for @stayRestaurantToast.
-  ///
-  /// In en, this message translates to:
-  /// **'The restaurant is open now until 11 PM'**
-  String get stayRestaurantToast;
-
-  /// No description provided for @stayRoomService.
-  ///
-  /// In en, this message translates to:
-  /// **'Room Service'**
-  String get stayRoomService;
-
-  /// No description provided for @stayRoomServiceSub.
-  ///
-  /// In en, this message translates to:
-  /// **'Dial 0'**
-  String get stayRoomServiceSub;
-
-  /// No description provided for @stayRoomServiceToast.
-  ///
-  /// In en, this message translates to:
-  /// **'Calling room service'**
-  String get stayRoomServiceToast;
-
   /// No description provided for @stayCar.
   ///
   /// In en, this message translates to:
   /// **'Car'**
   String get stayCar;
-
-  /// No description provided for @stayCarSub.
-  ///
-  /// In en, this message translates to:
-  /// **'Gate 2'**
-  String get stayCarSub;
-
-  /// No description provided for @stayBreakfast.
-  ///
-  /// In en, this message translates to:
-  /// **'Breakfast'**
-  String get stayBreakfast;
-
-  /// No description provided for @stayBreakfastHours.
-  ///
-  /// In en, this message translates to:
-  /// **'6:30 – 10:30'**
-  String get stayBreakfastHours;
-
-  /// No description provided for @stayBreakfastToast.
-  ///
-  /// In en, this message translates to:
-  /// **'Breakfast in the main restaurant · Ground floor'**
-  String get stayBreakfastToast;
 
   /// No description provided for @stayMapButton.
   ///
@@ -601,18 +679,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your Room'**
   String get stayYourRoom;
-
-  /// No description provided for @staySuiteFloor.
-  ///
-  /// In en, this message translates to:
-  /// **'Executive Suite · {floor}'**
-  String staySuiteFloor(String floor);
-
-  /// No description provided for @stayCheckedIn.
-  ///
-  /// In en, this message translates to:
-  /// **'Checked In'**
-  String get stayCheckedIn;
 
   /// No description provided for @stayCheckInLabel.
   ///
@@ -632,24 +698,6 @@ abstract class AppLocalizations {
   /// **'Nights'**
   String get stayNights;
 
-  /// No description provided for @stayReceptionTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Conference Reception Desk'**
-  String get stayReceptionTitle;
-
-  /// No description provided for @stayReceptionSub.
-  ///
-  /// In en, this message translates to:
-  /// **'Hotel lobby · 7 AM – 10 PM'**
-  String get stayReceptionSub;
-
-  /// No description provided for @stayReceptionToast.
-  ///
-  /// In en, this message translates to:
-  /// **'Calling the reception desk'**
-  String get stayReceptionToast;
-
   /// No description provided for @tripEyebrow.
   ///
   /// In en, this message translates to:
@@ -668,41 +716,125 @@ abstract class AppLocalizations {
   /// **'On Arrival'**
   String get tripOnArrival;
 
-  /// No description provided for @tripBoardingPdf.
+  /// No description provided for @tripArrivalFlight.
   ///
   /// In en, this message translates to:
-  /// **'Boarding Pass PDF'**
-  String get tripBoardingPdf;
+  /// **'Arrival'**
+  String get tripArrivalFlight;
 
-  /// No description provided for @tripPdfSaved.
+  /// No description provided for @tripReturnFlight.
   ///
   /// In en, this message translates to:
-  /// **'Boarding pass saved to Files'**
-  String get tripPdfSaved;
+  /// **'Return'**
+  String get tripReturnFlight;
 
-  /// No description provided for @tripAirline.
+  /// No description provided for @tripPnr.
   ///
   /// In en, this message translates to:
-  /// **'EgyptAir · {flightNo}'**
-  String tripAirline(String flightNo);
+  /// **'Booking Ref'**
+  String get tripPnr;
 
-  /// No description provided for @tripConfirmed.
+  /// No description provided for @tripTerminal.
   ///
   /// In en, this message translates to:
-  /// **'Confirmed'**
-  String get tripConfirmed;
+  /// **'Cairo Terminal'**
+  String get tripTerminal;
 
-  /// No description provided for @tripCairo.
+  /// No description provided for @tripStops.
   ///
   /// In en, this message translates to:
-  /// **'Cairo'**
-  String get tripCairo;
+  /// **'Stops'**
+  String get tripStops;
 
-  /// No description provided for @tripDuration.
+  /// No description provided for @tripDirect.
   ///
   /// In en, this message translates to:
-  /// **'4h 50m'**
-  String get tripDuration;
+  /// **'Direct'**
+  String get tripDirect;
+
+  /// No description provided for @tripLocalTimes.
+  ///
+  /// In en, this message translates to:
+  /// **'Times are local to each airport'**
+  String get tripLocalTimes;
+
+  /// No description provided for @tripLegs.
+  ///
+  /// In en, this message translates to:
+  /// **'Flights'**
+  String get tripLegs;
+
+  /// No description provided for @tripReception.
+  ///
+  /// In en, this message translates to:
+  /// **'Meeting You'**
+  String get tripReception;
+
+  /// No description provided for @tripOfficerResident.
+  ///
+  /// In en, this message translates to:
+  /// **'Airport officer'**
+  String get tripOfficerResident;
+
+  /// No description provided for @tripOfficerLeader.
+  ///
+  /// In en, this message translates to:
+  /// **'Accompanying leader'**
+  String get tripOfficerLeader;
+
+  /// No description provided for @tripTicket.
+  ///
+  /// In en, this message translates to:
+  /// **'Flight Ticket'**
+  String get tripTicket;
+
+  /// No description provided for @tripTicketFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open the ticket. Please try again.'**
+  String get tripTicketFailed;
+
+  /// No description provided for @tripNotSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Not set yet'**
+  String get tripNotSet;
+
+  /// No description provided for @tripNoneTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No flight yet'**
+  String get tripNoneTitle;
+
+  /// No description provided for @tripNoneText.
+  ///
+  /// In en, this message translates to:
+  /// **'It will show here once it is entered, and we will notify you.'**
+  String get tripNoneText;
+
+  /// No description provided for @tripLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load your trip.'**
+  String get tripLoadFailed;
+
+  /// No description provided for @tripStepReception.
+  ///
+  /// In en, this message translates to:
+  /// **'Airport Reception'**
+  String get tripStepReception;
+
+  /// No description provided for @tripStepReceptionSub.
+  ///
+  /// In en, this message translates to:
+  /// **'A conference host awaits you'**
+  String get tripStepReceptionSub;
+
+  /// No description provided for @teamReceptionNotSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Not assigned yet'**
+  String get teamReceptionNotSet;
 
   /// No description provided for @tripDeparture.
   ///
@@ -710,23 +842,11 @@ abstract class AppLocalizations {
   /// **'Departure'**
   String get tripDeparture;
 
-  /// No description provided for @tripDepartureTime.
-  ///
-  /// In en, this message translates to:
-  /// **'8:40 AM'**
-  String get tripDepartureTime;
-
   /// No description provided for @tripArrival.
   ///
   /// In en, this message translates to:
   /// **'Arrival'**
   String get tripArrival;
-
-  /// No description provided for @tripArrivalTime.
-  ///
-  /// In en, this message translates to:
-  /// **'2:30 PM'**
-  String get tripArrivalTime;
 
   /// No description provided for @tripDate.
   ///
@@ -734,47 +854,11 @@ abstract class AppLocalizations {
   /// **'Date'**
   String get tripDate;
 
-  /// No description provided for @tripSeat.
-  ///
-  /// In en, this message translates to:
-  /// **'Seat'**
-  String get tripSeat;
-
-  /// No description provided for @tripClass.
-  ///
-  /// In en, this message translates to:
-  /// **'Class'**
-  String get tripClass;
-
-  /// No description provided for @tripBusiness.
-  ///
-  /// In en, this message translates to:
-  /// **'Business'**
-  String get tripBusiness;
-
-  /// No description provided for @tripGate.
-  ///
-  /// In en, this message translates to:
-  /// **'Gate'**
-  String get tripGate;
-
   /// No description provided for @tripStepVip.
   ///
   /// In en, this message translates to:
   /// **'VIP Reception'**
   String get tripStepVip;
-
-  /// No description provided for @tripStepVipSub.
-  ///
-  /// In en, this message translates to:
-  /// **'Terminal 2 · A conference host awaits you'**
-  String get tripStepVipSub;
-
-  /// No description provided for @tripStepVipToast.
-  ///
-  /// In en, this message translates to:
-  /// **'A conference host is waiting for you in Terminal 2'**
-  String get tripStepVipToast;
 
   /// No description provided for @tripStepCar.
   ///
@@ -788,29 +872,11 @@ abstract class AppLocalizations {
   /// **'{plate} · Driver {driver}'**
   String tripStepCarSub(String plate, String driver);
 
-  /// No description provided for @tripStepCarTime.
-  ///
-  /// In en, this message translates to:
-  /// **'3:00 PM'**
-  String get tripStepCarTime;
-
   /// No description provided for @tripStepCheckIn.
   ///
   /// In en, this message translates to:
   /// **'Hotel Check-in'**
   String get tripStepCheckIn;
-
-  /// No description provided for @tripStepCheckInSub.
-  ///
-  /// In en, this message translates to:
-  /// **'{hotel} · Ready in advance'**
-  String tripStepCheckInSub(String hotel);
-
-  /// No description provided for @tripStepCheckInTime.
-  ///
-  /// In en, this message translates to:
-  /// **'3:40 PM'**
-  String get tripStepCheckInTime;
 
   /// No description provided for @loginErrUsername.
   ///
@@ -1760,23 +1826,11 @@ abstract class AppLocalizations {
   /// **'Rest of the team'**
   String get teamOthers;
 
-  /// No description provided for @teamReceptionistName.
-  ///
-  /// In en, this message translates to:
-  /// **'Mr. Diaa El-Din Fouad'**
-  String get teamReceptionistName;
-
   /// No description provided for @teamDriverInitial.
   ///
   /// In en, this message translates to:
   /// **'M'**
   String get teamDriverInitial;
-
-  /// No description provided for @teamReceptionInitial.
-  ///
-  /// In en, this message translates to:
-  /// **'D'**
-  String get teamReceptionInitial;
 
   /// No description provided for @teamOpsInitial.
   ///
@@ -1789,12 +1843,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Driver · Car {plate}'**
   String teamDriverSub(String plate);
-
-  /// No description provided for @teamReceptionSub.
-  ///
-  /// In en, this message translates to:
-  /// **'Reception · {hotel}'**
-  String teamReceptionSub(String hotel);
 
   /// No description provided for @teamOpsName.
   ///
@@ -2762,12 +2810,6 @@ abstract class AppLocalizations {
   /// **'My car'**
   String get myCarTitle;
 
-  /// No description provided for @myCarWaitingChip.
-  ///
-  /// In en, this message translates to:
-  /// **'Waiting for you'**
-  String get myCarWaitingChip;
-
   /// No description provided for @myCarCalling.
   ///
   /// In en, this message translates to:
@@ -2809,30 +2851,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your driver throughout the conference'**
   String get myCarDriverRole;
-
-  /// No description provided for @myCarWaitSpot.
-  ///
-  /// In en, this message translates to:
-  /// **'Waiting point'**
-  String get myCarWaitSpot;
-
-  /// No description provided for @myCarWaitPlace.
-  ///
-  /// In en, this message translates to:
-  /// **'{hotel} · Gate 2'**
-  String myCarWaitPlace(String hotel);
-
-  /// No description provided for @myCarLastUpdate.
-  ///
-  /// In en, this message translates to:
-  /// **'Last update {time}'**
-  String myCarLastUpdate(String time);
-
-  /// No description provided for @myCarWalk.
-  ///
-  /// In en, this message translates to:
-  /// **'3 min walk'**
-  String get myCarWalk;
 
   /// No description provided for @carTrackTitle.
   ///
@@ -3169,6 +3187,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Driver'**
   String get reqDetDriver;
+
+  /// No description provided for @reqDetDriverPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Driver’s Phone'**
+  String get reqDetDriverPhone;
 
   /// No description provided for @reqDetFinal.
   ///

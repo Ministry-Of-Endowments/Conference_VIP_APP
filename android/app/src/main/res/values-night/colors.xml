@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The page colour of the app (bgBase in lib/app/theme.dart), so the
+         launch window runs into the Flutter splash without a flash. -->
+    <color name="splash_background">#0A1222</color>
+</resources>

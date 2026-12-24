@@ -40,7 +40,8 @@ class InboxNotification {
   /// What happened, `CarDriverChanged` or a support rule code such as `T03`.
   final String type;
 
-  /// What it is about: `SupportRequest`, `Car` or `CarRequest`.
+  /// What it is about: `SupportRequest`, `Car`, `CarRequest`,
+  /// `GuestTravelRecord` or `GuestAccommodation`.
   final String entityName;
   final int? entityId;
   final bool isRead;
@@ -53,6 +54,8 @@ class InboxNotification {
 
   bool get isCar => entityName == 'Car' || entityName == 'CarRequest';
 
+  NoticeTopic? get topic => NoticeTopic.of(type, entityName);
+
   InboxNotification read() => InboxNotification(
     id: id,
     title: title,
@@ -63,6 +66,23 @@ class InboxNotification {
     isRead: true,
     createdAt: createdAt,
   );
+}
+
+/// A part of the app that has one screen, opened by the notifications about it.
+enum NoticeTopic {
+  trip,
+  stay;
+
+  /// From the `type` and `entityName` of an inbox entry or a push.
+  static NoticeTopic? of(String type, String entityName) {
+    if (entityName == 'GuestAccommodation') return stay;
+    // Who meets the guest at the airport is about the guest, not the flight.
+    if (entityName == 'GuestTravelRecord' ||
+        type == 'ReceptionOfficerAssigned') {
+      return trip;
+    }
+    return null;
+  }
 }
 
 typedef NotificationPage = ({List<InboxNotification> items, bool hasMore});

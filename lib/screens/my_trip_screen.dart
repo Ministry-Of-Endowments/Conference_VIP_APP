@@ -1,19 +1,91 @@
+import 'dart:async';
+import 'dart:io';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:open_filex/open_filex.dart';
+import 'package:path_provider/path_provider.dart';
 
+import '../api/stay.dart';
+import '../api/travel.dart';
+import '../app/dial.dart';
+import '../app/fold.dart';
+import '../app/formats.dart';
 import '../app/locale.dart';
+import '../app/person_photo.dart';
 import '../app/persona.dart';
 import '../app/theme.dart';
 import '../app/widgets.dart';
 import 'car_entry.dart';
 import 'stay_screen.dart';
+import 'support_widgets.dart';
 
 /// Figma "14 · رحلتي · غامق" (node 12:352).
-class MyTripScreen extends StatelessWidget {
+///
+/// The guest's flights to Cairo and back as the flight office entered them,
+/// and who meets them (/api/guest-travel/me).
+class MyTripScreen extends StatefulWidget {
   const MyTripScreen({super.key});
 
+  @override
+  State<MyTripScreen> createState() => _MyTripScreenState();
+}
+
+class _MyTripScreenState extends State<MyTripScreen> {
   static const _step = Duration(milliseconds: 60);
+
+  bool _failed = false;
+  bool _opening = false;
+
+  /// The way the guest picked; else the one that matters now.
+  bool? _toCairo;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    if (_failed) setState(() => _failed = false);
+    try {
+      await TravelService.refresh();
+    } catch (_) {
+      if (mounted) setState(() => _failed = true);
+    }
+  }
+
+  Future<void> _openTicket() async {
+    if (_opening) return;
+    _opening = true;
+    try {
+      final bytes = await TravelService.instance.ticket();
+      if (!mounted) return;
+      final (kind, type) = switch (bytes) {
+        [0x25, 0x50, 0x44, 0x46, ...] => ('pdf', 'application/pdf'),
+        [0x89, 0x50, 0x4E, 0x47, ...] => ('png', 'image/png'),
+        _ => ('jpg', 'image/jpeg'),
+      };
+      try {
+        // The phone's own viewer can also save it. Only the app can read
+        // this folder.
+        final dir = await getTemporaryDirectory();
+        final file = File('${dir.path}/flight-ticket.$kind');
+        await file.writeAsBytes(bytes, flush: true);
+        final result = await OpenFilex.open(file.path, type: type);
+        if (result.type != ResultType.done) throw StateError('no viewer');
+      } catch (_) {
+        if (kind == 'pdf') rethrow;
+        if (mounted) showSupportPhoto(context, bytes);
+      }
+    } catch (_) {
+      if (mounted) {
+        showVipToast(context, context.l10n.tripTicketFailed, icon: 'file');
+      }
+    } finally {
+      _opening = false;
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -31,92 +103,56 @@ class MyTripScreen extends StatelessWidget {
               children: [
                 const VipTopBar(),
                 Expanded(
-                  child: CustomScrollView(
-                    slivers: [
-                      SliverFillRemaining(
-                        hasScrollBody: false,
-                        child: Padding(
-                          padding: const EdgeInsets.fromLTRB(16, 2, 16, 24),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              FadeSlideIn(
-                                child: _Inset(
-                                  child: SizedBox(
-                                    height: 18,
-                                    child: Text(
-                                      context.l10n.tripEyebrow,
-                                      style: body(
-                                        size: 12,
-                                        weight: FontWeight.w800,
-                                        color: VipColors.goldText,
+                  child: RefreshIndicator(
+                    color: VipColors.gold,
+                    onRefresh: _load,
+                    child: ValueListenableBuilder(
+                      valueListenable: TravelService.current,
+                      builder: (context, trip, _) => CustomScrollView(
+                        physics: const AlwaysScrollableScrollPhysics(),
+                        slivers: [
+                          SliverFillRemaining(
+                            hasScrollBody: false,
+                            child: Padding(
+                              padding: const EdgeInsets.fromLTRB(16, 2, 16, 24),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  FadeSlideIn(
+                                    child: _Inset(
+                                      child: SizedBox(
+                                        height: 18,
+                                        child: Text(
+                                          context.l10n.tripEyebrow,
+                                          style: body(
+                                            size: 12,
+                                            weight: FontWeight.w800,
+                                            color: VipColors.goldText,
+                                          ),
+                                        ),
                                       ),
                                     ),
                                   ),
-                                ),
-                              ),
-                              FadeSlideIn(
-                                delay: _step,
-                                child: _Inset(
-                                  child: SizedBox(
-                                    height: 58,
-                                    child: Text(
-                                      context.l10n.tripTitle,
-                                      style: display(size: 30),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                              // y 140 boarding pass (300 tall).
-                              FadeSlideIn(
-                                delay: _step * 2,
-                                child: const _BoardingPass(),
-                              ),
-                              const SizedBox(height: 20),
-                              // y 460 heading, timeline at y 484.
-                              FadeSlideIn(
-                                delay: _step * 3,
-                                child: _Inset(
-                                  child: SizedBox(
-                                    height: 24,
-                                    child: Text(
-                                      context.l10n.tripOnArrival,
-                                      style: body(
-                                        size: 13,
-                                        weight: FontWeight.w800,
-                                        color: VipColors.textSecondary,
+                                  FadeSlideIn(
+                                    delay: _step,
+                                    child: _Inset(
+                                      child: SizedBox(
+                                        height: 58,
+                                        child: Text(
+                                          context.l10n.tripTitle,
+                                          style: display(size: 30),
+                                        ),
                                       ),
                                     ),
                                   ),
-                                ),
+                                  ..._content(trip),
+                                ],
                               ),
-                              _ArrivalTimeline(
-                                delay: _step * 4,
-                                onCar: () =>
-                                    Navigator.of(context)
-                                        .push(vipRoute(carEntryScreen())),
-                                onHotel: () =>
-                                    Navigator.of(context)
-                                        .push(vipRoute(const StayScreen())),
-                              ),
-                              const Spacer(),
-                              const SizedBox(height: 24),
-                              FadeSlideIn(
-                                delay: _step * 8,
-                                child: _OutlineButton(
-                                  label: context.l10n.tripBoardingPdf,
-                                  icon: 'b_download',
-                                  onTap: () => showVipToast(
-                                    context,
-                                    context.l10n.tripPdfSaved,
-                                  ),
-                                ),
-                              ),
-                            ],
+                            ),
                           ),
-                        ),
+                        ],
                       ),
-                    ],
+                    ),
                   ),
                 ),
               ],
@@ -126,6 +162,349 @@ class MyTripScreen extends StatelessWidget {
       ),
     );
   }
+
+  List<Widget> _content(GuestTrip? trip) {
+    final l = context.l10n;
+    if (trip == null) {
+      return [
+        SizedBox(
+          height: 300,
+          child: Center(
+            child: _failed
+                ? _Message(
+                    title: l.tripLoadFailed,
+                    action: l.myReqRetry,
+                    onAction: _load,
+                  )
+                : const CircularProgressIndicator(color: VipColors.gold),
+          ),
+        ),
+      ];
+    }
+    final travel = trip.travel;
+    final next = travel?.next(DateTime.now().toUtc());
+    final way = switch (_toCairo) {
+      true => travel?.arrival ?? next,
+      false => travel?.departure ?? next,
+      null => next,
+    };
+    return [
+      if (travel?.arrival != null && travel?.departure != null) ...[
+        _WaySwitch(
+          toCairo: way!.toCairo,
+          onChanged: (v) => setState(() => _toCairo = v),
+        ),
+        const SizedBox(height: 14),
+      ],
+      // y 140 boarding pass (300 tall).
+      FadeSlideIn(
+        delay: _step * 2,
+        child: way == null
+            ? VipCard(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 24,
+                    vertical: 36,
+                  ),
+                  child: _Message(title: l.tripNoneTitle, text: l.tripNoneText),
+                ),
+              )
+            // The other way is another pass: it unfolds too.
+            : _BoardingPass(
+                key: ValueKey(way.toCairo),
+                way: way,
+                pnr: travel!.pnr,
+              ),
+      ),
+      if (way != null) ...[
+        const SizedBox(height: 8),
+        Text(
+          l.tripLocalTimes,
+          textAlign: TextAlign.center,
+          style: body(size: 10, color: VipColors.textMuted),
+        ),
+      ],
+      if (way != null && way.legs.length > 1) ...[
+        const SizedBox(height: 14),
+        _heading(l.tripLegs),
+        for (final (i, leg) in way.legs.indexed) ...[
+          if (i > 0) const SizedBox(height: 8),
+          _LegRow(leg: leg),
+        ],
+      ],
+      if (trip.officers.isNotEmpty) ...[
+        const SizedBox(height: 20),
+        _heading(l.tripReception),
+        for (final (i, officer) in trip.officers.indexed) ...[
+          if (i > 0) const SizedBox(height: 8),
+          FadeSlideIn(
+            delay: _step * 3,
+            child: _OfficerCard(officer: officer),
+          ),
+        ],
+      ],
+      if (way == null || way.toCairo) ...[
+        const SizedBox(height: 20),
+        _heading(l.tripOnArrival),
+        _ArrivalTimeline(
+          delay: _step * 4,
+          way: way,
+          officer: trip.officers.firstOrNull,
+          onCar: () => Navigator.of(context).push(vipRoute(carEntryScreen())),
+          onHotel: () =>
+              Navigator.of(context).push(vipRoute(const StayScreen())),
+        ),
+      ],
+      const Spacer(),
+      if (travel?.hasTicket ?? false) ...[
+        const SizedBox(height: 24),
+        FadeSlideIn(
+          delay: _step * 8,
+          child: _OutlineButton(
+            label: l.tripTicket,
+            icon: 'b_download',
+            onTap: _openTicket,
+          ),
+        ),
+      ],
+    ];
+  }
+
+  Widget _heading(String text) => FadeSlideIn(
+    delay: _step * 3,
+    child: _Inset(
+      child: SizedBox(
+        height: 24,
+        child: Text(
+          text,
+          style: body(
+            size: 13,
+            weight: FontWeight.w800,
+            color: VipColors.textSecondary,
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
+/// A line or two in the middle, with a way to try again.
+class _Message extends StatelessWidget {
+  const _Message({required this.title, this.text, this.action, this.onAction});
+
+  final String title;
+  final String? text;
+  final String? action;
+  final VoidCallback? onAction;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      const VipIcon('plane', size: 32),
+      const SizedBox(height: 12),
+      Text(
+        title,
+        textAlign: TextAlign.center,
+        style: body(size: 15, weight: FontWeight.w800),
+      ),
+      if (text != null) ...[
+        const SizedBox(height: 6),
+        Text(
+          text!,
+          textAlign: TextAlign.center,
+          style: body(size: 12, color: VipColors.textTertiary, height: 1.6),
+        ),
+      ],
+      if (action != null)
+        TextButton(
+          onPressed: onAction,
+          child: Text(
+            action!,
+            style: body(
+              size: 13,
+              weight: FontWeight.w800,
+              color: VipColors.goldText,
+            ),
+          ),
+        ),
+    ],
+  );
+}
+
+/// To Cairo, or back.
+class _WaySwitch extends StatelessWidget {
+  const _WaySwitch({required this.toCairo, required this.onChanged});
+
+  final bool toCairo;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    Widget side(bool value, String label) {
+      final on = value == toCairo;
+      return Expanded(
+        child: Semantics(
+          button: true,
+          selected: on,
+          child: PressScale(
+            onTap: () => onChanged(value),
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 260),
+              curve: Curves.easeOutCubic,
+              height: 38,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: on ? VipColors.action : VipColors.action.withAlpha(0),
+                borderRadius: BorderRadius.circular(11),
+              ),
+              child: Text(
+                label,
+                style: body(
+                  size: 13,
+                  weight: FontWeight.w800,
+                  color: on ? VipColors.onAction : VipColors.textSecondary,
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Container(
+      padding: const EdgeInsets.all(3),
+      decoration: BoxDecoration(
+        color: VipColors.surfaceCard,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: VipColors.borderSubtle),
+      ),
+      child: Row(
+        children: [
+          side(true, l.tripArrivalFlight),
+          side(false, l.tripReturnFlight),
+        ],
+      ),
+    );
+  }
+}
+
+/// One flight of a way with stops.
+class _LegRow extends StatelessWidget {
+  const _LegRow({required this.leg});
+
+  final FlightLeg leg;
+
+  @override
+  Widget build(BuildContext context) => VipCard(
+    radius: 16,
+    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+    child: Row(
+      children: [
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                '${formatAirport(leg.from)} ${tr('إلى', 'to')} '
+                '${formatAirport(leg.to)}',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: body(size: 13, weight: FontWeight.w800),
+              ),
+              const SizedBox(height: 3),
+              Text(
+                [
+                  formatFlight(leg),
+                  // The server has terminals for Cairo only.
+                  for (final t in [leg.fromTerminal, leg.toTerminal])
+                    if (t.isNotEmpty) formatTerminal(t),
+                ].join(' · '),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: body(size: 11, color: VipColors.textTertiary),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(width: 10),
+        Text(
+          '${formatClock(leg.departs)} – ${formatClock(leg.arrives)}',
+          style: body(
+            size: 11,
+            weight: FontWeight.w700,
+            color: VipColors.goldAccent,
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+class _OfficerCard extends StatelessWidget {
+  const _OfficerCard({required this.officer});
+
+  final ReceptionOfficer officer;
+
+  @override
+  Widget build(BuildContext context) => VipCard(
+    radius: 18,
+    padding: const EdgeInsets.all(12),
+    child: Row(
+      children: [
+        PersonPhoto(url: officer.photoUrl, name: officer.name, size: 48),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                officer.name,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: body(size: 14, weight: FontWeight.w800),
+              ),
+              const SizedBox(height: 3),
+              Text(
+                [
+                  officer.accompanying
+                      ? context.l10n.tripOfficerLeader
+                      : context.l10n.tripOfficerResident,
+                  if (officer.title.isNotEmpty) officer.title,
+                ].join(' · '),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: body(size: 11, color: VipColors.textTertiary),
+              ),
+              if (officer.phone.isNotEmpty) ...[
+                const SizedBox(height: 3),
+                Text(
+                  formatPhone(officer.phone),
+                  style: body(size: 12, color: VipColors.textSecondary),
+                ),
+              ],
+            ],
+          ),
+        ),
+        if (officer.phone.isNotEmpty)
+          PressScale(
+            scale: 0.9,
+            onTap: () => callReception(context, officer.phone),
+            child: Container(
+              width: 40,
+              height: 40,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: VipColors.goldA(0.12),
+                shape: BoxShape.circle,
+              ),
+              child: const VipIcon('phone', size: 20),
+            ),
+          ),
+      ],
+    ),
+  );
 }
 
 /// Headings sit 20 from the screen edge (4 more than the 16 content inset).
@@ -139,11 +518,15 @@ class _Inset extends StatelessWidget {
       Padding(padding: const EdgeInsets.symmetric(horizontal: 4), child: child);
 }
 
-/// Boarding pass (Figma 358×300). On entry the plane flies along the dashed
+/// Boarding pass (Figma 358×300). It arrives folded and opens panel by panel;
+/// a tap folds it and opens it again. Then the plane flies along the dashed
 /// arc from the departure city to its resting spot at the top, and a soft
 /// scan line sweeps the barcode.
 class _BoardingPass extends StatefulWidget {
-  const _BoardingPass();
+  const _BoardingPass({super.key, required this.way, required this.pnr});
+
+  final FlightWay way;
+  final String pnr;
 
   @override
   State<_BoardingPass> createState() => _BoardingPassState();
@@ -160,16 +543,54 @@ class _BoardingPassState extends State<_BoardingPass>
     duration: const Duration(milliseconds: 2800),
   )..repeat();
 
+  late final AnimationController _open = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1700),
+    reverseDuration: const Duration(milliseconds: 1100),
+  );
+  Timer? _wait;
+  bool _started = false;
+
   @override
-  void initState() {
-    super.initState();
-    Future<void>.delayed(const Duration(milliseconds: 350), () {
-      if (mounted) _fly.forward();
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_started) return;
+    _started = true;
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _open.value = 1;
+      _fly.value = 1;
+      _scan.stop();
+      return;
+    }
+    // Folded long enough to be seen, then the plane as the last panel falls.
+    _wait = Timer(const Duration(milliseconds: 550), () {
+      _open.forward();
+      _wait = Timer(const Duration(milliseconds: 1000), _fly.forward);
     });
+  }
+
+  void _toggle() {
+    _wait?.cancel();
+    final folding =
+        _open.isCompleted || _open.status == AnimationStatus.forward;
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _open.value = folding ? 0 : 1;
+      return;
+    }
+    if (folding) {
+      _open.reverse();
+      // The plane rests at the top, also when folded half way through.
+      _fly.forward();
+    } else {
+      _open.forward();
+      _fly.forward(from: 0);
+    }
   }
 
   @override
   void dispose() {
+    _wait?.cancel();
+    _open.dispose();
     _fly.dispose();
     _scan.dispose();
     super.dispose();
@@ -177,6 +598,35 @@ class _BoardingPassState extends State<_BoardingPass>
 
   @override
   Widget build(BuildContext context) {
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: _toggle,
+      // Only the shadow: it follows the height as the pass opens.
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(24),
+          boxShadow: [
+            BoxShadow(
+              color: VipColors.shadow,
+              blurRadius: 24,
+              spreadRadius: -6,
+              offset: const Offset(0, 8),
+            ),
+          ],
+        ),
+        child: FoldingCard(
+          animation: _open,
+          height: 300,
+          // The perforation, and above the barcode.
+          folds: const (130, 242),
+          back: _PassBack(way: widget.way),
+          child: _pass(context),
+        ),
+      ),
+    );
+  }
+
+  Widget _pass(BuildContext context) {
     // Positions are inside the 1px border (Figma values minus 1).
     return Container(
       height: 300,
@@ -185,31 +635,28 @@ class _BoardingPassState extends State<_BoardingPass>
         color: VipColors.surfaceHighlight,
         borderRadius: BorderRadius.circular(24),
         border: Border.all(color: VipColors.goldA(0.35)),
-        boxShadow: [
-          BoxShadow(
-            color: VipColors.shadow,
-            blurRadius: 24,
-            spreadRadius: -6,
-            offset: const Offset(0, 8),
-          ),
-        ],
       ),
       child: LayoutBuilder(
         builder: (context, box) {
           final l10n = context.l10n;
+          final way = widget.way;
           final cx = box.maxWidth / 2;
-          // The departure city sits at the start side: the right in Arabic,
-          // the left in English. The plane's path and tilt mirror with it.
+          // Three columns of facts (114 apart in Figma).
+          final column = (box.maxWidth - 30) / 3;
+          // As on a printed ticket, the route runs from left to right in
+          // both languages: departure on the left, arrival on the right.
           final rtl = Directionality.of(context) == TextDirection.rtl;
-          final side = rtl ? 1.0 : -1.0;
           return Stack(
             clipBehavior: Clip.none,
             children: [
               PositionedDirectional(
                 start: 15,
                 top: 17,
+                end: 110,
                 child: Text(
-                  l10n.tripAirline(Persona.flightNo),
+                  formatFlight(way.first),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: body(
                     size: 12,
                     weight: FontWeight.w700,
@@ -221,29 +668,36 @@ class _BoardingPassState extends State<_BoardingPass>
                 end: 15,
                 top: 15,
                 child: GoldChip(
-                  label: l10n.tripConfirmed,
-                  color: VipColors.successTint,
-                  textColor: VipColors.success,
+                  label: way.toCairo
+                      ? l10n.tripArrivalFlight
+                      : l10n.tripReturnFlight,
                 ),
               ),
-              PositionedDirectional(
-                start: 15,
+              Positioned(
+                left: 15,
                 top: 47,
-                child: Text('CMN', style: display(size: 40, height: 1.2)),
-              ),
-              PositionedDirectional(
-                start: 15,
-                top: 97,
                 child: Text(
-                  Persona.flightFrom,
+                  way.first.from.code,
+                  style: display(size: 40, height: 1.2),
+                ),
+              ),
+              Positioned(
+                left: 15,
+                top: 97,
+                right: cx + 8,
+                child: Text(
+                  formatAirport(way.first.from),
+                  textAlign: TextAlign.left,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: body(size: 12, color: VipColors.textTertiary),
                 ),
               ),
-              PositionedDirectional(
-                end: 15,
+              Positioned(
+                right: 15,
                 top: 47,
                 child: Text(
-                  'CAI',
+                  way.last.to.code,
                   style: display(
                     size: 40,
                     color: VipColors.goldText,
@@ -251,11 +705,15 @@ class _BoardingPassState extends State<_BoardingPass>
                   ),
                 ),
               ),
-              PositionedDirectional(
-                end: 15,
+              Positioned(
+                right: 15,
                 top: 97,
+                left: cx + 8,
                 child: Text(
-                  l10n.tripCairo,
+                  formatAirport(way.last.to),
+                  textAlign: TextAlign.right,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: body(size: 12, color: VipColors.textTertiary),
                 ),
               ),
@@ -270,9 +728,9 @@ class _BoardingPassState extends State<_BoardingPass>
                 animation: _fly,
                 builder: (context, child) {
                   final t = 1 - Curves.easeInOutCubic.transform(_fly.value);
-                  final x = cx + side * 71 * t;
+                  final x = cx - 71 * t;
                   final y = 51 + 24.25 * t * t;
-                  final tilt = side * math.atan2(48.5 * t, 71) * 0.6;
+                  final tilt = -math.atan2(48.5 * t, 71) * 0.6;
                   return Positioned(
                     left: x - 14,
                     top: y - 14,
@@ -291,7 +749,7 @@ class _BoardingPassState extends State<_BoardingPass>
                     shape: BoxShape.circle,
                   ),
                   child: Transform.flip(
-                    flipX: !rtl,
+                    flipX: true,
                     child: const VipIcon('b_plane', size: 16),
                   ),
                 ),
@@ -301,7 +759,7 @@ class _BoardingPassState extends State<_BoardingPass>
                 right: 0,
                 top: 75,
                 child: Text(
-                  l10n.tripDuration,
+                  formatDuration(way.duration),
                   textAlign: TextAlign.center,
                   style: body(
                     size: 10,
@@ -322,37 +780,37 @@ class _BoardingPassState extends State<_BoardingPass>
               ),
               const Positioned(left: -13, top: 117, child: _Notch()),
               const Positioned(right: -13, top: 117, child: _Notch()),
-              _Fact(
-                start: 15,
-                top: 147,
-                label: l10n.tripDeparture,
-                value: l10n.tripDepartureTime,
-              ),
-              _Fact(
-                start: 129,
-                top: 147,
-                label: l10n.tripArrival,
-                value: l10n.tripArrivalTime,
-              ),
-              _Fact(
-                start: 243,
-                top: 147,
-                label: l10n.tripDate,
-                value: Persona.checkIn,
-              ),
-              _Fact(
-                start: 15,
-                top: 199,
-                label: l10n.tripSeat,
-                value: localDigits('2A'),
-              ),
-              _Fact(
-                start: 129,
-                top: 199,
-                label: l10n.tripClass,
-                value: l10n.tripBusiness,
-              ),
-              _Fact(start: 243, top: 199, label: l10n.tripGate, value: '—'),
+              for (final (i, (label, value)) in [
+                // Each time stands under its own airport.
+                (l10n.tripDeparture, formatClock(way.first.departs)),
+                (l10n.tripDate, formatDay(way.first.departs)),
+                (
+                  l10n.tripArrival,
+                  way.daysLater > 0
+                      ? '${formatClock(way.last.arrives)} '
+                            '(+${localDigits(way.daysLater)})'
+                      : formatClock(way.last.arrives),
+                ),
+                (l10n.tripPnr, widget.pnr.isEmpty ? '—' : widget.pnr),
+                (
+                  l10n.tripTerminal,
+                  way.terminal.isEmpty ? '—' : formatTerminal(way.terminal),
+                ),
+                (
+                  l10n.tripStops,
+                  way.stops.isEmpty
+                      ? l10n.tripDirect
+                      : way.stops.map((a) => a.code).join(', '),
+                ),
+              ].indexed)
+                _Fact(
+                  // The first row follows the route, the second the language.
+                  column: i < 3 || !rtl ? i % 3 : 2 - i % 3,
+                  top: i < 3 ? 147 : 199,
+                  width: column,
+                  label: label,
+                  value: value,
+                ),
               Positioned(
                 left: 15,
                 right: 15,
@@ -373,6 +831,54 @@ class _BoardingPassState extends State<_BoardingPass>
   }
 }
 
+/// The folded pass: flight and route on its outside.
+class _PassBack extends StatelessWidget {
+  const _PassBack({required this.way});
+
+  final FlightWay way;
+
+  @override
+  Widget build(BuildContext context) => Stack(
+    alignment: Alignment.center,
+    children: [
+      const Positioned.fill(
+        child: Center(
+          child: LatticeMotif(size: 150, lightOpacity: .5, darkOpacity: .5),
+        ),
+      ),
+      Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Row(
+            // Departure on the left, as on the open pass.
+            textDirection: TextDirection.ltr,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(way.first.from.code, style: display(size: 24)),
+              const SizedBox(width: 14),
+              Transform.flip(
+                flipX: true,
+                child: VipIcon('b_plane', size: 20, color: VipColors.goldText),
+              ),
+              const SizedBox(width: 14),
+              Text(way.last.to.code, style: display(size: 24)),
+            ],
+          ),
+          const SizedBox(height: 4),
+          Text(
+            formatFlight(way.first),
+            style: body(
+              size: 12,
+              weight: FontWeight.w700,
+              color: VipColors.goldText,
+            ),
+          ),
+        ],
+      ),
+    ],
+  );
+}
+
 class _Notch extends StatelessWidget {
   const _Notch();
 
@@ -387,25 +893,34 @@ class _Notch extends StatelessWidget {
 /// Label 16 above its value (Figma label y, value y + 16).
 class _Fact extends StatelessWidget {
   const _Fact({
-    required this.start,
+    required this.column,
     required this.top,
+    required this.width,
     required this.label,
     required this.value,
   });
 
-  /// Distance from the start edge (the right in Arabic, as in Figma).
-  final double start;
+  /// 0 on the left, 1 in the middle, 2 on the right.
+  final int column;
   final double top;
+  final double width;
   final String label;
   final String value;
 
   @override
   Widget build(BuildContext context) {
-    return PositionedDirectional(
-      start: start,
+    return Positioned(
+      left: 15 + width * column,
       top: top,
+      width: width,
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        // The outer columns line up with the airports above them.
+        crossAxisAlignment: switch ((column, Directionality.of(context))) {
+          (1, _) => CrossAxisAlignment.center,
+          (0, TextDirection.ltr) ||
+          (2, TextDirection.rtl) => CrossAxisAlignment.start,
+          _ => CrossAxisAlignment.end,
+        },
         children: [
           SizedBox(
             height: 16,
@@ -414,7 +929,10 @@ class _Fact extends StatelessWidget {
               style: body(size: 10, color: VipColors.textTertiary),
             ),
           ),
-          Text(value, style: body(size: 13, weight: FontWeight.w800)),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(value, style: body(size: 13, weight: FontWeight.w800)),
+          ),
         ],
       ),
     );
@@ -487,11 +1005,17 @@ class _BarcodePainter extends CustomPainter {
 class _ArrivalTimeline extends StatefulWidget {
   const _ArrivalTimeline({
     required this.delay,
+    required this.way,
+    required this.officer,
     required this.onCar,
     required this.onHotel,
   });
 
   final Duration delay;
+
+  /// Null until the flight is entered.
+  final FlightWay? way;
+  final ReceptionOfficer? officer;
   final VoidCallback onCar;
   final VoidCallback onHotel;
 
@@ -556,14 +1080,22 @@ class _ArrivalTimelineState extends State<_ArrivalTimeline>
               active: true,
               pulse: _pulse,
               icon: 'b_user_dark',
-              title: context.l10n.tripStepVip,
-              sub: context.l10n.tripStepVipSub,
-              time: context.l10n.tripArrivalTime,
-              onTap: () => showVipToast(
-                context,
-                context.l10n.tripStepVipToast,
-                icon: 'user_gold',
-              ),
+              title: Persona.isVip
+                  ? context.l10n.tripStepVip
+                  : context.l10n.tripStepReception,
+              sub: [
+                if (widget.way case final way? when way.terminal.isNotEmpty)
+                  formatTerminal(way.terminal),
+                widget.officer?.name ?? context.l10n.tripStepReceptionSub,
+              ].join(' · '),
+              time: switch (widget.way) {
+                final way? => formatClock(way.last.arrives),
+                null => '',
+              },
+              onTap: switch (widget.officer) {
+                final officer? => () => callReception(context, officer.phone),
+                null => null,
+              },
             ),
           ),
           FadeSlideIn(
@@ -572,20 +1104,27 @@ class _ArrivalTimelineState extends State<_ArrivalTimeline>
               top: 68,
               icon: 'b_car_sm',
               title: context.l10n.tripStepCar,
-              sub: context.l10n.tripStepCarSub(Persona.plate, Persona.driver),
-              time: context.l10n.tripStepCarTime,
+              sub: Persona.hasCar
+                  ? context.l10n.tripStepCarSub(Persona.plate, Persona.driver)
+                  : Persona.isVip
+                  ? Persona.carModel
+                  : context.l10n.homeRequestCar,
               onTap: widget.onCar,
             ),
           ),
           FadeSlideIn(
             delay: d + step * 2,
-            child: _Step(
-              top: 136,
-              icon: 'b_hotel_sm',
-              title: context.l10n.tripStepCheckIn,
-              sub: context.l10n.tripStepCheckInSub(Persona.hotel),
-              time: context.l10n.tripStepCheckInTime,
-              onTap: widget.onHotel,
+            child: ValueListenableBuilder(
+              valueListenable: StayService.current,
+              builder: (context, _, _) => _Step(
+                top: 136,
+                icon: 'b_hotel_sm',
+                title: context.l10n.tripStepCheckIn,
+                sub: Persona.hotel.isEmpty
+                    ? context.l10n.stayNoneTitle
+                    : Persona.hotel,
+                onTap: widget.onHotel,
+              ),
             ),
           ),
         ],
@@ -600,7 +1139,7 @@ class _Step extends StatelessWidget {
     required this.icon,
     required this.title,
     required this.sub,
-    required this.time,
+    this.time = '',
     this.active = false,
     this.pulse,
     this.onTap,

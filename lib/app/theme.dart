@@ -281,6 +281,9 @@ class _VipThemeScopeState extends State<VipThemeScope>
   }
 }
 
+/// The ministry logo: gold, the same in both modes.
+const awqafLogo = 'assets/images/logo_awqaf.png';
+
 /// The council logo: navy calligraphy on light, cream on dark.
 String get councilLogo => AppTheme.isLight
     ? 'assets/images/c_council_navy.png'
