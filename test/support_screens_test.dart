@@ -195,6 +195,40 @@ void main() {
     await _pastToast(tester);
   });
 
+  testWidgets('a reply says what its writer does', (tester) async {
+    final t = service.threads[2]!;
+    SupportComment by(int id, String name, String role) => SupportComment(
+      id: id,
+      authorId: 40 + id,
+      authorName: name,
+      authorRole: role,
+      content: 'رد $id',
+      createdAt: _at(12, 20 + id),
+    );
+    service.threads[2] = SupportThread(
+      details: t.details,
+      steps: t.steps,
+      comments: [
+        by(1, 'محمد حسن', 'HotelSupervisor'),
+        by(2, 'موظف بلا دور', ''),
+        by(3, 'موظف آخر', 'SomethingNew'),
+        by(4, 'غرفة العمليات', 'OperationsRoom'),
+        by(5, '', 'Administrator'),
+      ],
+    );
+    final l = await pump(tester, SupportThreadScreen(id: 2, now: () => _now));
+    for (final sender in [
+      'محمد حسن · ${l.supRoleStay}',
+      'موظف بلا دور',
+      'موظف آخر',
+      'غرفة العمليات',
+      l.supRoleAdmin,
+    ]) {
+      expect(find.text(sender, skipOffstage: false), findsOneWidget);
+    }
+    await _shot(tester, 'roles');
+  });
+
   testWidgets('an ended request takes no comments', (tester) async {
     final l = await pump(tester, SupportThreadScreen(id: 3, now: () => _now));
     expect(find.text(l.supEndedNote), findsOneWidget);

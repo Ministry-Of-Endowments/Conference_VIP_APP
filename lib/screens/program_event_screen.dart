@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../api/program.dart';
+import '../api/seating.dart';
 import '../app/agenda.dart';
 import '../app/cairo_time.dart';
 import '../app/formats.dart';
@@ -29,6 +32,11 @@ class ProgramEventScreen extends StatefulWidget {
 }
 
 class _ProgramEventScreenState extends State<ProgramEventScreen> {
+  static final _changes = Listenable.merge([
+    Agenda.changes,
+    SeatingService.current,
+  ]);
+
   bool _loading = false;
 
   @override
@@ -44,6 +52,8 @@ class _ProgramEventScreenState extends State<ProgramEventScreen> {
   }
 
   Future<void> _refresh() async {
+    // The seat comes when it comes; the event does not wait for it.
+    unawaited(SeatingService.refresh());
     await Agenda.refresh(const {AgendaSource.program});
     if (mounted) setState(() => _loading = false);
   }
@@ -62,7 +72,7 @@ class _ProgramEventScreenState extends State<ProgramEventScreen> {
                 color: VipColors.gold,
                 onRefresh: _load,
                 child: ListenableBuilder(
-                  listenable: Agenda.changes,
+                  listenable: _changes,
                   builder: (context, _) => LiveClock(
                     now: widget.now,
                     select: LiveClock.byMinute,
@@ -281,6 +291,16 @@ class _Hero extends StatelessWidget {
             title: event.venue.isEmpty ? l.calPlaceLater : event.venue,
             muted: event.venue.isEmpty,
           ),
+          if (SeatingService.of(event.id) case final s?) ...[
+            const SizedBox(height: 12),
+            _Line(
+              icon: 'b_star',
+              title: s.row.isEmpty
+                  ? l.calSeat(localDigits(s.seat))
+                  : l.calRowSeat(localDigits(s.row), localDigits(s.seat)),
+              sub: l.calYourSeat,
+            ),
+          ],
         ],
       ),
     );

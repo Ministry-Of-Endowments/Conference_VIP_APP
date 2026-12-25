@@ -1023,6 +1023,7 @@ String _railLabel(AppLocalizations l, AgendaItem i) {
     'flight-out' => l.homeRailDeparture,
     'hotel-in' => l.homeRailHotelIn,
     'hotel-out' => l.homeRailHotelOut,
+    final id when id.contains('-stop-') => l.homeRailTransit,
     _ => l.homeRailCar,
   };
 }

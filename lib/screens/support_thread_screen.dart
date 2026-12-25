@@ -372,7 +372,7 @@ class _SupportThreadScreenState extends State<SupportThreadScreen> {
         _Bubble(
           sender: d.isMine(c)
               ? null
-              : (c.authorName.isEmpty ? l.supTeam : c.authorName),
+              : supportSender(l, c.authorName, c.authorRole),
           text: c.content,
           time: formatMoment(c.createdAt, now),
         ),
@@ -385,7 +385,7 @@ class _SupportThreadScreenState extends State<SupportThreadScreen> {
         _Bubble(
           sender: mine
               ? null
-              : (a.uploadedByName.isEmpty ? l.supTeam : a.uploadedByName),
+              : supportSender(l, a.uploadedByName, a.uploadedByRole),
           text: a.fileName,
           time: formatMoment(a.createdAt, now),
           onOpen: () => _openFile(a),

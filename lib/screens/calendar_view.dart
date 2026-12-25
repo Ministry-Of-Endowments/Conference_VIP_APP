@@ -4,7 +4,6 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../api/program.dart';
 import '../api/stay.dart';
 import '../app/agenda.dart';
 import '../app/formats.dart';
@@ -13,21 +12,14 @@ import '../app/schedule.dart';
 import '../app/theme.dart';
 import '../app/widgets.dart';
 import 'agenda_widgets.dart';
+import 'calendar_top.dart';
 import 'program_widgets.dart';
 
-/// The guest's own calendar: a month with the days that have something marked,
-/// and under it the picked day: the guest's part in the program, flights,
-/// hotel and car. Scrolling down folds the month to one week.
+/// The guest's calendar: a month with the days that have something marked, and
+/// under it the picked day: the program with the guest's own part in it,
+/// flights, hotel and car. Scrolling down folds the month to one week.
 class CalendarView extends StatefulWidget {
-  const CalendarView({
-    super.key,
-    required this.onProgram,
-    required this.bottom,
-    required this.now,
-  });
-
-  /// Shows a day of the conference's whole program.
-  final ValueChanged<DateTime> onProgram;
+  const CalendarView({super.key, required this.bottom, required this.now});
 
   /// Room to leave under the content.
   final double bottom;
@@ -42,6 +34,8 @@ class _CalendarViewState extends State<CalendarView> {
 
   /// The day the guest picked; until then the calendar chooses one.
   DateTime? _picked;
+
+  AgendaFilter _filter = AgendaFilter.all;
 
   /// Which way the last change of day went, for the slide.
   bool _forward = true;
@@ -116,18 +110,33 @@ class _CalendarViewState extends State<CalendarView> {
     builder: (context, _) => LiveClock(
       now: widget.now,
       select: LiveClock.byMinute,
-      builder: (context, now) => LayoutBuilder(
-        builder: (context, size) => _calendar(context, now, size.maxHeight),
+      builder: (context, now) => Column(
+        children: [
+          CalendarContext(items: Agenda.items(), now: now),
+          CalendarFilters(
+            value: _filter,
+            onChanged: (f) {
+              if (f == _filter) return;
+              HapticFeedback.selectionClick();
+              setState(() => _filter = f);
+            },
+          ),
+          Expanded(
+            child: LayoutBuilder(
+              builder: (context, size) =>
+                  _calendar(context, now, size.maxHeight),
+            ),
+          ),
+        ],
       ),
     ),
   );
 
   Widget _calendar(BuildContext context, DateTime now, double height) {
-    final items = [
-      for (final i in Agenda.items())
-        if (i.personal) i,
-    ];
-    final day = _picked ?? openingDay(items, now);
+    final all = Agenda.items();
+    // A filter never moves the day, nor the months one can go to.
+    final day = _picked ?? openingDay(all, now);
+    final items = all.where(_filter.shows).toList();
     final stay = StayService.current.value?.stay;
     final rows = MonthGrid.weeksOf(context, day);
     _foldBy = (rows - 1) * MonthGrid.rowHeight;
@@ -156,8 +165,8 @@ class _CalendarViewState extends State<CalendarView> {
                   stay: stay == null ? null : (stay.checkIn, stay.checkOut),
                   forward: _forward,
                   onPick: (d) => _pick(d, day),
-                  onPage: (step) => _page(step, day, items),
-                  canPage: (step) => _canPage(step, day, items),
+                  onPage: (step) => _page(step, day, all),
+                  canPage: (step) => _canPage(step, day, all),
                 ),
               ),
             ),
@@ -199,10 +208,6 @@ class _CalendarViewState extends State<CalendarView> {
       for (final i in all)
         if (i.day == day) i,
     ];
-    final public = [
-      for (final e in ProgramService.public ?? const <ProgramEvent>[])
-        if (dateOnly(e.start) == day) e,
-    ].length;
     final dayTitle = [
       for (final i in items)
         if (i.event case final e? when e.dayTitle.isNotEmpty) e.dayTitle,
@@ -275,24 +280,12 @@ class _CalendarViewState extends State<CalendarView> {
           ],
         ),
         child: KeyedSubtree(
-          key: ValueKey((day, items.isEmpty)),
+          key: ValueKey((day, _filter, items.isEmpty)),
           child: items.isEmpty
               ? _empty(context, day, all)
               : AgendaTimeline(items: items, now: now, forward: _forward),
         ),
       ),
-      if (public > 0) ...[
-        const SizedBox(height: 18),
-        PressScale(
-          onTap: () => widget.onProgram(day),
-          child: AgendaNotice(
-            icon: 'cal',
-            title: l.navProgramFull,
-            text: l.calPublicCount(public, localDigits(public)),
-            action: const VipIcon('b_chev', size: 16),
-          ),
-        ),
-      ],
     ];
   }
 
@@ -325,7 +318,12 @@ class _CalendarViewState extends State<CalendarView> {
           ),
           const SizedBox(height: 14),
           Text(
-            l.calNoneDay,
+            switch (_filter) {
+              AgendaFilter.all => l.calNoneDay,
+              AgendaFilter.transport => l.calNoneTransport,
+              AgendaFilter.program => l.calNoneProgram,
+              AgendaFilter.mine => l.calNoneMine,
+            },
             textAlign: TextAlign.center,
             style: body(size: 14, weight: FontWeight.w800),
           ),

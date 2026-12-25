@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 
 import '../api/car_requests.dart';
 import '../api/program.dart';
+import '../api/seating.dart';
 import '../api/session.dart';
 import '../api/stay.dart';
 import '../api/travel.dart';
@@ -108,6 +109,7 @@ class Agenda {
     ProgramService.clear();
     TravelService.clear();
     StayService.clear();
+    SeatingService.clear();
   }
 
   /// All appointments as last loaded, in order.
@@ -142,6 +144,21 @@ enum AgendaKind {
     hotel =>
       AppTheme.isLight ? const Color(0xFF7A4FA3) : const Color(0xFFC3A2E8),
     car => VipColors.success,
+  };
+}
+
+/// What the guest chooses to see on the calendar. The hotel is only in [all].
+enum AgendaFilter {
+  all,
+  transport,
+  program,
+  mine;
+
+  bool shows(AgendaItem i) => switch (this) {
+    all => true,
+    transport => i.kind == AgendaKind.flight || i.kind == AgendaKind.car,
+    program => i.event != null && !i.event!.isPrivate,
+    mine => i.event?.mine != null,
   };
 }
 
@@ -276,7 +293,7 @@ List<AgendaItem> agendaItems({
         to: e.end,
       ),
     if (travel?.arrival case final way?) ..._arrival(way),
-    if (travel?.departure case final way?)
+    if (travel?.departure case final way?) ...[
       AgendaItem(
         id: 'flight-out',
         kind: AgendaKind.flight,
@@ -286,6 +303,8 @@ List<AgendaItem> agendaItems({
         from: toCairo(way.first.departsUtc),
         to: toCairo(way.last.arrivesUtc),
       ),
+      ..._transit(way),
+    ],
     if (stay != null) ...[
       AgendaItem(
         id: 'hotel-in',
@@ -305,8 +324,10 @@ List<AgendaItem> agendaItems({
       ),
     ],
     for (final r in cars)
-      if (r.status != CarRequestStatus.rejected &&
-          r.status != CarRequestStatus.cancelled)
+      // A request is an appointment only once it is approved. A closed one
+      // was a trip only if it had a car: staff can also close it unanswered.
+      if (r.status == CarRequestStatus.approved ||
+          (r.status == CarRequestStatus.closed && r.car != null))
         _car(r),
   ];
   // Two public sessions side by side are a choice, not a clash: only what
@@ -345,25 +366,43 @@ String _route(FlightWay way) =>
     '${formatAirport(way.first.from)} ${tr('←', '→')} '
     '${formatAirport(way.last.to)}';
 
-/// The landing, on its Cairo day. A flight that left the day before also shows
-/// on the day it left, on the clock of that airport.
+/// The wait at each stop, on the clock of that airport.
+List<AgendaItem> _transit(FlightWay way) => [
+  for (var i = 1; i < way.legs.length; i++)
+    AgendaItem(
+      id: 'flight-${way.toCairo ? 'in' : 'out'}-stop-$i',
+      kind: AgendaKind.flight,
+      title: tr(
+        'ترانزيت في ${formatAirport(way.legs[i].from)}',
+        'Transit in ${formatAirport(way.legs[i].from)}',
+      ),
+      start: way.legs[i - 1].arrives,
+      end: way.legs[i].departs,
+      place: _clockOf(way.legs[i].from),
+      to: toCairo(way.legs[i].departsUtc),
+    ),
+];
+
+String _clockOf(Airport a) =>
+    tr('بتوقيت ${formatAirport(a)}', '${formatAirport(a)} time');
+
+/// The landing, on its Cairo day. A flight that left the day before, or that
+/// stops on the way, also shows its take-off, on the clock of that airport.
 List<AgendaItem> _arrival(FlightWay way) {
   final from = toCairo(way.first.departsUtc);
   final to = toCairo(way.last.arrivesUtc);
-  final overnight = way.daysLater != 0;
+  final takeOff = way.daysLater != 0 || way.legs.length > 1;
   return [
-    if (overnight)
+    if (takeOff)
       AgendaItem(
         id: 'flight-in-off',
         kind: AgendaKind.flight,
         title: tr('الإقلاع إلى القاهرة', 'Take-off to Cairo'),
         start: way.first.departs,
-        place: tr(
-          'بتوقيت ${formatAirport(way.first.from)}',
-          '${formatAirport(way.first.from)} time',
-        ),
+        place: _clockOf(way.first.from),
         to: from,
       ),
+    ..._transit(way),
     AgendaItem(
       id: 'flight-in',
       kind: AgendaKind.flight,

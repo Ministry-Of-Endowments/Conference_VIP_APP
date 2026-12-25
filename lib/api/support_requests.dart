@@ -175,12 +175,14 @@ class SupportComment {
     required this.authorName,
     required this.content,
     required this.createdAt,
+    this.authorRole = '',
   });
 
   factory SupportComment.fromJson(Map<String, dynamic> j) => SupportComment(
     id: _int(j['id']) ?? 0,
     authorId: _int(j['authorId']),
     authorName: _text(j['authorName']),
+    authorRole: _text(j['authorRole']),
     content: _text(j['content']),
     createdAt: _time(j['createdAt']) ?? DateTime(1970),
   );
@@ -188,6 +190,9 @@ class SupportComment {
   final int id;
   final int? authorId;
   final String authorName;
+
+  /// Such as `HotelSupervisor`; empty until the server sends it.
+  final String authorRole;
   final String content;
   final DateTime createdAt;
 }
@@ -202,6 +207,7 @@ class SupportAttachment {
     required this.fileName,
     required this.size,
     required this.createdAt,
+    this.uploadedByRole = '',
   });
 
   factory SupportAttachment.fromJson(Map<String, dynamic> j) =>
@@ -210,6 +216,7 @@ class SupportAttachment {
         requestId: _int(j['supportRequestId']) ?? 0,
         uploadedById: _int(j['uploadedById']),
         uploadedByName: _text(j['uploadedByName']),
+        uploadedByRole: _text(j['uploadedByRole']),
         fileName: _text(j['originalFileName']),
         size: _int(j['fileSizeBytes']) ?? 0,
         createdAt: _time(j['createdAt']) ?? DateTime(1970),
@@ -219,6 +226,7 @@ class SupportAttachment {
   final int requestId;
   final int? uploadedById;
   final String uploadedByName;
+  final String uploadedByRole;
   final String fileName;
   final int size;
   final DateTime createdAt;

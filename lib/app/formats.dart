@@ -48,6 +48,12 @@ String formatDay(DateTime d) => tr(
   '${_daysEn[d.weekday - 1]}, ${d.day} ${_monthsEn[d.month - 1]}',
 );
 
+/// For example «٢٦ يناير» or «26 Jan».
+String formatDate(DateTime d) => tr(
+  '${localDigits(d.day)} ${_monthsAr[d.month - 1]}',
+  '${d.day} ${_monthsEn[d.month - 1]}',
+);
+
 /// For example «الثلاثاء» or "Tue".
 String formatWeekday(DateTime d) =>
     tr(_daysAr[d.weekday - 1], _daysEn[d.weekday - 1]);

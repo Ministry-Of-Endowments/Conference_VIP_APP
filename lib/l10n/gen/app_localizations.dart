@@ -3623,7 +3623,7 @@ abstract class AppLocalizations {
   /// No description provided for @calNoneDay.
   ///
   /// In en, this message translates to:
-  /// **'Nothing of yours on this day'**
+  /// **'Nothing on this day'**
   String get calNoneDay;
 
   /// No description provided for @calNearest.
@@ -3878,12 +3878,6 @@ abstract class AppLocalizations {
   /// **'Could not load the program'**
   String get progLoadFailed;
 
-  /// No description provided for @calPublicCount.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{1 event} other{{n} events}} on this day'**
-  String calPublicCount(int count, String n);
-
   /// No description provided for @homeRailChair.
   ///
   /// In en, this message translates to:
@@ -3943,6 +3937,126 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Meeting'**
   String get calTypeMeeting;
+
+  /// No description provided for @supRoleStay.
+  ///
+  /// In en, this message translates to:
+  /// **'Accommodation officer'**
+  String get supRoleStay;
+
+  /// No description provided for @supRoleReception.
+  ///
+  /// In en, this message translates to:
+  /// **'Reception officer'**
+  String get supRoleReception;
+
+  /// No description provided for @supRoleCars.
+  ///
+  /// In en, this message translates to:
+  /// **'Car officer'**
+  String get supRoleCars;
+
+  /// No description provided for @supRoleOps.
+  ///
+  /// In en, this message translates to:
+  /// **'Operations room'**
+  String get supRoleOps;
+
+  /// No description provided for @supRoleAdmin.
+  ///
+  /// In en, this message translates to:
+  /// **'Conference management'**
+  String get supRoleAdmin;
+
+  /// No description provided for @calCtxHotel.
+  ///
+  /// In en, this message translates to:
+  /// **'Hotel'**
+  String get calCtxHotel;
+
+  /// No description provided for @calCtxOfficer.
+  ///
+  /// In en, this message translates to:
+  /// **'Reception'**
+  String get calCtxOfficer;
+
+  /// No description provided for @calCtxCar.
+  ///
+  /// In en, this message translates to:
+  /// **'Your car'**
+  String get calCtxCar;
+
+  /// No description provided for @calCtxNextCar.
+  ///
+  /// In en, this message translates to:
+  /// **'Next car'**
+  String get calCtxNextCar;
+
+  /// No description provided for @calFilterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get calFilterAll;
+
+  /// No description provided for @calFilterTransport.
+  ///
+  /// In en, this message translates to:
+  /// **'Transport'**
+  String get calFilterTransport;
+
+  /// No description provided for @calFilterProgram.
+  ///
+  /// In en, this message translates to:
+  /// **'Program'**
+  String get calFilterProgram;
+
+  /// No description provided for @calFilterMine.
+  ///
+  /// In en, this message translates to:
+  /// **'My part'**
+  String get calFilterMine;
+
+  /// No description provided for @calNoneTransport.
+  ///
+  /// In en, this message translates to:
+  /// **'No transport on this day'**
+  String get calNoneTransport;
+
+  /// No description provided for @calNoneProgram.
+  ///
+  /// In en, this message translates to:
+  /// **'No events on this day'**
+  String get calNoneProgram;
+
+  /// No description provided for @calNoneMine.
+  ///
+  /// In en, this message translates to:
+  /// **'You have no part on this day'**
+  String get calNoneMine;
+
+  /// No description provided for @calSeat.
+  ///
+  /// In en, this message translates to:
+  /// **'Seat {seat}'**
+  String calSeat(String seat);
+
+  /// No description provided for @calRowSeat.
+  ///
+  /// In en, this message translates to:
+  /// **'Row {row} · Seat {seat}'**
+  String calRowSeat(String row, String seat);
+
+  /// No description provided for @calYourSeat.
+  ///
+  /// In en, this message translates to:
+  /// **'Your seat'**
+  String get calYourSeat;
+
+  /// No description provided for @homeRailTransit.
+  ///
+  /// In en, this message translates to:
+  /// **'Transit'**
+  String get homeRailTransit;
 }
 
 class _AppLocalizationsDelegate

@@ -10,6 +10,7 @@ import 'package:vip_app/api/api_config.dart';
 import 'package:vip_app/api/car_requests.dart';
 import 'package:vip_app/api/notifications.dart';
 import 'package:vip_app/api/program.dart';
+import 'package:vip_app/api/seating.dart';
 import 'package:vip_app/api/push.dart';
 import 'package:vip_app/api/session.dart';
 import 'package:vip_app/api/stay.dart';
@@ -79,6 +80,33 @@ final overnight = flight(
   arrivesUtc: DateTime.utc(2027, 1, 25, 3),
 );
 
+const _london = Airport(code: 'LHR', nameAr: 'لندن', nameEn: 'London');
+const _istanbul = Airport(code: 'IST', nameAr: 'إسطنبول', nameEn: 'Istanbul');
+const _cairo = Airport(code: 'CAI', nameAr: 'القاهرة', nameEn: 'Cairo');
+
+/// London to Cairo with a stop in Istanbul from 14:00 to 16:30 there.
+final withStop = FlightWay([
+  FlightLeg(
+    number: 'TK 1',
+    from: _london,
+    to: _istanbul,
+    departs: at(25, 7),
+    arrives: at(25, 14),
+    departsUtc: DateTime.utc(2027, 1, 25, 7),
+    arrivesUtc: DateTime.utc(2027, 1, 25, 11),
+  ),
+  FlightLeg(
+    number: 'TK 2',
+    sequence: 2,
+    from: _istanbul,
+    to: _cairo,
+    departs: at(25, 16, 30),
+    arrives: at(25, 18),
+    departsUtc: DateTime.utc(2027, 1, 25, 13, 30),
+    arrivesUtc: DateTime.utc(2027, 1, 25, 16),
+  ),
+], toCairo: true);
+
 HotelStay stay(int from, int to) => HotelStay(
   hotel: 'فندق الماسة',
   checkIn: DateTime(2027, 1, from),
@@ -86,7 +114,12 @@ HotelStay stay(int from, int to) => HotelStay(
   nights: to - from,
 );
 
-CarRequest car(int id, CarRequestStatus status, {DayTime? end}) => CarRequest(
+CarRequest car(
+  int id,
+  CarRequestStatus status, {
+  DayTime? end,
+  AssignedCar? assigned,
+}) => CarRequest(
   id: id,
   number: 'CR-$id',
   destination: 'المتحف $id',
@@ -94,6 +127,7 @@ CarRequest car(int id, CarRequestStatus status, {DayTime? end}) => CarRequest(
   day: DateTime(2027, 1, 26),
   start: const DayTime(20, 0),
   end: end,
+  car: assigned,
   createdAt: at(20, 9),
   status: status,
 );
@@ -111,8 +145,18 @@ class FakeProgram implements ProgramService {
   }
 }
 
+class FakeSeating implements SeatingService {
+  List<MySeat> seats = [];
+  bool fails = false;
+
+  @override
+  Future<List<MySeat>> load() async =>
+      fails ? throw ApiException('x', statusCode: 500) : seats;
+}
+
 class FakeTravel implements TravelService {
   GuestTravel? travel;
+  List<ReceptionOfficer> officers = const [];
   bool fails = false;
   int loads = 0;
 
@@ -120,7 +164,7 @@ class FakeTravel implements TravelService {
   Future<GuestTrip> load() async {
     loads++;
     if (fails) throw ApiException('x', statusCode: 500);
-    return GuestTrip(travel: travel);
+    return GuestTrip(travel: travel, officers: officers);
   }
 
   @override
@@ -151,6 +195,7 @@ void main() {
   late FakeTravel travel;
   late FakeStay hotel;
   late FakeCars cars;
+  late FakeSeating seating;
 
   setUpAll(() async {
     TestWidgetsFlutterBinding.ensureInitialized();
@@ -172,6 +217,7 @@ void main() {
     TravelService.instance = travel = FakeTravel();
     StayService.instance = hotel = FakeStay();
     CarRequestService.instance = cars = FakeCars();
+    SeatingService.instance = seating = FakeSeating();
   });
 
   tearDown(() {
@@ -180,6 +226,7 @@ void main() {
     TravelService.instance = ApiTravelService();
     StayService.instance = ApiStayService();
     CarRequestService.instance = ApiCarRequestService();
+    SeatingService.instance = ApiSeatingService();
     AppLocale.notifier.value = AppLocale.ar;
     Session.clear();
     Push.openedEvent.value = null;
@@ -347,16 +394,19 @@ void main() {
       expect(items.last.conflicts, hasLength(1));
     });
 
-    test('rejected and cancelled cars do not show; closed ones are over', () {
+    test('a car shows once it is approved; a closed one is over', () {
       final items = agendaItems(
-        cars: [for (final (i, s) in CarRequestStatus.values.indexed) car(i, s)],
+        cars: [
+          for (final (i, s) in CarRequestStatus.values.indexed) car(i, s),
+          // Closed after the trip, not unanswered.
+          car(
+            9,
+            CarRequestStatus.closed,
+            assigned: AssignedCar.fromJson(const {'id': 3}),
+          ),
+        ],
       );
-      expect(items.map((i) => i.car!.status), [
-        CarRequestStatus.pending,
-        CarRequestStatus.underReview,
-        CarRequestStatus.approved,
-        CarRequestStatus.closed,
-      ]);
+      expect(items.map((i) => i.id), ['car-2', 'car-9']);
       expect(items.last.isPast(at(26, 8)), isTrue);
       expect(items.first.isPast(at(26, 8)), isFalse);
     });
@@ -367,6 +417,62 @@ void main() {
       );
       expect(i.end, at(27, 1));
       expect(i.endsLater, isTrue);
+    });
+
+    test('a flight with a stop shows every stage, on each clock', () {
+      final items = agendaItems(travel: GuestTravel(arrival: withStop));
+      expect(items.map((i) => i.id), [
+        'flight-in-off',
+        'flight-in-stop-1',
+        'flight-in',
+      ]);
+      final stop = items[1];
+      expect(stop.title, 'ترانزيت في إسطنبول');
+      expect((stop.start, stop.end), (at(25, 14), at(25, 16, 30)));
+      expect(stop.isAbroad, isTrue);
+      // 13:30 UTC is 15:30 in Cairo.
+      expect(stop.isPast(at(25, 15, 29)), isFalse);
+      expect(stop.isPast(at(25, 15, 30)), isTrue);
+      // The way as a whole is what clashes, once.
+      final busy = agendaItems(
+        travel: GuestTravel(arrival: withStop),
+        program: [event(1, at(25, 15), at(25, 16), mine: speaker)],
+      );
+      expect(busy.firstWhere((i) => i.event != null).conflicts, [
+        'الوصول إلى القاهرة',
+      ]);
+    });
+
+    test('each filter keeps its own', () {
+      final items = agendaItems(
+        program: [
+          event(1, at(26, 9), at(26, 10)),
+          event(2, at(26, 11), at(26, 12), mine: speaker),
+          event(3, at(26, 13), at(26, 14), mine: speaker, isPrivate: true),
+        ],
+        travel: GuestTravel(arrival: withStop),
+        stay: stay(25, 28),
+        cars: [car(1, CarRequestStatus.approved)],
+      );
+      List<String> ids(AgendaFilter f) => [
+        for (final i in items.where(f.shows)) i.id,
+      ];
+      expect(ids(AgendaFilter.all), hasLength(9));
+      expect(ids(AgendaFilter.transport), [
+        'flight-in-off',
+        'flight-in-stop-1',
+        'flight-in',
+        'car-1',
+      ]);
+      expect(ids(AgendaFilter.program), ['event-1', 'event-2']);
+      expect(ids(AgendaFilter.mine), ['event-2', 'event-3']);
+    });
+
+    test('a seat without its event is not guessed', () {
+      const json = {'seatingMapId': 4, 'rowLabel': '3', 'seatNumber': '12'};
+      expect(MySeat.fromJson(json), isNull);
+      final s = MySeat.fromJson({...json, 'programEventId': 5});
+      expect((s?.eventId, s?.row, s?.seat), (5, '3', '12'));
     });
 
     test('opens today, or on the first day while all is ahead', () {
@@ -513,39 +619,107 @@ void main() {
       await leave(tester);
     });
 
-    testWidgets('the calendar has the guest\'s own; the program has all', (
+    testWidgets('the calendar has it all; the program only its own', (
       tester,
     ) async {
       program.events = [
         event(1, at(26, 9), at(26, 11)),
         event(2, at(26, 11), at(26, 12), mine: speaker),
         event(3, at(26, 11, 30), at(26, 13), mine: speaker),
-        event(4, at(27, 11), at(27, 12)),
       ];
       hotel.stay = stay(26, 28);
       final l = await pump(tester, ProgramScreen(now: () => now));
-      expect(find.text('جلسة 1'), findsNothing);
+      expect(find.text('جلسة 1'), findsOneWidget);
       expect(find.text('جلسة 2'), findsOneWidget);
       expect(find.text('الوصول إلى الفندق'), findsOneWidget);
       expect(find.text(l.calConflict), findsNWidgets(2));
 
-      // A day with nothing of the guest's own leads to the program's day.
-      await tapDay(tester, 27);
-      expect(find.text(l.calNoneDay), findsOneWidget);
-      final card = find.text(l.calPublicCount(1, localDigits(1)));
-      await tester.ensureVisible(card);
-      await settle(tester);
-      await tester.tap(card);
-      await settle(tester);
-      expect(find.text('جلسة 4'), findsOneWidget);
-
-      await tester.tap(find.byKey(const ValueKey('tab-2027-1-26')));
+      await tester.tap(find.text(l.navProgramFull));
       await settle(tester);
       expect(find.text('جلسة 1'), findsOneWidget);
-      expect(find.text('جلسة 2'), findsOneWidget);
       expect(find.text(l.calRoleSpeaker), findsNWidgets(2));
       expect(find.text('الوصول إلى الفندق'), findsNothing);
       expect(find.text(l.calConflict), findsNothing);
+      await leave(tester);
+    });
+
+    testWidgets('filters the day, and stays on it', (tester) async {
+      program.events = [
+        event(1, at(26, 9), at(26, 11)),
+        event(2, at(27, 11), at(27, 12), mine: speaker),
+      ];
+      cars.list = [car(1, CarRequestStatus.approved)];
+      final l = await pump(tester, ProgramScreen(now: () => now));
+      Future<void> filter(AgendaFilter f) async {
+        await tester.tap(find.byKey(ValueKey('filter-${f.name}')));
+        await settle(tester);
+      }
+
+      await filter(AgendaFilter.transport);
+      expect(find.text('جلسة 1'), findsNothing);
+      expect(find.text('سيارة إلى المتحف 1'), findsOneWidget);
+      await filter(AgendaFilter.program);
+      expect(find.text('جلسة 1'), findsOneWidget);
+      expect(find.text('سيارة إلى المتحف 1'), findsNothing);
+      // Nothing of the guest's here: the way to where there is.
+      await filter(AgendaFilter.mine);
+      expect(find.text('الثلاثاء ٢٦ يناير'), findsOneWidget);
+      expect(find.text(l.calNoneMine), findsOneWidget);
+      await tester.tap(find.text(l.calNearest('الأربعاء ٢٧ يناير')));
+      await settle(tester);
+      expect(find.text('جلسة 2'), findsOneWidget);
+      await leave(tester);
+    });
+
+    testWidgets('above it: the hotel, the officer and the next car', (
+      tester,
+    ) async {
+      Finder cell(String id) => find.byKey(ValueKey('context-$id'));
+      cars.list = [car(1, CarRequestStatus.underReview)];
+      await pump(tester, ProgramScreen(now: () => now));
+      for (final id in ['hotel', 'officer', 'car']) {
+        expect(cell(id), findsNothing);
+      }
+      hotel.stay = stay(25, 28);
+      travel.officers = const [
+        ReceptionOfficer(id: 1, name: 'القائد', accompanying: true),
+        ReceptionOfficer(id: 2, name: 'المستقبِل'),
+      ];
+      cars.list = [
+        car(1, CarRequestStatus.approved, end: const DayTime(21, 0)),
+      ];
+      await Agenda.refresh();
+      await settle(tester);
+      expect(cell('hotel'), findsOneWidget);
+      expect(find.text('المستقبِل'), findsOneWidget);
+      expect(find.text('القائد'), findsNothing);
+      expect(find.text('٢٦ يناير · ٨:٠٠ م'), findsOneWidget);
+      // Once the ride is over there is no next one.
+      now = at(26, 21);
+      await settle(tester);
+      expect(cell('car'), findsNothing);
+      await leave(tester);
+    });
+
+    testWidgets('shows the seat of that event only', (tester) async {
+      program.events = [event(1, at(26, 9), at(26, 11))];
+      seating.seats = const [MySeat(eventId: 2, row: '9', seat: '9')];
+      final l = await pump(
+        tester,
+        ProgramEventScreen(const ProgramRef(1), now: () => now),
+      );
+      expect(find.text(l.calYourSeat), findsNothing);
+      seating.seats = const [MySeat(eventId: 1, row: '3', seat: '12')];
+      await SeatingService.refresh();
+      await settle(tester);
+      expect(find.text('الصف ٣ · مقعد ١٢'), findsOneWidget);
+      // A seat that cannot load does not take the event with it.
+      seating.fails = true;
+      await SeatingService.refresh();
+      await settle(tester);
+      expect(find.text('جلسة 1'), findsOneWidget);
+      Agenda.clear();
+      expect(SeatingService.current.value, isNull);
       await leave(tester);
     });
 
@@ -583,7 +757,7 @@ void main() {
         expect(find.byKey(const ValueKey('program')), findsNothing);
 
         // Each side stays on its own day.
-        await tapDay(tester, 26);
+        await tapDay(tester, 25);
         expect(find.text(l.calNoneDay), findsOneWidget);
         await tester.tap(find.text(l.navProgramFull).first);
         await settle(tester);
@@ -617,9 +791,7 @@ void main() {
       await leave(tester);
     });
 
-    testWidgets('a private appointment is only on the calendar', (
-      tester,
-    ) async {
+    testWidgets('a private appointment is not on the program', (tester) async {
       program.events = [
         event(
           1,
@@ -633,8 +805,6 @@ void main() {
       ];
       final l = await pump(tester, ProgramScreen(now: () => now));
       expect(find.text('جلسة 1'), findsOneWidget);
-      // Nor is it counted as an event of the program that day.
-      expect(find.text(l.calPublicCount(1, localDigits(1))), findsNothing);
       await tester.tap(find.text(l.navProgramFull));
       await settle(tester);
       expect(find.text('جلسة 1'), findsNothing);
@@ -809,7 +979,11 @@ void main() {
       ];
       travel.travel = GuestTravel(arrival: overnight);
       hotel.stay = stay(24, 27);
-      cars.list = [car(1, CarRequestStatus.underReview)];
+      cars.list = [car(1, CarRequestStatus.approved)];
+      travel.officers = const [
+        ReceptionOfficer(id: 1, name: 'اسم طويل جدًا لمسؤول الاستقبال'),
+      ];
+      seating.seats = const [MySeat(eventId: 1, row: '3', seat: '12')];
       now = at(26, 10, 30);
       for (final locale in [AppLocale.ar, AppLocale.en]) {
         for (final page in [

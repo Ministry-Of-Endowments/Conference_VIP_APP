@@ -1992,7 +1992,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get calNextWeek => 'Next week';
 
   @override
-  String get calNoneDay => 'Nothing of yours on this day';
+  String get calNoneDay => 'Nothing on this day';
 
   @override
   String calNearest(String day) {
@@ -2145,17 +2145,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get progLoadFailed => 'Could not load the program';
 
   @override
-  String calPublicCount(int count, String n) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$n events',
-      one: '1 event',
-    );
-    return '$_temp0 on this day';
-  }
-
-  @override
   String get homeRailChair => 'You chair';
 
   @override
@@ -2184,4 +2173,68 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get calTypeMeeting => 'Meeting';
+
+  @override
+  String get supRoleStay => 'Accommodation officer';
+
+  @override
+  String get supRoleReception => 'Reception officer';
+
+  @override
+  String get supRoleCars => 'Car officer';
+
+  @override
+  String get supRoleOps => 'Operations room';
+
+  @override
+  String get supRoleAdmin => 'Conference management';
+
+  @override
+  String get calCtxHotel => 'Hotel';
+
+  @override
+  String get calCtxOfficer => 'Reception';
+
+  @override
+  String get calCtxCar => 'Your car';
+
+  @override
+  String get calCtxNextCar => 'Next car';
+
+  @override
+  String get calFilterAll => 'All';
+
+  @override
+  String get calFilterTransport => 'Transport';
+
+  @override
+  String get calFilterProgram => 'Program';
+
+  @override
+  String get calFilterMine => 'My part';
+
+  @override
+  String get calNoneTransport => 'No transport on this day';
+
+  @override
+  String get calNoneProgram => 'No events on this day';
+
+  @override
+  String get calNoneMine => 'You have no part on this day';
+
+  @override
+  String calSeat(String seat) {
+    return 'Seat $seat';
+  }
+
+  @override
+  String calRowSeat(String row, String seat) {
+    return 'Row $row · Seat $seat';
+  }
+
+  @override
+  String get calYourSeat => 'Your seat';
+
+  @override
+  String get homeRailTransit => 'Transit';
 }

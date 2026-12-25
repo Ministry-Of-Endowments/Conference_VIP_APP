@@ -885,7 +885,7 @@
   "calNextMonth": "Next month",
   "calPrevWeek": "Previous week",
   "calNextWeek": "Next week",
-  "calNoneDay": "Nothing of yours on this day",
+  "calNoneDay": "Nothing on this day",
   "calNearest": "Nearest: {day}",
   "@calNearest": {
     "placeholders": {
@@ -993,17 +993,6 @@
   "calCairoTime": "Cairo time",
   "navProgramFull": "Program",
   "progLoadFailed": "Could not load the program",
-  "calPublicCount": "{count, plural, =1{1 event} other{{n} events}} on this day",
-  "@calPublicCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "n": {
-        "type": "String"
-      }
-    }
-  },
   "homeRailChair": "You chair",
   "homeRailTakeOff": "Take-off",
   "homeRailArrival": "Arrival",
@@ -1013,5 +1002,42 @@
   "homeRailCar": "Car",
   "homeNoPlans": "Nothing on your schedule yet",
   "homePlansFailed": "Could not load your schedule",
-  "calTypeMeeting": "Meeting"
+  "calTypeMeeting": "Meeting",
+  "supRoleStay": "Accommodation officer",
+  "supRoleReception": "Reception officer",
+  "supRoleCars": "Car officer",
+  "supRoleOps": "Operations room",
+  "supRoleAdmin": "Conference management",
+  "calCtxHotel": "Hotel",
+  "calCtxOfficer": "Reception",
+  "calCtxCar": "Your car",
+  "calCtxNextCar": "Next car",
+  "calFilterAll": "All",
+  "calFilterTransport": "Transport",
+  "calFilterProgram": "Program",
+  "calFilterMine": "My part",
+  "calNoneTransport": "No transport on this day",
+  "calNoneProgram": "No events on this day",
+  "calNoneMine": "You have no part on this day",
+  "calSeat": "Seat {seat}",
+  "@calSeat": {
+    "placeholders": {
+      "seat": {
+        "type": "String"
+      }
+    }
+  },
+  "calRowSeat": "Row {row} · Seat {seat}",
+  "@calRowSeat": {
+    "placeholders": {
+      "row": {
+        "type": "String"
+      },
+      "seat": {
+        "type": "String"
+      }
+    }
+  },
+  "calYourSeat": "Your seat",
+  "homeRailTransit": "Transit"
 }

@@ -206,6 +206,12 @@ void main() {
     final t = await service.thread(41);
     expect(t.comments.map((c) => c.content), ['On the way']);
     expect(t.details.isMine(t.comments.single), isFalse);
+    // The server sends no role yet.
+    expect(t.comments.single.authorRole, isEmpty);
+    expect(
+      SupportComment.fromJson(const {'authorRole': 'CarOfficer'}).authorRole,
+      'CarOfficer',
+    );
     expect(t.attachments.single.isImage, isFalse);
     expect(t.details.isAuthor(18, ''), isTrue);
     expect(t.steps.map((s) => s.isFirst), [true, false]);

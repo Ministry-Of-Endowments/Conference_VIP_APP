@@ -1964,7 +1964,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get calNextWeek => 'الأسبوع التالي';
 
   @override
-  String get calNoneDay => 'لا مواعيد خاصة بكم في هذا اليوم';
+  String get calNoneDay => 'لا مواعيد في هذا اليوم';
 
   @override
   String calNearest(String day) {
@@ -2118,19 +2118,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get progLoadFailed => 'تعذّر تحميل البرنامج';
 
   @override
-  String calPublicCount(int count, String n) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$n فعالية',
-      few: '$n فعاليات',
-      two: 'فعاليتان',
-      one: 'فعالية واحدة',
-    );
-    return '$_temp0 في هذا اليوم';
-  }
-
-  @override
   String get homeRailChair => 'رئاسة جلسة';
 
   @override
@@ -2159,4 +2146,68 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get calTypeMeeting => 'لقاء';
+
+  @override
+  String get supRoleStay => 'مسئول الإقامة';
+
+  @override
+  String get supRoleReception => 'مسئول الاستقبال';
+
+  @override
+  String get supRoleCars => 'مسئول السيارات';
+
+  @override
+  String get supRoleOps => 'غرفة العمليات';
+
+  @override
+  String get supRoleAdmin => 'إدارة المؤتمر';
+
+  @override
+  String get calCtxHotel => 'الفندق';
+
+  @override
+  String get calCtxOfficer => 'الاستقبال';
+
+  @override
+  String get calCtxCar => 'سيارتكم';
+
+  @override
+  String get calCtxNextCar => 'السيارة القادمة';
+
+  @override
+  String get calFilterAll => 'الكل';
+
+  @override
+  String get calFilterTransport => 'التنقل';
+
+  @override
+  String get calFilterProgram => 'البرنامج';
+
+  @override
+  String get calFilterMine => 'مشاركاتي';
+
+  @override
+  String get calNoneTransport => 'لا تنقلات في هذا اليوم';
+
+  @override
+  String get calNoneProgram => 'لا فعاليات في هذا اليوم';
+
+  @override
+  String get calNoneMine => 'لا مشاركات لكم في هذا اليوم';
+
+  @override
+  String calSeat(String seat) {
+    return 'مقعد $seat';
+  }
+
+  @override
+  String calRowSeat(String row, String seat) {
+    return 'الصف $row · مقعد $seat';
+  }
+
+  @override
+  String get calYourSeat => 'مقعدكم';
+
+  @override
+  String get homeRailTransit => 'ترانزيت';
 }

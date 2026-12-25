@@ -64,12 +64,9 @@ class _ProgramScreenState extends State<ProgramScreen>
     super.dispose();
   }
 
-  void _show(bool mine, {DateTime? day}) {
+  void _show(bool mine) {
     if (mine == _mine) return;
-    setState(() {
-      _mine = mine;
-      _day = day ?? _day;
-    });
+    setState(() => _mine = mine);
     _in.forward(from: 0);
   }
 
@@ -137,7 +134,6 @@ class _ProgramScreenState extends State<ProgramScreen>
                           TickerMode(
                             enabled: _mine,
                             child: CalendarView(
-                              onProgram: (d) => _show(false, day: d),
                               bottom: bottom,
                               now: widget.now,
                             ),
