@@ -46,9 +46,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeWelcomeAfter => 'Thank you for joining us';
 
   @override
-  String get homeDayEvents => '4 events';
-
-  @override
   String homeCountDays(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -105,16 +102,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeOverTitle => 'Until we meet again';
 
   @override
-  String get homeRailSession3 => 'Session 3';
-
-  @override
-  String get homeRailSession4 => 'Session 4';
-
-  @override
   String get homeRailClosing => 'Closing';
-
-  @override
-  String get homeRailHonoring => 'Awards';
 
   @override
   String get homeGuestOfHonour => 'Guest of Honour · VIP';
@@ -124,9 +112,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homeYourDay => 'Your Day';
-
-  @override
-  String get homeDaySummary => '4 events · 1 speech by you';
 
   @override
   String get homeAtYourService => 'At Your Service';
@@ -139,9 +124,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeNextEvent => 'Next Event';
 
   @override
-  String get homeSeatInfo => 'Main Hall · Row 3 · Seat 12';
-
-  @override
   String get homeEntryTicket => 'Entry Pass';
 
   @override
@@ -149,9 +131,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homeRailYourTalk => 'Your Speech';
-
-  @override
-  String get homeRailWorkshop => 'Workshop';
 
   @override
   String get homeRailBookFair => 'Book Fair';
@@ -536,9 +515,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get serverInvalid => 'Invalid address. Start with http:// or https://';
 
   @override
-  String get programTitle => 'Program';
-
-  @override
   String get programAm => 'AM';
 
   @override
@@ -552,9 +528,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get programScientificSession1 => 'First Scientific Session';
-
-  @override
-  String get programIncludesYourTalk => 'Includes your talk · 11:20';
 
   @override
   String get programLunchBreak => 'Lunch Break';
@@ -585,18 +558,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get programHonoringCeremony => 'Awards Ceremony';
-
-  @override
-  String get programDay1Name => 'Tuesday';
-
-  @override
-  String get programDay1Sub => 'Day 1 · January';
-
-  @override
-  String get programDay2Name => 'Wednesday';
-
-  @override
-  String get programDay2Sub => 'Day 2 · January';
 
   @override
   String get programNow => 'Live now';
@@ -2011,4 +1972,216 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notifLoadFailed => 'Could not load the notifications.';
+
+  @override
+  String get calToday => 'Today';
+
+  @override
+  String get calMine => 'My schedule';
+
+  @override
+  String get calPrevMonth => 'Previous month';
+
+  @override
+  String get calNextMonth => 'Next month';
+
+  @override
+  String get calPrevWeek => 'Previous week';
+
+  @override
+  String get calNextWeek => 'Next week';
+
+  @override
+  String get calNoneDay => 'Nothing of yours on this day';
+
+  @override
+  String calNearest(String day) {
+    return 'Nearest: $day';
+  }
+
+  @override
+  String get calNoProgram => 'The program is not out yet';
+
+  @override
+  String get calNoProgramText =>
+      'Sessions and visits will show here once announced.';
+
+  @override
+  String calLoadFailed(String parts) {
+    return 'Could not update: $parts';
+  }
+
+  @override
+  String calUpdatedAt(String time) {
+    return 'Last updated $time';
+  }
+
+  @override
+  String get calSourceProgram => 'program';
+
+  @override
+  String get calSourceTrip => 'trip';
+
+  @override
+  String get calSourceStay => 'stay';
+
+  @override
+  String get calSourceCars => 'cars';
+
+  @override
+  String get calPlaceLater => 'Place to be announced';
+
+  @override
+  String calLeaves(String time) {
+    return 'Leaves $time';
+  }
+
+  @override
+  String get calEndsNextDay => 'Ends the next day';
+
+  @override
+  String get calConflict => 'Clash';
+
+  @override
+  String calConflictWith(String titles) {
+    return 'Clashes with: $titles';
+  }
+
+  @override
+  String calNight(String hotel, String n, String total) {
+    return '$hotel · night $n of $total';
+  }
+
+  @override
+  String get calTimes => 'All times are Cairo time';
+
+  @override
+  String get calEnded => 'Ended';
+
+  @override
+  String get calRoleChair => 'Chair';
+
+  @override
+  String get calRoleSpeaker => 'Speaker';
+
+  @override
+  String get calRoleResearcher => 'Researcher';
+
+  @override
+  String get calRoleParticipant => 'Attending';
+
+  @override
+  String get calYourPart => 'Your part';
+
+  @override
+  String get calAbout => 'About';
+
+  @override
+  String get calSpeakers => 'Speakers';
+
+  @override
+  String get calEventTitle => 'Appointment';
+
+  @override
+  String get calGone => 'This appointment is no longer available';
+
+  @override
+  String get calGoneText =>
+      'It may have been cancelled or moved. The calendar has the latest.';
+
+  @override
+  String get calBack => 'Go back';
+
+  @override
+  String get calEventFailed => 'Could not load the appointment';
+
+  @override
+  String get calTypeOpening => 'Opening session';
+
+  @override
+  String get calTypeScientific => 'Scientific session';
+
+  @override
+  String get calTypeWorkshop => 'Workshop';
+
+  @override
+  String get calTypeClosing => 'Closing session';
+
+  @override
+  String get calTypeVisit => 'Visit';
+
+  @override
+  String get calTypeBookFair => 'Book fair seminar';
+
+  @override
+  String get calTypeFieldVisit => 'Field visit';
+
+  @override
+  String get calTypeEntertainment => 'Leisure visit';
+
+  @override
+  String calUntil(String time) {
+    return 'Until $time';
+  }
+
+  @override
+  String calCount(int count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$n appointments',
+      one: '1 appointment',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get calCairoTime => 'Cairo time';
+
+  @override
+  String get navProgramFull => 'Program';
+
+  @override
+  String get progLoadFailed => 'Could not load the program';
+
+  @override
+  String calPublicCount(int count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$n events',
+      one: '1 event',
+    );
+    return '$_temp0 on this day';
+  }
+
+  @override
+  String get homeRailChair => 'You chair';
+
+  @override
+  String get homeRailTakeOff => 'Take-off';
+
+  @override
+  String get homeRailArrival => 'Arrival';
+
+  @override
+  String get homeRailDeparture => 'Departure';
+
+  @override
+  String get homeRailHotelIn => 'Check-in';
+
+  @override
+  String get homeRailHotelOut => 'Check-out';
+
+  @override
+  String get homeRailCar => 'Car';
+
+  @override
+  String get homeNoPlans => 'Nothing on your schedule yet';
+
+  @override
+  String get homePlansFailed => 'Could not load your schedule';
+
+  @override
+  String get calTypeMeeting => 'Meeting';
 }

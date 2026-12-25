@@ -170,12 +170,6 @@ abstract class AppLocalizations {
   /// **'Thank you for joining us'**
   String get homeWelcomeAfter;
 
-  /// No description provided for @homeDayEvents.
-  ///
-  /// In en, this message translates to:
-  /// **'4 events'**
-  String get homeDayEvents;
-
   /// No description provided for @homeCountDays.
   ///
   /// In en, this message translates to:
@@ -224,29 +218,11 @@ abstract class AppLocalizations {
   /// **'Until we meet again'**
   String get homeOverTitle;
 
-  /// No description provided for @homeRailSession3.
-  ///
-  /// In en, this message translates to:
-  /// **'Session 3'**
-  String get homeRailSession3;
-
-  /// No description provided for @homeRailSession4.
-  ///
-  /// In en, this message translates to:
-  /// **'Session 4'**
-  String get homeRailSession4;
-
   /// No description provided for @homeRailClosing.
   ///
   /// In en, this message translates to:
   /// **'Closing'**
   String get homeRailClosing;
-
-  /// No description provided for @homeRailHonoring.
-  ///
-  /// In en, this message translates to:
-  /// **'Awards'**
-  String get homeRailHonoring;
 
   /// No description provided for @homeGuestOfHonour.
   ///
@@ -266,12 +242,6 @@ abstract class AppLocalizations {
   /// **'Your Day'**
   String get homeYourDay;
 
-  /// No description provided for @homeDaySummary.
-  ///
-  /// In en, this message translates to:
-  /// **'4 events · 1 speech by you'**
-  String get homeDaySummary;
-
   /// No description provided for @homeAtYourService.
   ///
   /// In en, this message translates to:
@@ -290,12 +260,6 @@ abstract class AppLocalizations {
   /// **'Next Event'**
   String get homeNextEvent;
 
-  /// No description provided for @homeSeatInfo.
-  ///
-  /// In en, this message translates to:
-  /// **'Main Hall · Row 3 · Seat 12'**
-  String get homeSeatInfo;
-
   /// No description provided for @homeEntryTicket.
   ///
   /// In en, this message translates to:
@@ -313,12 +277,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your Speech'**
   String get homeRailYourTalk;
-
-  /// No description provided for @homeRailWorkshop.
-  ///
-  /// In en, this message translates to:
-  /// **'Workshop'**
-  String get homeRailWorkshop;
 
   /// No description provided for @homeRailBookFair.
   ///
@@ -1010,12 +968,6 @@ abstract class AppLocalizations {
   /// **'Invalid address. Start with http:// or https://'**
   String get serverInvalid;
 
-  /// No description provided for @programTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Program'**
-  String get programTitle;
-
   /// No description provided for @programAm.
   ///
   /// In en, this message translates to:
@@ -1045,12 +997,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'First Scientific Session'**
   String get programScientificSession1;
-
-  /// No description provided for @programIncludesYourTalk.
-  ///
-  /// In en, this message translates to:
-  /// **'Includes your talk · 11:20'**
-  String get programIncludesYourTalk;
 
   /// No description provided for @programLunchBreak.
   ///
@@ -1111,30 +1057,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Awards Ceremony'**
   String get programHonoringCeremony;
-
-  /// No description provided for @programDay1Name.
-  ///
-  /// In en, this message translates to:
-  /// **'Tuesday'**
-  String get programDay1Name;
-
-  /// No description provided for @programDay1Sub.
-  ///
-  /// In en, this message translates to:
-  /// **'Day 1 · January'**
-  String get programDay1Sub;
-
-  /// No description provided for @programDay2Name.
-  ///
-  /// In en, this message translates to:
-  /// **'Wednesday'**
-  String get programDay2Name;
-
-  /// No description provided for @programDay2Sub.
-  ///
-  /// In en, this message translates to:
-  /// **'Day 2 · January'**
-  String get programDay2Sub;
 
   /// No description provided for @programNow.
   ///
@@ -3661,6 +3583,366 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not load the notifications.'**
   String get notifLoadFailed;
+
+  /// No description provided for @calToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get calToday;
+
+  /// No description provided for @calMine.
+  ///
+  /// In en, this message translates to:
+  /// **'My schedule'**
+  String get calMine;
+
+  /// No description provided for @calPrevMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous month'**
+  String get calPrevMonth;
+
+  /// No description provided for @calNextMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Next month'**
+  String get calNextMonth;
+
+  /// No description provided for @calPrevWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous week'**
+  String get calPrevWeek;
+
+  /// No description provided for @calNextWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Next week'**
+  String get calNextWeek;
+
+  /// No description provided for @calNoneDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing of yours on this day'**
+  String get calNoneDay;
+
+  /// No description provided for @calNearest.
+  ///
+  /// In en, this message translates to:
+  /// **'Nearest: {day}'**
+  String calNearest(String day);
+
+  /// No description provided for @calNoProgram.
+  ///
+  /// In en, this message translates to:
+  /// **'The program is not out yet'**
+  String get calNoProgram;
+
+  /// No description provided for @calNoProgramText.
+  ///
+  /// In en, this message translates to:
+  /// **'Sessions and visits will show here once announced.'**
+  String get calNoProgramText;
+
+  /// No description provided for @calLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not update: {parts}'**
+  String calLoadFailed(String parts);
+
+  /// No description provided for @calUpdatedAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Last updated {time}'**
+  String calUpdatedAt(String time);
+
+  /// No description provided for @calSourceProgram.
+  ///
+  /// In en, this message translates to:
+  /// **'program'**
+  String get calSourceProgram;
+
+  /// No description provided for @calSourceTrip.
+  ///
+  /// In en, this message translates to:
+  /// **'trip'**
+  String get calSourceTrip;
+
+  /// No description provided for @calSourceStay.
+  ///
+  /// In en, this message translates to:
+  /// **'stay'**
+  String get calSourceStay;
+
+  /// No description provided for @calSourceCars.
+  ///
+  /// In en, this message translates to:
+  /// **'cars'**
+  String get calSourceCars;
+
+  /// No description provided for @calPlaceLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Place to be announced'**
+  String get calPlaceLater;
+
+  /// No description provided for @calLeaves.
+  ///
+  /// In en, this message translates to:
+  /// **'Leaves {time}'**
+  String calLeaves(String time);
+
+  /// No description provided for @calEndsNextDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Ends the next day'**
+  String get calEndsNextDay;
+
+  /// No description provided for @calConflict.
+  ///
+  /// In en, this message translates to:
+  /// **'Clash'**
+  String get calConflict;
+
+  /// No description provided for @calConflictWith.
+  ///
+  /// In en, this message translates to:
+  /// **'Clashes with: {titles}'**
+  String calConflictWith(String titles);
+
+  /// No description provided for @calNight.
+  ///
+  /// In en, this message translates to:
+  /// **'{hotel} · night {n} of {total}'**
+  String calNight(String hotel, String n, String total);
+
+  /// No description provided for @calTimes.
+  ///
+  /// In en, this message translates to:
+  /// **'All times are Cairo time'**
+  String get calTimes;
+
+  /// No description provided for @calEnded.
+  ///
+  /// In en, this message translates to:
+  /// **'Ended'**
+  String get calEnded;
+
+  /// No description provided for @calRoleChair.
+  ///
+  /// In en, this message translates to:
+  /// **'Chair'**
+  String get calRoleChair;
+
+  /// No description provided for @calRoleSpeaker.
+  ///
+  /// In en, this message translates to:
+  /// **'Speaker'**
+  String get calRoleSpeaker;
+
+  /// No description provided for @calRoleResearcher.
+  ///
+  /// In en, this message translates to:
+  /// **'Researcher'**
+  String get calRoleResearcher;
+
+  /// No description provided for @calRoleParticipant.
+  ///
+  /// In en, this message translates to:
+  /// **'Attending'**
+  String get calRoleParticipant;
+
+  /// No description provided for @calYourPart.
+  ///
+  /// In en, this message translates to:
+  /// **'Your part'**
+  String get calYourPart;
+
+  /// No description provided for @calAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'About'**
+  String get calAbout;
+
+  /// No description provided for @calSpeakers.
+  ///
+  /// In en, this message translates to:
+  /// **'Speakers'**
+  String get calSpeakers;
+
+  /// No description provided for @calEventTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Appointment'**
+  String get calEventTitle;
+
+  /// No description provided for @calGone.
+  ///
+  /// In en, this message translates to:
+  /// **'This appointment is no longer available'**
+  String get calGone;
+
+  /// No description provided for @calGoneText.
+  ///
+  /// In en, this message translates to:
+  /// **'It may have been cancelled or moved. The calendar has the latest.'**
+  String get calGoneText;
+
+  /// No description provided for @calBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Go back'**
+  String get calBack;
+
+  /// No description provided for @calEventFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load the appointment'**
+  String get calEventFailed;
+
+  /// No description provided for @calTypeOpening.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening session'**
+  String get calTypeOpening;
+
+  /// No description provided for @calTypeScientific.
+  ///
+  /// In en, this message translates to:
+  /// **'Scientific session'**
+  String get calTypeScientific;
+
+  /// No description provided for @calTypeWorkshop.
+  ///
+  /// In en, this message translates to:
+  /// **'Workshop'**
+  String get calTypeWorkshop;
+
+  /// No description provided for @calTypeClosing.
+  ///
+  /// In en, this message translates to:
+  /// **'Closing session'**
+  String get calTypeClosing;
+
+  /// No description provided for @calTypeVisit.
+  ///
+  /// In en, this message translates to:
+  /// **'Visit'**
+  String get calTypeVisit;
+
+  /// No description provided for @calTypeBookFair.
+  ///
+  /// In en, this message translates to:
+  /// **'Book fair seminar'**
+  String get calTypeBookFair;
+
+  /// No description provided for @calTypeFieldVisit.
+  ///
+  /// In en, this message translates to:
+  /// **'Field visit'**
+  String get calTypeFieldVisit;
+
+  /// No description provided for @calTypeEntertainment.
+  ///
+  /// In en, this message translates to:
+  /// **'Leisure visit'**
+  String get calTypeEntertainment;
+
+  /// No description provided for @calUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'Until {time}'**
+  String calUntil(String time);
+
+  /// No description provided for @calCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 appointment} other{{n} appointments}}'**
+  String calCount(int count, String n);
+
+  /// No description provided for @calCairoTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Cairo time'**
+  String get calCairoTime;
+
+  /// No description provided for @navProgramFull.
+  ///
+  /// In en, this message translates to:
+  /// **'Program'**
+  String get navProgramFull;
+
+  /// No description provided for @progLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load the program'**
+  String get progLoadFailed;
+
+  /// No description provided for @calPublicCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 event} other{{n} events}} on this day'**
+  String calPublicCount(int count, String n);
+
+  /// No description provided for @homeRailChair.
+  ///
+  /// In en, this message translates to:
+  /// **'You chair'**
+  String get homeRailChair;
+
+  /// No description provided for @homeRailTakeOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Take-off'**
+  String get homeRailTakeOff;
+
+  /// No description provided for @homeRailArrival.
+  ///
+  /// In en, this message translates to:
+  /// **'Arrival'**
+  String get homeRailArrival;
+
+  /// No description provided for @homeRailDeparture.
+  ///
+  /// In en, this message translates to:
+  /// **'Departure'**
+  String get homeRailDeparture;
+
+  /// No description provided for @homeRailHotelIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Check-in'**
+  String get homeRailHotelIn;
+
+  /// No description provided for @homeRailHotelOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Check-out'**
+  String get homeRailHotelOut;
+
+  /// No description provided for @homeRailCar.
+  ///
+  /// In en, this message translates to:
+  /// **'Car'**
+  String get homeRailCar;
+
+  /// No description provided for @homeNoPlans.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing on your schedule yet'**
+  String get homeNoPlans;
+
+  /// No description provided for @homePlansFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load your schedule'**
+  String get homePlansFailed;
+
+  /// No description provided for @calTypeMeeting.
+  ///
+  /// In en, this message translates to:
+  /// **'Meeting'**
+  String get calTypeMeeting;
 }
 
 class _AppLocalizationsDelegate

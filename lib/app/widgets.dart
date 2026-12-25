@@ -738,6 +738,7 @@ class VipTopBar extends StatelessWidget {
     this.title,
     this.trailing,
     this.accentBack = false,
+    this.showBack = true,
   });
 
   final String? title;
@@ -745,6 +746,9 @@ class VipTopBar extends StatelessWidget {
 
   /// Keeps the back chevron gold in light mode.
   final bool accentBack;
+
+  /// Off on the tabs of the shell.
+  final bool showBack;
 
   @override
   Widget build(BuildContext context) {
@@ -759,23 +763,24 @@ class VipTopBar extends StatelessWidget {
             const SizedBox(width: double.infinity),
             if (title != null)
               Text(title!, style: body(size: 14, weight: FontWeight.w800)),
-            PositionedDirectional(
-              // In glass mode the chevron sits in a 40 round glass button,
-              // centred where the bare 22 chevron was.
-              start: AppGlass.enabled ? 10 : 19,
-              child: PressScale(
-                onTap: () => Navigator.of(context).maybePop(),
-                child: AppGlass.enabled
-                    ? GlassSurface(
-                        borderRadius: BorderRadius.circular(20),
-                        child: SizedBox.square(
-                          dimension: 40,
-                          child: Center(child: BackIcon(accent: accentBack)),
-                        ),
-                      )
-                    : BackIcon(accent: accentBack),
+            if (showBack)
+              PositionedDirectional(
+                // In glass mode the chevron sits in a 40 round glass button,
+                // centred where the bare 22 chevron was.
+                start: AppGlass.enabled ? 10 : 19,
+                child: PressScale(
+                  onTap: () => Navigator.of(context).maybePop(),
+                  child: AppGlass.enabled
+                      ? GlassSurface(
+                          borderRadius: BorderRadius.circular(20),
+                          child: SizedBox.square(
+                            dimension: 40,
+                            child: Center(child: BackIcon(accent: accentBack)),
+                          ),
+                        )
+                      : BackIcon(accent: accentBack),
+                ),
               ),
-            ),
             if (trailing != null)
               PositionedDirectional(end: 16, child: trailing!),
           ],

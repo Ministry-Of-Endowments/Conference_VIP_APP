@@ -3,51 +3,60 @@ import '../api/session.dart';
 import '../api/travel.dart';
 import 'locale.dart';
 
+const _daysAr = [
+  'الاثنين',
+  'الثلاثاء',
+  'الأربعاء',
+  'الخميس',
+  'الجمعة',
+  'السبت',
+  'الأحد',
+];
+const _daysEn = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+const _monthsAr = [
+  'يناير',
+  'فبراير',
+  'مارس',
+  'أبريل',
+  'مايو',
+  'يونيو',
+  'يوليو',
+  'أغسطس',
+  'سبتمبر',
+  'أكتوبر',
+  'نوفمبر',
+  'ديسمبر',
+];
+const _monthsEn = [
+  'Jan',
+  'Feb',
+  'Mar',
+  'Apr',
+  'May',
+  'Jun',
+  'Jul',
+  'Aug',
+  'Sep',
+  'Oct',
+  'Nov',
+  'Dec',
+];
+
 /// For example «الثلاثاء ٢٦ يناير» or «Tue, 26 Jan».
-String formatDay(DateTime d) {
-  const daysAr = [
-    'الاثنين',
-    'الثلاثاء',
-    'الأربعاء',
-    'الخميس',
-    'الجمعة',
-    'السبت',
-    'الأحد',
-  ];
-  const daysEn = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-  const monthsAr = [
-    'يناير',
-    'فبراير',
-    'مارس',
-    'أبريل',
-    'مايو',
-    'يونيو',
-    'يوليو',
-    'أغسطس',
-    'سبتمبر',
-    'أكتوبر',
-    'نوفمبر',
-    'ديسمبر',
-  ];
-  const monthsEn = [
-    'Jan',
-    'Feb',
-    'Mar',
-    'Apr',
-    'May',
-    'Jun',
-    'Jul',
-    'Aug',
-    'Sep',
-    'Oct',
-    'Nov',
-    'Dec',
-  ];
-  return tr(
-    '${daysAr[d.weekday - 1]} ${localDigits(d.day)} ${monthsAr[d.month - 1]}',
-    '${daysEn[d.weekday - 1]}, ${d.day} ${monthsEn[d.month - 1]}',
-  );
-}
+String formatDay(DateTime d) => tr(
+  '${_daysAr[d.weekday - 1]} ${localDigits(d.day)} ${_monthsAr[d.month - 1]}',
+  '${_daysEn[d.weekday - 1]}, ${d.day} ${_monthsEn[d.month - 1]}',
+);
+
+/// For example «الثلاثاء» or "Tue".
+String formatWeekday(DateTime d) =>
+    tr(_daysAr[d.weekday - 1], _daysEn[d.weekday - 1]);
+
+/// For example «يناير ٢٠٢٧» or "Jan 2027".
+String formatMonth(DateTime d) => tr(
+  '${_monthsAr[d.month - 1]} ${localDigits(d.year)}',
+  '${_monthsEn[d.month - 1]} ${d.year}',
+);
 
 /// For example «٣:٣٠ م» or «3:30 PM».
 String formatTime(DayTime t) {
@@ -95,15 +104,26 @@ String formatDriverName(AssignedCar c) => _pick(c.driverNameAr, c.driverNameEn);
 
 String formatClock(DateTime d) => formatTime(DayTime(d.hour, d.minute));
 
-/// «٤ س ٥٠ د» or "4h 50m".
+/// «٤ س ٥٠ د» or "4h 50m"; from a day on, «٢ يوم ٣ س» or "2d 3h".
 String formatDuration(Duration d) {
-  final h = d.inHours;
+  final h = d.inHours % 24;
   final m = d.inMinutes % 60;
   return [
+    if (d.inDays > 0) formatDays(d.inDays),
     if (h > 0) tr('${localDigits(h)} س', '${h}h'),
-    if (m > 0 || h == 0) tr('${localDigits(m)} د', '${m}m'),
+    if (m > 0 || d.inMinutes == 0) tr('${localDigits(m)} د', '${m}m'),
   ].join(' ');
 }
+
+/// «٣ أيام» or "3d".
+String formatDays(int n) => tr(
+  '${localDigits(n)} ${switch (n % 100) {
+    >= 3 && <= 10 => 'أيام',
+    >= 11 => 'يومًا',
+    _ => 'يوم',
+  }}',
+  '${n}d',
+);
 
 /// The airport's name, or its code when there is no name.
 String formatAirport(Airport a) {

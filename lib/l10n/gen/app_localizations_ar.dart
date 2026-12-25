@@ -46,9 +46,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get homeWelcomeAfter => 'شكرًا لمشاركتكم';
 
   @override
-  String get homeDayEvents => '٤ فعاليات';
-
-  @override
   String homeCountDays(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -106,16 +103,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get homeOverTitle => 'إلى لقاء قريب';
 
   @override
-  String get homeRailSession3 => 'الثالثة';
-
-  @override
-  String get homeRailSession4 => 'الرابعة';
-
-  @override
   String get homeRailClosing => 'الختام';
-
-  @override
-  String get homeRailHonoring => 'التكريم';
 
   @override
   String get homeGuestOfHonour => 'ضيف شرف · VIP';
@@ -125,9 +113,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get homeYourDay => 'يومكم';
-
-  @override
-  String get homeDaySummary => '٤ فعاليات · كلمة واحدة لكم';
 
   @override
   String get homeAtYourService => 'في خدمتكم';
@@ -140,9 +125,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get homeNextEvent => 'الفعالية التالية';
 
   @override
-  String get homeSeatInfo => 'القاعة الرئيسية · الصف ٣ · مقعد ١٢';
-
-  @override
   String get homeEntryTicket => 'تذكرة الدخول';
 
   @override
@@ -150,9 +132,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get homeRailYourTalk => 'كلمتكم';
-
-  @override
-  String get homeRailWorkshop => 'ورشة عمل';
 
   @override
   String get homeRailBookFair => 'معرض الكتاب';
@@ -532,9 +511,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get serverInvalid => 'العنوان غير صالح. ابدؤوا بـ http:// أو https://';
 
   @override
-  String get programTitle => 'البرنامج';
-
-  @override
   String get programAm => 'ص';
 
   @override
@@ -548,9 +524,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get programScientificSession1 => 'الجلسة العلمية الأولى';
-
-  @override
-  String get programIncludesYourTalk => 'تتضمن كلمتكم · ١١:٢٠';
 
   @override
   String get programLunchBreak => 'استراحة الغداء';
@@ -581,18 +554,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get programHonoringCeremony => 'حفل التكريم';
-
-  @override
-  String get programDay1Name => 'الثلاثاء';
-
-  @override
-  String get programDay1Sub => 'اليوم الأول · يناير';
-
-  @override
-  String get programDay2Name => 'الأربعاء';
-
-  @override
-  String get programDay2Sub => 'اليوم الثاني · يناير';
 
   @override
   String get programNow => 'يجري الآن';
@@ -1983,4 +1944,219 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get notifLoadFailed => 'تعذّر تحميل الإشعارات.';
+
+  @override
+  String get calToday => 'اليوم';
+
+  @override
+  String get calMine => 'مواعيدي';
+
+  @override
+  String get calPrevMonth => 'الشهر السابق';
+
+  @override
+  String get calNextMonth => 'الشهر التالي';
+
+  @override
+  String get calPrevWeek => 'الأسبوع السابق';
+
+  @override
+  String get calNextWeek => 'الأسبوع التالي';
+
+  @override
+  String get calNoneDay => 'لا مواعيد خاصة بكم في هذا اليوم';
+
+  @override
+  String calNearest(String day) {
+    return 'أقرب موعد: $day';
+  }
+
+  @override
+  String get calNoProgram => 'لم يُعلن برنامج المؤتمر بعد';
+
+  @override
+  String get calNoProgramText => 'ستظهر الجلسات والزيارات هنا فور إعلانها.';
+
+  @override
+  String calLoadFailed(String parts) {
+    return 'تعذّر تحديث: $parts';
+  }
+
+  @override
+  String calUpdatedAt(String time) {
+    return 'آخر تحديث $time';
+  }
+
+  @override
+  String get calSourceProgram => 'البرنامج';
+
+  @override
+  String get calSourceTrip => 'الرحلة';
+
+  @override
+  String get calSourceStay => 'الإقامة';
+
+  @override
+  String get calSourceCars => 'السيارات';
+
+  @override
+  String get calPlaceLater => 'يُحدد المكان لاحقًا';
+
+  @override
+  String calLeaves(String time) {
+    return 'التحرك $time';
+  }
+
+  @override
+  String get calEndsNextDay => 'ينتهي في اليوم التالي';
+
+  @override
+  String get calConflict => 'تعارض';
+
+  @override
+  String calConflictWith(String titles) {
+    return 'يتعارض مع: $titles';
+  }
+
+  @override
+  String calNight(String hotel, String n, String total) {
+    return '$hotel · الليلة $n من $total';
+  }
+
+  @override
+  String get calTimes => 'كل المواعيد بتوقيت القاهرة';
+
+  @override
+  String get calEnded => 'انتهى';
+
+  @override
+  String get calRoleChair => 'رئيس الجلسة';
+
+  @override
+  String get calRoleSpeaker => 'متحدث';
+
+  @override
+  String get calRoleResearcher => 'باحث';
+
+  @override
+  String get calRoleParticipant => 'مشارك';
+
+  @override
+  String get calYourPart => 'مشاركتكم';
+
+  @override
+  String get calAbout => 'عن الفعالية';
+
+  @override
+  String get calSpeakers => 'المتحدثون';
+
+  @override
+  String get calEventTitle => 'تفاصيل الموعد';
+
+  @override
+  String get calGone => 'لم يعد هذا الموعد متاحًا';
+
+  @override
+  String get calGoneText =>
+      'ربما أُلغي أو نُقل. تجدون آخر المواعيد في التقويم.';
+
+  @override
+  String get calBack => 'رجوع';
+
+  @override
+  String get calEventFailed => 'تعذّر تحميل الموعد';
+
+  @override
+  String get calTypeOpening => 'جلسة افتتاحية';
+
+  @override
+  String get calTypeScientific => 'جلسة علمية';
+
+  @override
+  String get calTypeWorkshop => 'ورشة عمل';
+
+  @override
+  String get calTypeClosing => 'جلسة ختامية';
+
+  @override
+  String get calTypeVisit => 'زيارة';
+
+  @override
+  String get calTypeBookFair => 'ندوة بمعرض الكتاب';
+
+  @override
+  String get calTypeFieldVisit => 'زيارة ميدانية';
+
+  @override
+  String get calTypeEntertainment => 'زيارة ترفيهية';
+
+  @override
+  String calUntil(String time) {
+    return 'حتى $time';
+  }
+
+  @override
+  String calCount(int count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$n موعدًا',
+      few: '$n مواعيد',
+      two: 'موعدان',
+      one: 'موعد واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get calCairoTime => 'بتوقيت القاهرة';
+
+  @override
+  String get navProgramFull => 'برنامج المؤتمر';
+
+  @override
+  String get progLoadFailed => 'تعذّر تحميل البرنامج';
+
+  @override
+  String calPublicCount(int count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$n فعالية',
+      few: '$n فعاليات',
+      two: 'فعاليتان',
+      one: 'فعالية واحدة',
+    );
+    return '$_temp0 في هذا اليوم';
+  }
+
+  @override
+  String get homeRailChair => 'رئاسة جلسة';
+
+  @override
+  String get homeRailTakeOff => 'الإقلاع';
+
+  @override
+  String get homeRailArrival => 'الوصول';
+
+  @override
+  String get homeRailDeparture => 'المغادرة';
+
+  @override
+  String get homeRailHotelIn => 'دخول الفندق';
+
+  @override
+  String get homeRailHotelOut => 'مغادرة الفندق';
+
+  @override
+  String get homeRailCar => 'سيارة';
+
+  @override
+  String get homeNoPlans => 'لا توجد مواعيد لكم بعد';
+
+  @override
+  String get homePlansFailed => 'تعذّر تحميل مواعيدكم';
+
+  @override
+  String get calTypeMeeting => 'لقاء';
 }

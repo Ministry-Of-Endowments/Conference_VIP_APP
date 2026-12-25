@@ -788,7 +788,7 @@ class _BoardingPassState extends State<_BoardingPass>
                   l10n.tripArrival,
                   way.daysLater > 0
                       ? '${formatClock(way.last.arrives)} '
-                            '(+${localDigits(way.daysLater)})'
+                            '(+${formatDays(way.daysLater)})'
                       : formatClock(way.last.arrives),
                 ),
                 (l10n.tripPnr, widget.pnr.isEmpty ? '—' : widget.pnr),

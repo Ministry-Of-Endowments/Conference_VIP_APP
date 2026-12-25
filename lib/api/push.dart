@@ -10,6 +10,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../app/locale.dart';
 import 'api_client.dart';
 import 'notifications.dart';
+import 'program.dart';
 import 'session.dart';
 
 /// What [Push] needs from Firebase, so tests can stand in for it.
@@ -44,6 +45,9 @@ class Push {
 
   /// The same for a notification about the trip or the hotel.
   static final openedTopic = ValueNotifier<NoticeTopic?>(null);
+
+  /// The same for a notification about an event of the program.
+  static final openedEvent = ValueNotifier<ProgramRef?>(null);
 
   static final _received = StreamController<String>.broadcast();
 
@@ -97,6 +101,11 @@ class Push {
     final id = int.tryParse('${data['supportRequestId']}');
     if (id != null) {
       openedRequest.value = id;
+      return;
+    }
+    final event = ProgramRef.of('${data['entityName']}', data['entityId']);
+    if (event != null) {
+      openedEvent.value = event;
       return;
     }
     final topic = NoticeTopic.of('${data['type']}', '${data['entityName']}');
