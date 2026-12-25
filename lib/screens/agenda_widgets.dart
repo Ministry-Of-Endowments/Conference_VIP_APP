@@ -98,6 +98,7 @@ class _AgendaFailedState extends State<AgendaFailed> {
                 AgendaSource.trip => l.calSourceTrip,
                 AgendaSource.stay => l.calSourceStay,
                 AgendaSource.cars => l.calSourceCars,
+                AgendaSource.appointments => l.calSourceAppointments,
               },
         ].join(tr('، ', ', ')),
       ),
@@ -273,6 +274,9 @@ class _Entry extends StatelessWidget {
                     AgendaKind.flight => const MyTripScreen(),
                     AgendaKind.hotel => const StayScreen(),
                     AgendaKind.car => RequestDetailsScreen(request: item.car!),
+                    AgendaKind.appointment => AppointmentScreen(
+                      item.appointment!.id,
+                    ),
                   },
                   child: _card(context, running),
                 ),
@@ -289,7 +293,8 @@ class _Entry extends StatelessWidget {
     final event = item.event;
     final mine = event?.mine;
     final end = item.end;
-    final place = event != null && item.place.isEmpty
+    final place =
+        (event != null || item.appointment != null) && item.place.isEmpty
         ? l.calPlaceLater
         : item.place;
     final chips = [
@@ -310,6 +315,12 @@ class _Entry extends StatelessWidget {
           label: l.calLeaves(formatClock(d)),
           color: AgendaKind.visit.color.withValues(alpha: .14),
           textColor: AgendaKind.visit.color,
+        ),
+      if (item.appointment != null)
+        GoldChip(
+          label: l.calPrivate,
+          color: item.kind.color.withValues(alpha: .14),
+          textColor: item.kind.color,
         ),
       if (item.car case final r?) RequestStatusBadge(status: r.status),
       if (item.endsLater) GoldChip(label: l.calEndsNextDay),

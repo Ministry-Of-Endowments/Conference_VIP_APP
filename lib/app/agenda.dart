@@ -1,8 +1,8 @@
 import 'package:flutter/widgets.dart';
 
 import '../api/car_requests.dart';
+import '../api/guest_calendar.dart';
 import '../api/program.dart';
-import '../api/seating.dart';
 import '../api/session.dart';
 import '../api/stay.dart';
 import '../api/travel.dart';
@@ -13,7 +13,7 @@ import 'theme.dart';
 
 /// Where the calendar's appointments come from. Each loads by itself, so one
 /// that fails does not take the others with it.
-enum AgendaSource { program, trip, stay, cars }
+enum AgendaSource { program, trip, stay, cars, appointments }
 
 /// Loads everything the calendar shows and remembers what failed.
 class Agenda {
@@ -36,6 +36,7 @@ class Agenda {
     ProgramService.current,
     TravelService.current,
     StayService.current,
+    GuestCalendarService.current,
     cars,
     failed,
   ]);
@@ -46,6 +47,7 @@ class Agenda {
     AgendaSource.stay => StayService.current.value != null,
     // A VIP guest has a permanent car and sends no requests.
     AgendaSource.cars => Session.isVip || cars.value != null,
+    AgendaSource.appointments => GuestCalendarService.current.value != null,
   };
 
   /// Every source has answered or failed at least once.
@@ -90,6 +92,7 @@ class Agenda {
     AgendaSource.trip => TravelService.refresh(),
     AgendaSource.stay => StayService.refresh(),
     AgendaSource.cars => _loadCars(),
+    AgendaSource.appointments => GuestCalendarService.refresh(),
   };
 
   static Future<void> _loadCars() async {
@@ -109,7 +112,7 @@ class Agenda {
     ProgramService.clear();
     TravelService.clear();
     StayService.clear();
-    SeatingService.clear();
+    GuestCalendarService.clear();
   }
 
   /// All appointments as last loaded, in order.
@@ -118,6 +121,7 @@ class Agenda {
     travel: TravelService.current.value?.travel,
     stay: StayService.current.value?.stay,
     cars: Session.isVip ? const [] : cars.value ?? const [],
+    appointments: GuestCalendarService.current.value?.appointments ?? const [],
   );
 }
 
@@ -126,7 +130,8 @@ enum AgendaKind {
   visit,
   flight,
   hotel,
-  car;
+  car,
+  appointment;
 
   String get icon => switch (this) {
     session => 'cal',
@@ -134,6 +139,7 @@ enum AgendaKind {
     flight => 'plane',
     hotel => 'hotel',
     car => 'b_car',
+    appointment => 'b_user',
   };
 
   Color get color => switch (this) {
@@ -144,10 +150,13 @@ enum AgendaKind {
     hotel =>
       AppTheme.isLight ? const Color(0xFF7A4FA3) : const Color(0xFFC3A2E8),
     car => VipColors.success,
+    appointment =>
+      AppTheme.isLight ? const Color(0xFF0E7C86) : const Color(0xFF5CC8D0),
   };
 }
 
-/// What the guest chooses to see on the calendar. The hotel is only in [all].
+/// What the guest chooses to see on the calendar. The hotel and the
+/// appointments staff made are only in [all].
 enum AgendaFilter {
   all,
   transport,
@@ -157,7 +166,7 @@ enum AgendaFilter {
   bool shows(AgendaItem i) => switch (this) {
     all => true,
     transport => i.kind == AgendaKind.flight || i.kind == AgendaKind.car,
-    program => i.event != null && !i.event!.isPrivate,
+    program => i.event != null,
     mine => i.event?.mine != null,
   };
 }
@@ -176,6 +185,7 @@ class AgendaItem {
     this.personal = true,
     this.event,
     this.car,
+    this.appointment,
     this.from,
     this.to,
     this.conflicts = const [],
@@ -202,6 +212,7 @@ class AgendaItem {
 
   final ProgramEvent? event;
   final CarRequest? car;
+  final Appointment? appointment;
 
   /// The Cairo time it really takes up, to find what overlaps.
   final DateTime? from;
@@ -249,6 +260,7 @@ class AgendaItem {
     personal: personal,
     event: event,
     car: car,
+    appointment: appointment,
     from: from,
     to: to,
     conflicts: conflicts,
@@ -273,6 +285,7 @@ List<AgendaItem> agendaItems({
   GuestTravel? travel,
   HotelStay? stay,
   List<CarRequest> cars = const [],
+  List<Appointment> appointments = const [],
 }) {
   final items = [
     for (final e in program)
@@ -329,6 +342,18 @@ List<AgendaItem> agendaItems({
       if (r.status == CarRequestStatus.approved ||
           (r.status == CarRequestStatus.closed && r.car != null))
         _car(r),
+    for (final a in appointments)
+      AgendaItem(
+        id: 'appointment-${a.id}',
+        kind: AgendaKind.appointment,
+        title: a.title,
+        start: a.start,
+        end: a.end,
+        place: a.place,
+        appointment: a,
+        from: a.start,
+        to: a.end,
+      ),
   ];
   // Two public sessions side by side are a choice, not a clash: only what
   // concerns this guest counts. A car ride usually leads to one of them.

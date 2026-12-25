@@ -3932,12 +3932,6 @@ abstract class AppLocalizations {
   /// **'Could not load your schedule'**
   String get homePlansFailed;
 
-  /// No description provided for @calTypeMeeting.
-  ///
-  /// In en, this message translates to:
-  /// **'Meeting'**
-  String get calTypeMeeting;
-
   /// No description provided for @supRoleStay.
   ///
   /// In en, this message translates to:
@@ -4057,6 +4051,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Transit'**
   String get homeRailTransit;
+
+  /// No description provided for @calPrivate.
+  ///
+  /// In en, this message translates to:
+  /// **'Private appointment'**
+  String get calPrivate;
+
+  /// No description provided for @calSourceAppointments.
+  ///
+  /// In en, this message translates to:
+  /// **'private appointments'**
+  String get calSourceAppointments;
+
+  /// No description provided for @calStatusNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Your status now'**
+  String get calStatusNow;
+
+  /// No description provided for @calStatusAwaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Awaiting your arrival'**
+  String get calStatusAwaiting;
+
+  /// No description provided for @calStatusAirport.
+  ///
+  /// In en, this message translates to:
+  /// **'Arrived at the airport'**
+  String get calStatusAirport;
+
+  /// No description provided for @calStatusToHotel.
+  ///
+  /// In en, this message translates to:
+  /// **'On the way to the hotel'**
+  String get calStatusToHotel;
+
+  /// No description provided for @calStatusHotel.
+  ///
+  /// In en, this message translates to:
+  /// **'At the hotel'**
+  String get calStatusHotel;
+
+  /// No description provided for @calStatusHall.
+  ///
+  /// In en, this message translates to:
+  /// **'At the hall'**
+  String get calStatusHall;
+
+  /// No description provided for @calStatusVisit.
+  ///
+  /// In en, this message translates to:
+  /// **'On a visit'**
+  String get calStatusVisit;
+
+  /// No description provided for @calStatusErrand.
+  ///
+  /// In en, this message translates to:
+  /// **'Out on an errand'**
+  String get calStatusErrand;
+
+  /// No description provided for @calStatusCheckedOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Checked out of the hotel'**
+  String get calStatusCheckedOut;
+
+  /// No description provided for @calStatusLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Left Egypt'**
+  String get calStatusLeft;
+
+  /// No description provided for @calAboutAppointment.
+  ///
+  /// In en, this message translates to:
+  /// **'About'**
+  String get calAboutAppointment;
 }
 
 class _AppLocalizationsDelegate

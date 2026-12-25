@@ -15,7 +15,6 @@ enum ProgramType {
   bookFair('BookFairSeminar'),
   fieldVisit('FieldVisit'),
   entertainment('EntertainmentVisit'),
-  meeting('Meeting'),
   other('');
 
   const ProgramType(this.code);
@@ -89,7 +88,6 @@ class ProgramEvent {
     this.departure,
     this.people = const [],
     this.mine,
-    this.isPrivate = false,
   });
 
   /// Null when a part the calendar cannot do without is missing.
@@ -104,8 +102,6 @@ class ProgramEvent {
     if (id is! num || start == null || j['isPublished'] == false) return null;
     final parts = j['participations'];
     final part = mine[id.toInt()];
-    final private = j['isPrivate'] == true;
-    if (private && part == null) return null;
     return ProgramEvent(
       id: id.toInt(),
       type: ProgramType.of(j['eventTypeCode']),
@@ -119,7 +115,6 @@ class ProgramEvent {
       chair: _text(j['chairName']),
       departure: departure == null ? null : toCairo(departure),
       mine: part,
-      isPrivate: private,
       people: [
         if (parts is List)
           for (final p in parts.whereType<Map<String, dynamic>>())
@@ -156,10 +151,6 @@ class ProgramEvent {
 
   /// The guest's own part, or null when the guest has none.
   final ProgramPart? mine;
-
-  /// An appointment for its own guests: on their calendar, not on the
-  /// conference's program.
-  final bool isPrivate;
 }
 
 String _text(Object? v) => v is String ? v.trim() : '';
@@ -204,10 +195,6 @@ abstract class ProgramService {
 
   /// The published events by time, as last loaded; null before the first load.
   static final current = ValueNotifier<List<ProgramEvent>?>(null);
-
-  /// [current] without private appointments: the conference's program.
-  static List<ProgramEvent>? get public =>
-      current.value?.where((e) => !e.isPrivate).toList();
 
   static int _loads = 0;
 

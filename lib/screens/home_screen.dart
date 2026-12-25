@@ -482,7 +482,7 @@ Duration _motion(BuildContext context, int ms) =>
 
 /// The event on the main card, or null: see [_EventLines].
 ProgramEvent? _featured(DateTime t) =>
-    featuredEvent(ProgramService.public ?? const [], t);
+    featuredEvent(ProgramService.current.value ?? const [], t);
 
 /// The main card's words: chip, time, title and place. With no event it says
 /// why: the program is on its way, not out yet, could not load, or is over.
@@ -495,7 +495,7 @@ class _EventLines extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final events = ProgramService.public;
+    final events = ProgramService.current.value;
     final failed = Agenda.failed.value.contains(AgendaSource.program);
     final (chip, time, title, place) = switch (event) {
       final e? => (
@@ -653,7 +653,7 @@ class _Countdown extends StatelessWidget {
         builder: (context, t) {
           final event = _featured(t);
           final running = event != null && isRunning(event, t);
-          final over = ProgramService.public?.isNotEmpty ?? false;
+          final over = ProgramService.current.value?.isNotEmpty ?? false;
           // With no program yet, to the first day of the conference.
           final to = event?.start ?? (over ? t : conferenceStart);
           final count = to.isAfter(t)
@@ -1024,6 +1024,7 @@ String _railLabel(AppLocalizations l, AgendaItem i) {
     'hotel-in' => l.homeRailHotelIn,
     'hotel-out' => l.homeRailHotelOut,
     final id when id.contains('-stop-') => l.homeRailTransit,
+    _ when i.appointment != null => l.calPrivate,
     _ => l.homeRailCar,
   };
 }

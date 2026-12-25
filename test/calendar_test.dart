@@ -8,9 +8,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:vip_app/api/api_client.dart';
 import 'package:vip_app/api/api_config.dart';
 import 'package:vip_app/api/car_requests.dart';
+import 'package:vip_app/api/guest_calendar.dart';
 import 'package:vip_app/api/notifications.dart';
 import 'package:vip_app/api/program.dart';
-import 'package:vip_app/api/seating.dart';
 import 'package:vip_app/api/push.dart';
 import 'package:vip_app/api/session.dart';
 import 'package:vip_app/api/stay.dart';
@@ -32,7 +32,6 @@ ProgramEvent event(
   String venue = 'القاعة الرئيسية',
   DateTime? departure,
   ProgramPart? mine,
-  bool isPrivate = false,
   List<ProgramPart> people = const [],
 }) => ProgramEvent(
   id: id,
@@ -43,7 +42,6 @@ ProgramEvent event(
   venue: venue,
   departure: departure,
   mine: mine,
-  isPrivate: isPrivate,
   people: people,
 );
 
@@ -145,14 +143,24 @@ class FakeProgram implements ProgramService {
   }
 }
 
-class FakeSeating implements SeatingService {
-  List<MySeat> seats = [];
+class FakeCalendar implements GuestCalendarService {
+  GuestCalendar calendar = const GuestCalendar();
   bool fails = false;
 
   @override
-  Future<List<MySeat>> load() async =>
-      fails ? throw ApiException('x', statusCode: 500) : seats;
+  Future<GuestCalendar> load() async =>
+      fails ? throw ApiException('x', statusCode: 500) : calendar;
 }
+
+Appointment meeting({String place = 'فندق الماسة', String about = ''}) =>
+    Appointment(
+      id: 9,
+      title: 'لقاء مع رئيس اللجنة',
+      start: at(25, 18),
+      end: at(25, 18, 30),
+      place: place,
+      description: about,
+    );
 
 class FakeTravel implements TravelService {
   GuestTravel? travel;
@@ -195,7 +203,7 @@ void main() {
   late FakeTravel travel;
   late FakeStay hotel;
   late FakeCars cars;
-  late FakeSeating seating;
+  late FakeCalendar own;
 
   setUpAll(() async {
     TestWidgetsFlutterBinding.ensureInitialized();
@@ -217,7 +225,7 @@ void main() {
     TravelService.instance = travel = FakeTravel();
     StayService.instance = hotel = FakeStay();
     CarRequestService.instance = cars = FakeCars();
-    SeatingService.instance = seating = FakeSeating();
+    GuestCalendarService.instance = own = FakeCalendar();
   });
 
   tearDown(() {
@@ -226,7 +234,7 @@ void main() {
     TravelService.instance = ApiTravelService();
     StayService.instance = ApiStayService();
     CarRequestService.instance = ApiCarRequestService();
-    SeatingService.instance = ApiSeatingService();
+    GuestCalendarService.instance = ApiGuestCalendarService();
     AppLocale.notifier.value = AppLocale.ar;
     Session.clear();
     Push.openedEvent.value = null;
@@ -234,6 +242,45 @@ void main() {
 
   group('API', () {
     late HttpServer server;
+    final asked = <String>[];
+    int? calendarFails;
+    Map<String, dynamic> calendar(String day) => {
+      'selectedDate': day,
+      'participationDays': ['2027-01-25', '2027-01-26', '2027-01-27'],
+      'context': {
+        'operationalStatus': {
+          'statusCode': 'EnRouteToHotel',
+          'statusName': 'في الطريق إلى الفندق',
+        },
+      },
+      'events': [
+        // Past midnight: the server has it on both days.
+        if (day != '2027-01-27')
+          {
+            'eventId': 'appointment:9:general',
+            'category': 'appointment',
+            'sourceRecordId': '9',
+            'title': ' عشاء ',
+            'start': '2027-01-25T23:00:00.0000000+02:00',
+            'end': '2027-01-26T00:30:00.0000000+02:00',
+            'location': null,
+            'details': {'guestIds': '1'},
+          },
+        if (day == '2027-01-27')
+          {
+            'eventId': 'program:8:event',
+            'category': 'program',
+            'sourceRecordId': '8',
+            'title': 'الختام',
+            'start': '2027-01-27T15:00:00+02:00',
+            'details': {
+              'programEventId': '8',
+              'seatRow': '3',
+              'seatNumber': '12',
+            },
+          },
+      ],
+    };
     Map<String, dynamic> part(int id, int guest, String role) => {
       'id': id,
       'programEventId': 5,
@@ -244,10 +291,21 @@ void main() {
     };
 
     setUp(() async {
+      asked.clear();
+      calendarFails = null;
       HttpOverrides.global = null;
       server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
       server.listen((r) async {
+        final day = r.uri.queryParameters['date'];
+        final own = r.uri.path == '/api/calendar/me';
+        if (own) asked.add(day ?? '');
+        // Only a later day fails when it is a server error.
+        final code = own && (day != null || calendarFails != 500)
+            ? calendarFails
+            : null;
         final data = switch (r.uri.path) {
+          _ when code != null => null,
+          '/api/calendar/me' => calendar(day ?? '2027-01-25'),
           '/api/program/events' => [
             {
               'id': 5,
@@ -280,7 +338,7 @@ void main() {
           _ => null,
         };
         r.response
-          ..statusCode = data == null ? 404 : 200
+          ..statusCode = code ?? (data == null ? 404 : 200)
           ..headers.contentType = ContentType.json
           ..write(
             jsonEncode({
@@ -315,6 +373,40 @@ void main() {
       expect(e.mine!.paper, 'بحث 1');
       // Not the guest again, nor who only attends.
       expect(e.people.map((p) => p.name), ['ضيف 2']);
+    });
+
+    test('reads the guest\'s own calendar, every day of it once', () async {
+      GuestCalendarService.instance = ApiGuestCalendarService();
+      await GuestCalendarService.refresh();
+      final c = GuestCalendarService.current.value!;
+      expect(asked, unorderedEquals(['', '2027-01-26', '2027-01-27']));
+      final a = c.appointments.single;
+      expect((a.id, a.title, a.place), (9, 'عشاء', ''));
+      expect((a.start, a.end), (at(25, 23), at(26, 0, 30)));
+      expect((c.seats[8]?.row, c.seats[8]?.seat), ('3', '12'));
+      expect(c.status?.code, 'EnRouteToHotel');
+    });
+
+    test(
+      'a server without it, or a guest without one, is not a failure',
+      () async {
+        GuestCalendarService.instance = ApiGuestCalendarService();
+        for (final code in [404, 403]) {
+          calendarFails = code;
+          GuestCalendarService.clear();
+          await GuestCalendarService.refresh();
+          expect(GuestCalendarService.current.value?.appointments, isEmpty);
+        }
+      },
+    );
+
+    test('a day that fails keeps what it had, and says so', () async {
+      GuestCalendarService.instance = ApiGuestCalendarService();
+      await Agenda.refresh(const {AgendaSource.appointments});
+      calendarFails = 500;
+      await Agenda.refresh(const {AgendaSource.appointments});
+      expect(Agenda.failed.value, {AgendaSource.appointments});
+      expect(GuestCalendarService.current.value?.appointments, hasLength(1));
     });
   });
 
@@ -448,11 +540,11 @@ void main() {
         program: [
           event(1, at(26, 9), at(26, 10)),
           event(2, at(26, 11), at(26, 12), mine: speaker),
-          event(3, at(26, 13), at(26, 14), mine: speaker, isPrivate: true),
         ],
         travel: GuestTravel(arrival: withStop),
         stay: stay(25, 28),
         cars: [car(1, CarRequestStatus.approved)],
+        appointments: [meeting()],
       );
       List<String> ids(AgendaFilter f) => [
         for (final i in items.where(f.shows)) i.id,
@@ -465,13 +557,15 @@ void main() {
         'car-1',
       ]);
       expect(ids(AgendaFilter.program), ['event-1', 'event-2']);
-      expect(ids(AgendaFilter.mine), ['event-2', 'event-3']);
+      expect(ids(AgendaFilter.mine), ['event-2']);
     });
 
     test('a seat without its event is not guessed', () {
-      const json = {'seatingMapId': 4, 'rowLabel': '3', 'seatNumber': '12'};
-      expect(MySeat.fromJson(json), isNull);
-      final s = MySeat.fromJson({...json, 'programEventId': 5});
+      const d = {'seatRow': '3', 'seatNumber': '12'};
+      expect(MySeat.fromJson({'details': d}), isNull);
+      final s = MySeat.fromJson({
+        'details': {...d, 'programEventId': '5'},
+      });
       expect((s?.eventId, s?.row, s?.seat), (5, '3', '12'));
     });
 
@@ -703,23 +797,27 @@ void main() {
 
     testWidgets('shows the seat of that event only', (tester) async {
       program.events = [event(1, at(26, 9), at(26, 11))];
-      seating.seats = const [MySeat(eventId: 2, row: '9', seat: '9')];
+      own.calendar = const GuestCalendar(
+        seats: {2: MySeat(eventId: 2, row: '9', seat: '9')},
+      );
       final l = await pump(
         tester,
         ProgramEventScreen(const ProgramRef(1), now: () => now),
       );
       expect(find.text(l.calYourSeat), findsNothing);
-      seating.seats = const [MySeat(eventId: 1, row: '3', seat: '12')];
-      await SeatingService.refresh();
+      own.calendar = const GuestCalendar(
+        seats: {1: MySeat(eventId: 1, row: '3', seat: '12')},
+      );
+      await Agenda.refresh();
       await settle(tester);
       expect(find.text('الصف ٣ · مقعد ١٢'), findsOneWidget);
       // A seat that cannot load does not take the event with it.
-      seating.fails = true;
-      await SeatingService.refresh();
+      own.fails = true;
+      await Agenda.refresh();
       await settle(tester);
       expect(find.text('جلسة 1'), findsOneWidget);
       Agenda.clear();
-      expect(SeatingService.current.value, isNull);
+      expect(GuestCalendarService.current.value, isNull);
       await leave(tester);
     });
 
@@ -791,41 +889,54 @@ void main() {
       await leave(tester);
     });
 
-    testWidgets('a private appointment is not on the program', (tester) async {
-      program.events = [
-        event(
-          1,
-          at(25, 18),
-          at(25, 18, 30),
-          type: ProgramType.meeting,
-          mine: speaker,
-          isPrivate: true,
-        ),
-        event(2, at(26, 9), at(26, 11)),
-      ];
+    testWidgets('a private appointment is on the calendar only, and opens', (
+      tester,
+    ) async {
+      program.events = [event(2, at(26, 9), at(26, 11))];
+      own.calendar = GuestCalendar(
+        appointments: [meeting(about: 'يرجى الحضور قبل الموعد')],
+      );
       final l = await pump(tester, ProgramScreen(now: () => now));
-      expect(find.text('جلسة 1'), findsOneWidget);
+      expect(find.text('لقاء مع رئيس اللجنة'), findsOneWidget);
+      expect(find.text(l.calPrivate), findsOneWidget);
+      await tester.tap(find.text('لقاء مع رئيس اللجنة'));
+      await settle(tester);
+      expect(find.text('٦:٠٠ م – ٦:٣٠ م'), findsOneWidget);
+      expect(find.text('يرجى الحضور قبل الموعد'), findsOneWidget);
+      // Staff take it off while it is open.
+      own.calendar = const GuestCalendar();
+      await Agenda.refresh();
+      await settle(tester);
+      expect(find.text(l.calGone), findsOneWidget);
+      await tester.tap(find.text(l.calBack));
+      await settle(tester);
+
       await tester.tap(find.text(l.navProgramFull));
       await settle(tester);
-      expect(find.text('جلسة 1'), findsNothing);
       expect(find.byKey(const ValueKey('tab-2027-1-25')), findsNothing);
       expect(find.text('جلسة 2'), findsOneWidget);
       await leave(tester);
     });
 
-    test('someone else\'s private appointment never shows', () {
-      final json = {
-        'id': 5,
-        'title': 'لقاء',
-        'startsAt': '2027-01-25T16:00:00Z',
-        'eventTypeCode': 'Meeting',
-        'isPrivate': true,
-      };
-      expect(ProgramEvent.fromJson(json), isNull);
-      final mine = ProgramEvent.fromJson(json, {5: speaker});
-      expect(mine?.isPrivate, isTrue);
-      expect(mine?.type, ProgramType.meeting);
-      expect(ProgramEvent.fromJson({...json}..remove('isPrivate')), isNotNull);
+    testWidgets('says where the guest is, in words for the guest', (
+      tester,
+    ) async {
+      final l = await pump(tester, ProgramScreen(now: () => now));
+      final status = find.byKey(const ValueKey('context-status'));
+      expect(status, findsNothing);
+      own.calendar = const GuestCalendar(
+        status: GuestStatus(code: 'CheckedIn', name: 'تم التسكين'),
+      );
+      await Agenda.refresh();
+      await settle(tester);
+      expect(find.text(l.calStatusHotel), findsOneWidget);
+      own.calendar = const GuestCalendar(
+        status: GuestStatus(code: 'Later', name: 'حالة جديدة'),
+      );
+      await Agenda.refresh();
+      await settle(tester);
+      expect(find.text('حالة جديدة'), findsOneWidget);
+      await leave(tester);
     });
 
     testWidgets('counts the nights between check-in and check-out', (
@@ -983,7 +1094,11 @@ void main() {
       travel.officers = const [
         ReceptionOfficer(id: 1, name: 'اسم طويل جدًا لمسؤول الاستقبال'),
       ];
-      seating.seats = const [MySeat(eventId: 1, row: '3', seat: '12')];
+      own.calendar = GuestCalendar(
+        appointments: [meeting(place: 'مكان طويل الاسم جدًا ' * 4, about: 'x')],
+        seats: const {1: MySeat(eventId: 1, row: '3', seat: '12')},
+        status: GuestStatus(code: 'New', name: 'حالة طويلة جدًا ' * 6),
+      );
       now = at(26, 10, 30);
       for (final locale in [AppLocale.ar, AppLocale.en]) {
         for (final page in [
@@ -994,6 +1109,7 @@ void main() {
             const ProgramRef(1),
             now: () => now,
           ),
+          AppointmentScreen(key: ValueKey(locale), 9, now: () => now),
         ]) {
           await pump(tester, page, locale: locale, width: 330);
           expect(tester.takeException(), isNull, reason: '$locale $page');

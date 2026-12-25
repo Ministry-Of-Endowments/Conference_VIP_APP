@@ -2,8 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../api/guest_calendar.dart';
 import '../api/program.dart';
-import '../api/seating.dart';
 import '../app/agenda.dart';
 import '../app/cairo_time.dart';
 import '../app/formats.dart';
@@ -17,9 +17,8 @@ import 'program_widgets.dart';
 import 'support_widgets.dart';
 
 /// One event of the program: when, where, the guest's own part and who
-/// speaks. It opens from the calendar or from a notification, loads the
-/// program again, and says so when the event is no longer on it.
-class ProgramEventScreen extends StatefulWidget {
+/// speaks. It opens from the calendar or from a notification.
+class ProgramEventScreen extends StatelessWidget {
   const ProgramEventScreen(this.event, {super.key, this.now = cairoNow});
 
   final ProgramRef event;
@@ -28,33 +27,148 @@ class ProgramEventScreen extends StatefulWidget {
   final DateTime Function() now;
 
   @override
-  State<ProgramEventScreen> createState() => _ProgramEventScreenState();
+  Widget build(BuildContext context) => _DetailsPage(
+    source: AgendaSource.program,
+    now: now,
+    find: () {
+      final events = ProgramService.current.value;
+      final e = events == null ? null : event.find(events);
+      return e == null
+          ? null
+          : Agenda.items().firstWhere((i) => i.event?.id == e.id);
+    },
+    parts: _parts,
+  );
+
+  static List<Widget> _parts(
+    AppLocalizations l,
+    AgendaItem item,
+    DateTime now,
+  ) {
+    final e = item.event!;
+    final mine = e.mine;
+    final people = [
+      // The chair may be only a name, not a guest.
+      if (e.chair.isNotEmpty &&
+          !e.people.any((p) => p.role == ProgramRole.chair))
+        ProgramPart(id: -1, role: ProgramRole.chair, name: e.chair),
+      ...e.people,
+    ];
+    return [
+      _Hero(
+        item: item,
+        now: now,
+        type: typeLabel(l, e),
+        departure: e.departure,
+        seat: GuestCalendarService.current.value?.seats[e.id],
+      ),
+      ?_clash(l, item),
+      if (mine != null)
+        _Banner(
+          icon: 'b_user',
+          color: VipColors.orange,
+          title: '${l.calYourPart} · ${roleLabel(l, mine.role)}',
+          text: mine.paper,
+        ),
+      ?_about(l.calAbout, e.description),
+      if (people.isNotEmpty)
+        _Section(
+          title: l.calSpeakers,
+          child: Column(
+            children: [
+              for (final (i, p) in people.indexed) ...[
+                if (i > 0) const SizedBox(height: 14),
+                _Person(p),
+              ],
+            ],
+          ),
+        ),
+    ];
+  }
 }
 
-class _ProgramEventScreenState extends State<ProgramEventScreen> {
-  static final _changes = Listenable.merge([
-    Agenda.changes,
-    SeatingService.current,
-  ]);
+/// An appointment staff made for this guest.
+class AppointmentScreen extends StatelessWidget {
+  const AppointmentScreen(this.id, {super.key, this.now = cairoNow});
 
-  bool _loading = false;
+  final int id;
+  final DateTime Function() now;
+
+  @override
+  Widget build(BuildContext context) => _DetailsPage(
+    source: AgendaSource.appointments,
+    now: now,
+    find: () =>
+        Agenda.items().where((i) => i.appointment?.id == id).firstOrNull,
+    parts: (l, item, now) => [
+      _Hero(item: item, now: now, type: l.calPrivate),
+      ?_clash(l, item),
+      ?_about(l.calAboutAppointment, item.appointment!.description),
+    ],
+  );
+}
+
+Widget? _clash(AppLocalizations l, AgendaItem item) => item.conflicts.isEmpty
+    ? null
+    : _Banner(
+        icon: 'alert',
+        color: VipColors.danger,
+        title: l.calConflictWith(item.conflicts.join(tr('، ', ', '))),
+      );
+
+Widget? _about(String title, String text) => text.isEmpty
+    ? null
+    : _Section(
+        title: title,
+        child: ServerText(
+          text,
+          style: body(size: 13, color: VipColors.textSecondary, height: 1.8),
+        ),
+      );
+
+/// Loads its [source] again as it opens, and says so when the item is no
+/// longer there.
+class _DetailsPage extends StatefulWidget {
+  const _DetailsPage({
+    required this.source,
+    required this.now,
+    required this.find,
+    required this.parts,
+  });
+
+  final AgendaSource source;
+  final DateTime Function() now;
+  final AgendaItem? Function() find;
+  final List<Widget> Function(AppLocalizations, AgendaItem, DateTime) parts;
+
+  @override
+  State<_DetailsPage> createState() => _DetailsPageState();
+}
+
+class _DetailsPageState extends State<_DetailsPage> {
+  bool _loading = true;
 
   @override
   void initState() {
     super.initState();
-    _loading = true;
+    // The seat comes with the appointments, and the item does not wait for it.
+    if (!Agenda.isLoaded(AgendaSource.appointments)) _loadSeat();
     _refresh();
+  }
+
+  void _loadSeat() {
+    if (widget.source == AgendaSource.appointments) return;
+    unawaited(Agenda.refresh(const {AgendaSource.appointments}));
   }
 
   Future<void> _load() {
     setState(() => _loading = true);
+    _loadSeat();
     return _refresh();
   }
 
   Future<void> _refresh() async {
-    // The seat comes when it comes; the event does not wait for it.
-    unawaited(SeatingService.refresh());
-    await Agenda.refresh(const {AgendaSource.program});
+    await Agenda.refresh({widget.source});
     if (mounted) setState(() => _loading = false);
   }
 
@@ -72,7 +186,7 @@ class _ProgramEventScreenState extends State<ProgramEventScreen> {
                 color: VipColors.gold,
                 onRefresh: _load,
                 child: ListenableBuilder(
-                  listenable: _changes,
+                  listenable: Agenda.changes,
                   builder: (context, _) => LiveClock(
                     now: widget.now,
                     select: LiveClock.byMinute,
@@ -97,9 +211,26 @@ class _ProgramEventScreenState extends State<ProgramEventScreen> {
   }
 
   List<Widget> _content(AppLocalizations l, DateTime now) {
-    final events = ProgramService.current.value;
-    final event = events == null ? null : widget.event.find(events);
-    if (event != null) return _event(l, event, now);
+    final item = widget.find();
+    if (item != null) {
+      final parts = [
+        ...widget.parts(l, item, now),
+        if (!item.isPast(now))
+          GoldButton(
+            label: Persona.isVip ? l.homeMyCar : l.homeRequestCar,
+            onTap: () => Navigator.of(context).push(vipRoute(carEntryScreen())),
+          ),
+      ];
+      return [
+        for (final (i, part) in parts.indexed) ...[
+          if (i > 0) const SizedBox(height: 14),
+          FadeSlideIn(
+            delay: Duration(milliseconds: 60 * i),
+            child: part,
+          ),
+        ],
+      ];
+    }
     // An old copy may not have it yet: only a fresh one can say it is gone.
     if (_loading) {
       return const [
@@ -112,7 +243,7 @@ class _ProgramEventScreenState extends State<ProgramEventScreen> {
       ];
     }
     return [
-      if (Agenda.failed.value.contains(AgendaSource.program))
+      if (Agenda.failed.value.contains(widget.source))
         EmptyState(
           icon: 'cal',
           title: l.calEventFailed,
@@ -129,86 +260,32 @@ class _ProgramEventScreenState extends State<ProgramEventScreen> {
         ),
     ];
   }
-
-  List<Widget> _event(AppLocalizations l, ProgramEvent e, DateTime now) {
-    final item = Agenda.items().firstWhere((i) => i.event?.id == e.id);
-    final past = item.isPast(now);
-    final mine = e.mine;
-    final people = [
-      // The chair may be only a name, not a guest.
-      if (e.chair.isNotEmpty &&
-          !e.people.any((p) => p.role == ProgramRole.chair))
-        ProgramPart(id: -1, role: ProgramRole.chair, name: e.chair),
-      ...e.people,
-    ];
-    final parts = [
-      _Hero(event: e, item: item, now: now),
-      if (item.conflicts.isNotEmpty)
-        _Banner(
-          icon: 'alert',
-          color: VipColors.danger,
-          title: l.calConflictWith(item.conflicts.join(tr('، ', ', '))),
-        ),
-      if (mine != null)
-        _Banner(
-          icon: 'b_user',
-          color: VipColors.orange,
-          title: '${l.calYourPart} · ${roleLabel(l, mine.role)}',
-          text: mine.paper,
-        ),
-      if (e.description.isNotEmpty)
-        _Section(
-          title: l.calAbout,
-          child: ServerText(
-            e.description,
-            style: body(size: 13, color: VipColors.textSecondary, height: 1.8),
-          ),
-        ),
-      if (people.isNotEmpty)
-        _Section(
-          title: l.calSpeakers,
-          child: Column(
-            children: [
-              for (final (i, p) in people.indexed) ...[
-                if (i > 0) const SizedBox(height: 14),
-                _Person(p),
-              ],
-            ],
-          ),
-        ),
-      if (!past)
-        GoldButton(
-          label: Persona.isVip ? l.homeMyCar : l.homeRequestCar,
-          onTap: () => Navigator.of(context).push(vipRoute(carEntryScreen())),
-        ),
-    ];
-    return [
-      for (final (i, part) in parts.indexed) ...[
-        if (i > 0) const SizedBox(height: 14),
-        FadeSlideIn(
-          delay: Duration(milliseconds: 60 * i),
-          child: part,
-        ),
-      ],
-    ];
-  }
 }
 
 class _Hero extends StatelessWidget {
-  const _Hero({required this.event, required this.item, required this.now});
+  const _Hero({
+    required this.item,
+    required this.now,
+    required this.type,
+    this.departure,
+    this.seat,
+  });
 
-  final ProgramEvent event;
   final AgendaItem item;
   final DateTime now;
+  final String type;
+  final DateTime? departure;
+  final MySeat? seat;
 
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
     final color = item.kind.color;
-    final type = typeLabel(l, event);
-    final times = event.end.isAfter(event.start)
-        ? '${formatClock(event.start)} – ${formatClock(event.end)}'
-        : formatClock(event.start);
+    final start = item.start;
+    final end = item.end;
+    final times = end != null && end.isAfter(start)
+        ? '${formatClock(start)} – ${formatClock(end)}'
+        : formatClock(start);
     return VipCard(
       padding: const EdgeInsets.all(18),
       child: Column(
@@ -242,12 +319,12 @@ class _Hero extends StatelessWidget {
           SizedBox(
             width: double.infinity,
             child: ServerText(
-              event.title,
+              item.title,
               style: display(size: 24, height: 1.4),
             ),
           ),
           const SizedBox(height: 18),
-          if (event.departure case final d?) ...[
+          if (departure case final d?) ...[
             Container(
               width: double.infinity,
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
@@ -278,7 +355,7 @@ class _Hero extends StatelessWidget {
             ),
             const SizedBox(height: 14),
           ],
-          _Line(icon: 'cal', title: formatDay(event.start)),
+          _Line(icon: 'cal', title: formatDay(start)),
           const SizedBox(height: 12),
           _Line(
             icon: 'b_clock',
@@ -288,10 +365,10 @@ class _Hero extends StatelessWidget {
           const SizedBox(height: 12),
           _Line(
             icon: 'pin_gold',
-            title: event.venue.isEmpty ? l.calPlaceLater : event.venue,
-            muted: event.venue.isEmpty,
+            title: item.place.isEmpty ? l.calPlaceLater : item.place,
+            muted: item.place.isEmpty,
           ),
-          if (SeatingService.of(event.id) case final s?) ...[
+          if (seat case final s?) ...[
             const SizedBox(height: 12),
             _Line(
               icon: 'b_star',

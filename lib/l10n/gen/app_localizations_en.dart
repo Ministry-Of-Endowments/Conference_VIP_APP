@@ -2172,9 +2172,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homePlansFailed => 'Could not load your schedule';
 
   @override
-  String get calTypeMeeting => 'Meeting';
-
-  @override
   String get supRoleStay => 'Accommodation officer';
 
   @override
@@ -2237,4 +2234,43 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homeRailTransit => 'Transit';
+
+  @override
+  String get calPrivate => 'Private appointment';
+
+  @override
+  String get calSourceAppointments => 'private appointments';
+
+  @override
+  String get calStatusNow => 'Your status now';
+
+  @override
+  String get calStatusAwaiting => 'Awaiting your arrival';
+
+  @override
+  String get calStatusAirport => 'Arrived at the airport';
+
+  @override
+  String get calStatusToHotel => 'On the way to the hotel';
+
+  @override
+  String get calStatusHotel => 'At the hotel';
+
+  @override
+  String get calStatusHall => 'At the hall';
+
+  @override
+  String get calStatusVisit => 'On a visit';
+
+  @override
+  String get calStatusErrand => 'Out on an errand';
+
+  @override
+  String get calStatusCheckedOut => 'Checked out of the hotel';
+
+  @override
+  String get calStatusLeft => 'Left Egypt';
+
+  @override
+  String get calAboutAppointment => 'About';
 }

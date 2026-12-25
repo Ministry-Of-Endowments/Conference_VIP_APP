@@ -42,6 +42,7 @@ class ProfileRefresh extends StatelessWidget {
         AgendaSource.program,
         AgendaSource.trip,
         AgendaSource.stay,
+        AgendaSource.appointments,
       });
       try {
         await ApiClient.reloadProfile();

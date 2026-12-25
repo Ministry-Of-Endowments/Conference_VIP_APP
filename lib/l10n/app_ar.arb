@@ -639,7 +639,6 @@
   "homeRailCar": "سيارة",
   "homeNoPlans": "لا توجد مواعيد لكم بعد",
   "homePlansFailed": "تعذّر تحميل مواعيدكم",
-  "calTypeMeeting": "لقاء",
   "supRoleStay": "مسئول الإقامة",
   "supRoleReception": "مسئول الاستقبال",
   "supRoleCars": "مسئول السيارات",
@@ -659,5 +658,18 @@
   "calSeat": "مقعد {seat}",
   "calRowSeat": "الصف {row} · مقعد {seat}",
   "calYourSeat": "مقعدكم",
-  "homeRailTransit": "ترانزيت"
+  "homeRailTransit": "ترانزيت",
+  "calPrivate": "موعد خاص",
+  "calSourceAppointments": "المواعيد الخاصة",
+  "calStatusNow": "حالتكم الآن",
+  "calStatusAwaiting": "في انتظار وصولكم",
+  "calStatusAirport": "وصلتم المطار",
+  "calStatusToHotel": "في الطريق إلى الفندق",
+  "calStatusHotel": "في الفندق",
+  "calStatusHall": "في القاعة",
+  "calStatusVisit": "في زيارة",
+  "calStatusErrand": "في مشوار خارجي",
+  "calStatusCheckedOut": "غادرتم الفندق",
+  "calStatusLeft": "غادرتم مصر",
+  "calAboutAppointment": "عن الموعد"
 }

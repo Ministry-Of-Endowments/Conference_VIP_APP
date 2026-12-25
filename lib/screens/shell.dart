@@ -67,6 +67,7 @@ class _VipShellState extends State<VipShell> with WidgetsBindingObserver {
     AgendaSource.program,
     AgendaSource.trip,
     AgendaSource.stay,
+    AgendaSource.appointments,
   });
 
   void _loadCars() => Agenda.refresh(const {AgendaSource.cars});

@@ -74,7 +74,7 @@ class _ProgramViewState extends State<ProgramView> {
 
   List<Widget> _content(AppLocalizations l, DateTime now) {
     final failed = Agenda.failed.value.contains(AgendaSource.program);
-    final events = ProgramService.public;
+    final events = ProgramService.current.value;
     if (events == null) {
       return [
         if (failed)

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:vip_app/api/guest_calendar.dart';
 import 'package:vip_app/api/program.dart';
 import 'package:vip_app/api/session.dart';
 import 'package:vip_app/api/stay.dart';
@@ -57,6 +58,7 @@ void main() {
     ProgramService.current.value = events;
     TravelService.current.value = const GuestTrip();
     StayService.current.value = const StayAnswer(null);
+    GuestCalendarService.current.value = const GuestCalendar();
   }
 
   group('schedule', () {
@@ -306,6 +308,7 @@ void main() {
         AgendaSource.program,
         AgendaSource.trip,
         AgendaSource.stay,
+        AgendaSource.appointments,
       };
       await tick(tester, now);
       expect(find.text(l.progLoadFailed), findsOneWidget);

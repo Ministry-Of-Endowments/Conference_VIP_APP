@@ -2145,9 +2145,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get homePlansFailed => 'تعذّر تحميل مواعيدكم';
 
   @override
-  String get calTypeMeeting => 'لقاء';
-
-  @override
   String get supRoleStay => 'مسئول الإقامة';
 
   @override
@@ -2210,4 +2207,43 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get homeRailTransit => 'ترانزيت';
+
+  @override
+  String get calPrivate => 'موعد خاص';
+
+  @override
+  String get calSourceAppointments => 'المواعيد الخاصة';
+
+  @override
+  String get calStatusNow => 'حالتكم الآن';
+
+  @override
+  String get calStatusAwaiting => 'في انتظار وصولكم';
+
+  @override
+  String get calStatusAirport => 'وصلتم المطار';
+
+  @override
+  String get calStatusToHotel => 'في الطريق إلى الفندق';
+
+  @override
+  String get calStatusHotel => 'في الفندق';
+
+  @override
+  String get calStatusHall => 'في القاعة';
+
+  @override
+  String get calStatusVisit => 'في زيارة';
+
+  @override
+  String get calStatusErrand => 'في مشوار خارجي';
+
+  @override
+  String get calStatusCheckedOut => 'غادرتم الفندق';
+
+  @override
+  String get calStatusLeft => 'غادرتم مصر';
+
+  @override
+  String get calAboutAppointment => 'عن الموعد';
 }

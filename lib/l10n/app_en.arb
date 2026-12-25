@@ -1002,7 +1002,6 @@
   "homeRailCar": "Car",
   "homeNoPlans": "Nothing on your schedule yet",
   "homePlansFailed": "Could not load your schedule",
-  "calTypeMeeting": "Meeting",
   "supRoleStay": "Accommodation officer",
   "supRoleReception": "Reception officer",
   "supRoleCars": "Car officer",
@@ -1039,5 +1038,18 @@
     }
   },
   "calYourSeat": "Your seat",
-  "homeRailTransit": "Transit"
+  "homeRailTransit": "Transit",
+  "calPrivate": "Private appointment",
+  "calSourceAppointments": "private appointments",
+  "calStatusNow": "Your status now",
+  "calStatusAwaiting": "Awaiting your arrival",
+  "calStatusAirport": "Arrived at the airport",
+  "calStatusToHotel": "On the way to the hotel",
+  "calStatusHotel": "At the hotel",
+  "calStatusHall": "At the hall",
+  "calStatusVisit": "On a visit",
+  "calStatusErrand": "Out on an errand",
+  "calStatusCheckedOut": "Checked out of the hotel",
+  "calStatusLeft": "Left Egypt",
+  "calAboutAppointment": "About"
 }

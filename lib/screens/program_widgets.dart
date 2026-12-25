@@ -42,7 +42,6 @@ String typeLabel(AppLocalizations l, ProgramEvent e) => switch (e.type) {
   ProgramType.bookFair => l.calTypeBookFair,
   ProgramType.fieldVisit => l.calTypeFieldVisit,
   ProgramType.entertainment => l.calTypeEntertainment,
-  ProgramType.meeting => l.calTypeMeeting,
   ProgramType.other => e.typeName,
 };
 
