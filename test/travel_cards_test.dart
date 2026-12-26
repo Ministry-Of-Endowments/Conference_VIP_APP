@@ -212,10 +212,24 @@ void main() {
     }
     await leave(tester);
   });
+
+  testWidgets('a landing days later reads in days', (tester) async {
+    TravelService.instance = _Trip(landsLater: 273);
+    await pump(tester, const MyTripScreen(), still: true);
+    await run(tester, 3200);
+    expect(find.text('٢٧٣ يومًا ٤ س ٥٠ د'), findsOneWidget);
+    expect(find.text('٢:٣٠ م (+٢٧٣ يومًا)'), findsOneWidget);
+    await leave(tester);
+  });
 }
 
 /// One direct flight to Cairo.
 class _Trip implements TravelService {
+  _Trip({this.landsLater = 0});
+
+  /// Days the landing is moved by.
+  final int landsLater;
+
   @override
   Future<GuestTrip> load() async => GuestTrip(
     travel: GuestTravel(
@@ -226,9 +240,9 @@ class _Trip implements TravelService {
           from: const Airport(code: 'CMN', nameAr: 'الدار البيضاء'),
           to: const Airport(code: 'CAI', nameAr: 'القاهرة'),
           departs: DateTime(2099, 1, 25, 8, 40),
-          arrives: DateTime(2099, 1, 25, 14, 30),
+          arrives: DateTime(2099, 1, 25 + landsLater, 14, 30),
           departsUtc: DateTime.utc(2099, 1, 25, 7, 40),
-          arrivesUtc: DateTime.utc(2099, 1, 25, 12, 30),
+          arrivesUtc: DateTime.utc(2099, 1, 25 + landsLater, 12, 30),
         ),
       ], toCairo: true),
     ),

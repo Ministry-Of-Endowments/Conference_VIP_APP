@@ -4,8 +4,7 @@ import '../api/api_client.dart';
 import '../api/car_requests.dart';
 import '../api/notifications.dart';
 import '../api/session.dart';
-import '../api/stay.dart';
-import '../api/travel.dart';
+import 'agenda.dart';
 import 'theme.dart';
 
 /// Rebuilds [child] from scratch when the signed-in guest's profile changes
@@ -39,8 +38,12 @@ class ProfileRefresh extends StatelessWidget {
     onRefresh: () async {
       CarRequestService.changes.value++;
       NotificationService.instance.loadUnread().catchError((_) {});
-      TravelService.refresh().catchError((_) {});
-      StayService.refresh().catchError((_) {});
+      Agenda.refresh(const {
+        AgendaSource.program,
+        AgendaSource.trip,
+        AgendaSource.stay,
+        AgendaSource.appointments,
+      });
       try {
         await ApiClient.reloadProfile();
       } catch (_) {

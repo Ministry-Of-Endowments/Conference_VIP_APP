@@ -5,10 +5,10 @@ import 'package:flutter/material.dart';
 import '../api/api_client.dart';
 import '../api/notifications.dart';
 import '../api/push.dart';
+import '../api/car_requests.dart';
 import '../api/support_live.dart';
-import '../api/stay.dart';
 import '../api/support_requests.dart';
-import '../api/travel.dart';
+import '../app/agenda.dart';
 import '../app/biometric_prompt.dart';
 import '../app/glass.dart';
 import '../app/locale.dart';
@@ -18,6 +18,7 @@ import '../app/widgets.dart';
 import 'home_screen.dart';
 import 'account_screen.dart';
 import 'library_screen.dart';
+import 'program_event_screen.dart';
 import 'program_screen.dart';
 import 'support_screen.dart';
 import 'my_trip_screen.dart';
@@ -60,18 +61,24 @@ class _VipShellState extends State<VipShell> with WidgetsBindingObserver {
     _loadTrip();
   }
 
-  /// The flight and the hotel, for every screen that names them. Their own
-  /// screens say when they cannot load.
-  void _loadTrip() {
-    TravelService.refresh().catchError((_) {});
-    StayService.refresh().catchError((_) {});
-  }
+  /// The program, the flight and the hotel, for every screen that names them.
+  /// Their own screens say when they cannot load.
+  void _loadTrip() => Agenda.refresh(const {
+    AgendaSource.program,
+    AgendaSource.trip,
+    AgendaSource.stay,
+    AgendaSource.appointments,
+  });
+
+  void _loadCars() => Agenda.refresh(const {AgendaSource.cars});
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _loadTrip();
+    _loadCars();
+    CarRequestService.changes.addListener(_loadCars);
     SupportLive.start();
     // The shell opens right after a sign-in: let it fade in, then offer the
     // fingerprint (only the first time), and after it the phone's own
@@ -86,9 +93,11 @@ class _VipShellState extends State<VipShell> with WidgetsBindingObserver {
     _countUnread();
     Push.openedRequest.addListener(_openTapped);
     Push.openedTopic.addListener(_openTopic);
+    Push.openedEvent.addListener(_openEvent);
     // A tap that started the app waited for the sign-in.
     WidgetsBinding.instance.addPostFrameCallback((_) => _openTapped());
     WidgetsBinding.instance.addPostFrameCallback((_) => _openTopic());
+    WidgetsBinding.instance.addPostFrameCallback((_) => _openEvent());
   }
 
   /// For the dot on the home bell. Any change may have brought a notification.
@@ -124,6 +133,14 @@ class _VipShellState extends State<VipShell> with WidgetsBindingObserver {
     );
   }
 
+  /// Opens the program event of a tapped notification.
+  void _openEvent() {
+    final ref = Push.openedEvent.value;
+    if (ref == null || !mounted) return;
+    Push.openedEvent.value = null;
+    Navigator.of(context).push(vipRoute(ProgramEventScreen(ref)));
+  }
+
   late final Timer _offer;
   late final StreamSubscription<String> _received;
 
@@ -134,12 +151,13 @@ class _VipShellState extends State<VipShell> with WidgetsBindingObserver {
     SupportService.changes.removeListener(_countUnread);
     SupportService.unread.value = const {};
     NotificationService.unread.value = 0;
-    TravelService.clear();
-    StayService.clear();
+    CarRequestService.changes.removeListener(_loadCars);
+    Agenda.clear();
     _offer.cancel();
     _received.cancel();
     Push.openedRequest.removeListener(_openTapped);
     Push.openedTopic.removeListener(_openTopic);
+    Push.openedEvent.removeListener(_openEvent);
     super.dispose();
   }
 

@@ -12,7 +12,6 @@
   "homeWelcomeSoon": "See you soon in Cairo",
   "homeWelcomeDay2": "Welcome to Cairo · Day Two",
   "homeWelcomeAfter": "Thank you for joining us",
-  "homeDayEvents": "4 events",
   "homeCountDays": "{count, plural, one{day} other{days}}",
   "@homeCountDays": {
     "placeholders": {
@@ -49,22 +48,16 @@
   "homeNow": "Now",
   "homeConferenceOver": "Conference closed",
   "homeOverTitle": "Until we meet again",
-  "homeRailSession3": "Session 3",
-  "homeRailSession4": "Session 4",
   "homeRailClosing": "Closing",
-  "homeRailHonoring": "Awards",
   "homeGuestOfHonour": "Guest of Honour · VIP",
   "homeConferenceGuest": "Conference Guest",
   "homeYourDay": "Your Day",
-  "homeDaySummary": "4 events · 1 speech by you",
   "homeAtYourService": "At Your Service",
   "homeManuscriptTitle": "The Book of Knowledge of Ingenious Mechanical Devices",
   "homeNextEvent": "Next Event",
-  "homeSeatInfo": "Main Hall · Row 3 · Seat 12",
   "homeEntryTicket": "Entry Pass",
   "homeRailOpening": "Opening",
   "homeRailYourTalk": "Your Speech",
-  "homeRailWorkshop": "Workshop",
   "homeRailBookFair": "Book Fair",
   "homeMyCar": "My Car",
   "homeRequestCar": "Request a car",
@@ -239,13 +232,11 @@
     }
   },
   "serverInvalid": "Invalid address. Start with http:// or https://",
-  "programTitle": "Program",
   "programAm": "AM",
   "programPm": "PM",
   "programOpeningSession": "Opening Session",
   "programMainHall": "Main Hall",
   "programScientificSession1": "First Scientific Session",
-  "programIncludesYourTalk": "Includes your talk · 11:20",
   "programLunchBreak": "Lunch Break",
   "programNileHall": "Nile Hall",
   "programWorkshopDevices": "Workshop: Ingenious Devices",
@@ -256,10 +247,6 @@
   "programScientificSession4": "Fourth Scientific Session",
   "programClosingSession": "Closing Session & Recommendations",
   "programHonoringCeremony": "Awards Ceremony",
-  "programDay1Name": "Tuesday",
-  "programDay1Sub": "Day 1 · January",
-  "programDay2Name": "Wednesday",
-  "programDay2Sub": "Day 2 · January",
   "programNow": "Live now",
   "programYourTalk": "Your talk",
   "sessionTitle": "Session Details",
@@ -891,5 +878,178 @@
   "notifMarkFailed": "Could not mark the notifications as read. Please try again.",
   "notifEmpty": "No notifications",
   "notifEmptyText": "Updates on your requests and your car will appear here.",
-  "notifLoadFailed": "Could not load the notifications."
+  "notifLoadFailed": "Could not load the notifications.",
+  "calToday": "Today",
+  "calMine": "My schedule",
+  "calPrevMonth": "Previous month",
+  "calNextMonth": "Next month",
+  "calPrevWeek": "Previous week",
+  "calNextWeek": "Next week",
+  "calNoneDay": "Nothing on this day",
+  "calNearest": "Nearest: {day}",
+  "@calNearest": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "calNoProgram": "The program is not out yet",
+  "calNoProgramText": "Sessions and visits will show here once announced.",
+  "calLoadFailed": "Could not update: {parts}",
+  "@calLoadFailed": {
+    "placeholders": {
+      "parts": {
+        "type": "String"
+      }
+    }
+  },
+  "calUpdatedAt": "Last updated {time}",
+  "@calUpdatedAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "calSourceProgram": "program",
+  "calSourceTrip": "trip",
+  "calSourceStay": "stay",
+  "calSourceCars": "cars",
+  "calPlaceLater": "Place to be announced",
+  "calLeaves": "Leaves {time}",
+  "@calLeaves": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "calEndsNextDay": "Ends the next day",
+  "calConflict": "Clash",
+  "calConflictWith": "Clashes with: {titles}",
+  "@calConflictWith": {
+    "placeholders": {
+      "titles": {
+        "type": "String"
+      }
+    }
+  },
+  "calNight": "{hotel} · night {n} of {total}",
+  "@calNight": {
+    "placeholders": {
+      "hotel": {
+        "type": "String"
+      },
+      "n": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "calTimes": "All times are Cairo time",
+  "calEnded": "Ended",
+  "calRoleChair": "Chair",
+  "calRoleSpeaker": "Speaker",
+  "calRoleResearcher": "Researcher",
+  "calRoleParticipant": "Attending",
+  "calYourPart": "Your part",
+  "calAbout": "About",
+  "calSpeakers": "Speakers",
+  "calEventTitle": "Appointment",
+  "calGone": "This appointment is no longer available",
+  "calGoneText": "It may have been cancelled or moved. The calendar has the latest.",
+  "calBack": "Go back",
+  "calEventFailed": "Could not load the appointment",
+  "calTypeOpening": "Opening session",
+  "calTypeScientific": "Scientific session",
+  "calTypeWorkshop": "Workshop",
+  "calTypeClosing": "Closing session",
+  "calTypeVisit": "Visit",
+  "calTypeBookFair": "Book fair seminar",
+  "calTypeFieldVisit": "Field visit",
+  "calTypeEntertainment": "Leisure visit",
+  "calUntil": "Until {time}",
+  "@calUntil": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "calCount": "{count, plural, =1{1 appointment} other{{n} appointments}}",
+  "@calCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "calCairoTime": "Cairo time",
+  "navProgramFull": "Program",
+  "progLoadFailed": "Could not load the program",
+  "homeRailChair": "You chair",
+  "homeRailTakeOff": "Take-off",
+  "homeRailArrival": "Arrival",
+  "homeRailDeparture": "Departure",
+  "homeRailHotelIn": "Check-in",
+  "homeRailHotelOut": "Check-out",
+  "homeRailCar": "Car",
+  "homeNoPlans": "Nothing on your schedule yet",
+  "homePlansFailed": "Could not load your schedule",
+  "supRoleStay": "Accommodation officer",
+  "supRoleReception": "Reception officer",
+  "supRoleCars": "Car officer",
+  "supRoleOps": "Operations room",
+  "supRoleAdmin": "Conference management",
+  "calCtxHotel": "Hotel",
+  "calCtxOfficer": "Reception",
+  "calCtxCar": "Your car",
+  "calCtxNextCar": "Next car",
+  "calFilterAll": "All",
+  "calFilterTransport": "Transport",
+  "calFilterProgram": "Program",
+  "calFilterMine": "My part",
+  "calNoneTransport": "No transport on this day",
+  "calNoneProgram": "No events on this day",
+  "calNoneMine": "You have no part on this day",
+  "calSeat": "Seat {seat}",
+  "@calSeat": {
+    "placeholders": {
+      "seat": {
+        "type": "String"
+      }
+    }
+  },
+  "calRowSeat": "Row {row} · Seat {seat}",
+  "@calRowSeat": {
+    "placeholders": {
+      "row": {
+        "type": "String"
+      },
+      "seat": {
+        "type": "String"
+      }
+    }
+  },
+  "calYourSeat": "Your seat",
+  "homeRailTransit": "Transit",
+  "calPrivate": "Private appointment",
+  "calSourceAppointments": "private appointments",
+  "calStatusNow": "Your status now",
+  "calStatusAwaiting": "Awaiting your arrival",
+  "calStatusAirport": "Arrived at the airport",
+  "calStatusToHotel": "On the way to the hotel",
+  "calStatusHotel": "At the hotel",
+  "calStatusHall": "At the hall",
+  "calStatusVisit": "On a visit",
+  "calStatusErrand": "Out on an errand",
+  "calStatusCheckedOut": "Checked out of the hotel",
+  "calStatusLeft": "Left Egypt",
+  "calAboutAppointment": "About"
 }

@@ -261,6 +261,22 @@ void main() {
     expect(const GuestTravel().next(DateTime.utc(2099)), isNull);
   });
 
+  test('a day or more reads in days', () {
+    String f(int h, [int m = 0]) =>
+        formatDuration(Duration(hours: h, minutes: m));
+    AppLocale.notifier.value = AppLocale.ar;
+    expect(f(0), '٠ د');
+    expect(f(2, 45), '٢ س ٤٥ د');
+    expect(f(23, 59), '٢٣ س ٥٩ د');
+    expect(f(24), '١ يوم');
+    expect(f(27, 30), '١ يوم ٣ س ٣٠ د');
+    expect(f(72), '٣ أيام');
+    expect(f(6554, 45), '٢٧٣ يومًا ٢ س ٤٥ د');
+    AppLocale.notifier.value = AppLocale.en;
+    expect(f(27, 30), '1d 3h 30m');
+    AppLocale.notifier.value = AppLocale.ar;
+  });
+
   test('flight notifications open the trip', () {
     InboxNotification n(String type, String entity) =>
         InboxNotification.fromJson({
@@ -335,7 +351,7 @@ void main() {
       expect(find.text('DXB'), findsOneWidget);
       expect(find.text('ABC123'), findsOneWidget);
       expect(find.text('IST'), findsOneWidget);
-      expect(find.text('١:٠٠ ص (+١)'), findsOneWidget);
+      expect(find.text('١:٠٠ ص (+١ يوم)'), findsOneWidget);
       expect(find.text(l.tripLegs), findsOneWidget);
       expect(find.text('أحمد علي'), findsOneWidget);
       expect(find.text('مسؤول المطار · إداري مقيم'), findsOneWidget);

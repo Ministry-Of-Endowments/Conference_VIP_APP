@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../api/notifications.dart';
+import '../api/program.dart';
 import '../api/session.dart';
 import '../api/travel.dart';
+import '../app/agenda.dart';
 import '../app/cairo_time.dart';
 import '../app/car_art.dart';
 import '../app/dial.dart';
@@ -20,11 +22,12 @@ import 'guest_chat_screen.dart';
 import 'car_entry.dart';
 import 'home_car_card.dart';
 import 'my_trip_screen.dart';
-import 'notifications_screen.dart';
+import 'program_event_screen.dart';
 import 'program_screen.dart';
+import 'program_widgets.dart';
+import 'notifications_screen.dart';
 import 'reader_screen.dart';
 import 'service_team_screen.dart';
-import 'session_details_screen.dart';
 import 'stay_screen.dart';
 import 'ticket_screen.dart';
 
@@ -131,12 +134,18 @@ class HomeScreen extends StatelessWidget {
                         const Spacer(),
                         Padding(
                           padding: const EdgeInsets.only(top: 5),
-                          child: LiveClock(
-                            now: now,
-                            select: _welcomeDay,
-                            builder: (context, t) => Text(
-                              _daySummary(context.l10n, t),
-                              style: body(size: 11, color: VipColors.textMuted),
+                          child: ListenableBuilder(
+                            listenable: Agenda.changes,
+                            builder: (context, _) => LiveClock(
+                              now: now,
+                              select: LiveClock.byMinute,
+                              builder: (context, t) => Text(
+                                _daySummary(context.l10n, t),
+                                style: body(
+                                  size: 11,
+                                  color: VipColors.textMuted,
+                                ),
+                              ),
                             ),
                           ),
                         ),
@@ -309,11 +318,15 @@ class _PulseDotState extends State<_PulseDot>
 }
 
 /// Days since the conference began; negative before it.
-int _welcomeDay(DateTime t) => DateTime.utc(
-  t.year,
-  t.month,
-  t.day,
-).difference(DateTime.utc(2027, 1, 26)).inDays;
+int _welcomeDay(DateTime t) => DateTime.utc(t.year, t.month, t.day)
+    .difference(
+      DateTime.utc(
+        conferenceStart.year,
+        conferenceStart.month,
+        conferenceStart.day,
+      ),
+    )
+    .inDays;
 
 /// The next event with a live countdown to it. Once it starts it says so for
 /// a while, then moves on to the one after.
@@ -344,7 +357,10 @@ class _NextSessionHeroState extends State<_NextSessionHero> {
       child: Material(
         color: Colors.transparent,
         child: OpensTo(
-          page: () => const SessionDetailsScreen(),
+          page: () => switch (_featured(widget.now())) {
+            final e? => ProgramEventScreen(ProgramRef(e.id)),
+            _ => const ProgramScreen(mine: false),
+          },
           radius: 26,
           color: VipColors.surfaceHighlight,
           child: Container(
@@ -380,28 +396,31 @@ class _NextSessionHeroState extends State<_NextSessionHero> {
                   start: 20,
                   end: 148,
                   top: 18,
-                  height: 108,
-                  child: LiveClock(
-                    now: widget.now,
-                    select: (t) {
-                      final e = ConferenceEvent.featuredAt(t);
-                      return (e, e?.isRunning(t));
-                    },
-                    builder: (context, t) {
-                      final event = ConferenceEvent.featuredAt(t);
-                      return AnimatedSwitcher(
-                        duration: _motion(context, 450),
-                        layoutBuilder: (current, previous) => Stack(
-                          fit: StackFit.expand,
-                          children: [...previous, ?current],
-                        ),
-                        child: _EventLines(
-                          key: ValueKey((event, event?.isRunning(t))),
-                          event: event,
-                          running: event?.isRunning(t) ?? false,
-                        ),
-                      );
-                    },
+                  height: 102,
+                  child: ListenableBuilder(
+                    listenable: Agenda.changes,
+                    builder: (context, _) => LiveClock(
+                      now: widget.now,
+                      select: (t) {
+                        final e = _featured(t);
+                        return (e?.id, e != null && isRunning(e, t));
+                      },
+                      builder: (context, t) {
+                        final event = _featured(t);
+                        final running = event != null && isRunning(event, t);
+                        return AnimatedSwitcher(
+                          duration: _motion(context, 450),
+                          layoutBuilder: (current, previous) => Stack(
+                            fit: StackFit.expand,
+                            children: [...previous, ?current],
+                          ),
+                          child: KeyedSubtree(
+                            key: ValueKey((event?.id, running)),
+                            child: _EventLines(event: event, running: running),
+                          ),
+                        );
+                      },
+                    ),
                   ),
                 ),
                 PositionedDirectional(
@@ -461,74 +480,116 @@ Duration _motion(BuildContext context, int ms) =>
     ? Duration.zero
     : Duration(milliseconds: ms);
 
-/// The main card's words, in Figma's places: chip at 0, time at 32, title at
-/// 50 and place at 86. All shrink instead of running under the ring.
-class _EventLines extends StatelessWidget {
-  const _EventLines({super.key, required this.event, required this.running});
+/// The event on the main card, or null: see [_EventLines].
+ProgramEvent? _featured(DateTime t) =>
+    featuredEvent(ProgramService.current.value ?? const [], t);
 
-  /// Null once the conference is over.
-  final ConferenceEvent? event;
+/// The main card's words: chip, time, title and place. With no event it says
+/// why: the program is on its way, not out yet, could not load, or is over.
+class _EventLines extends StatelessWidget {
+  const _EventLines({required this.event, required this.running});
+
+  final ProgramEvent? event;
   final bool running;
 
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final e = event;
-    Widget line(double top, Widget child) => PositionedDirectional(
-      start: 0,
-      end: 0,
-      top: top,
-      child: FittedBox(
-        fit: BoxFit.scaleDown,
-        alignment: AlignmentDirectional.centerStart,
-        child: child,
+    final events = ProgramService.current.value;
+    final failed = Agenda.failed.value.contains(AgendaSource.program);
+    final (chip, time, title, place) = switch (event) {
+      final e? => (
+        running ? l.programNow : l.homeNextEvent,
+        '${formatClock(e.start)} · ${formatDay(e.start)}',
+        e.title,
+        e.venue.isEmpty ? l.calPlaceLater : e.venue,
       ),
-    );
-    return Stack(
+      _ when events == null && !failed => (l.navProgramFull, '', '', ''),
+      _ when events == null => (
+        l.navProgramFull,
+        '',
+        l.progLoadFailed,
+        l.myReqRetry,
+      ),
+      _ when events.isEmpty => (
+        l.navProgramFull,
+        '',
+        l.calNoProgram,
+        formatDay(conferenceStart),
+      ),
+      _ => (l.homeConferenceOver, '', l.homeOverTitle, l.homeWelcomeAfter),
+    };
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        line(
-          0,
-          running
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          child: running
               ? GoldChip(
-                  label: l.programNow,
+                  label: chip,
                   color: VipColors.successTint,
                   textColor: VipColors.success,
                 )
-              : GoldChip(
-                  label: e == null ? l.homeConferenceOver : l.homeNextEvent,
-                ),
+              : GoldChip(label: chip),
         ),
-        if (e != null)
-          line(
-            32,
-            Text(
-              '${e.clock} ${e.period(l)} · ${formatDay(e.start)}',
+        const SizedBox(height: 6),
+        if (time.isNotEmpty)
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              time,
               style: body(size: 11, color: VipColors.textTertiary),
             ),
           ),
-        line(
-          50,
-          Text(e?.title(l) ?? l.homeOverTitle, style: display(size: 22)),
-        ),
-        line(
-          86,
-          Text(
-            // The guest's seat is in the main hall.
-            switch (e) {
-              null => l.homeWelcomeAfter,
-              _ when e.place(l) == l.programMainHall => l.homeSeatInfo,
-              _ => e.place(l),
-            },
-            style: body(
-              size: 12,
-              weight: FontWeight.w700,
-              color: VipColors.goldAccent,
-            ),
+        const SizedBox(height: 2),
+        Expanded(
+          child: Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: _Title(title),
           ),
         ),
+        if (place.isNotEmpty)
+          MediaQuery.withNoTextScaling(
+            child: ServerText(
+              place,
+              maxLines: 1,
+              style: body(
+                size: 12,
+                weight: FontWeight.w700,
+                color: VipColors.goldAccent,
+              ),
+            ),
+          ),
       ],
     );
   }
+}
+
+/// Large on one line; a longer title takes two smaller ones.
+class _Title extends StatelessWidget {
+  const _Title(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, c) {
+      final large = display(size: 22, height: 1.3);
+      final painter = TextPainter(
+        text: TextSpan(text: text, style: large),
+        textDirection: Directionality.of(context),
+      )..layout();
+      final fits = painter.width <= c.maxWidth;
+      painter.dispose();
+      return MediaQuery.withNoTextScaling(
+        child: ServerText(
+          text,
+          maxLines: fits ? 1 : 2,
+          style: fits ? large : display(size: 15, height: 1.3),
+        ),
+      );
+    },
+  );
 }
 
 /// What the ring shows at one moment.
@@ -584,65 +645,75 @@ class _Countdown extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    return LiveClock(
-      now: now,
-      select: LiveClock.bySecond,
-      builder: (context, t) {
-        final event = ConferenceEvent.featuredAt(t);
-        final running = event?.isRunning(t) ?? false;
-        final count = event == null || running
-            ? null
-            : HomeCountdown.of(event.start.difference(t));
-        final color = running ? VipColors.success : VipColors.gold;
-        return SizedBox(
-          width: 120,
-          height: 120,
-          // Fills on entry, then follows the time.
-          child: TweenAnimationBuilder<double>(
-            tween: Tween(
-              begin: filled.value ? count?.ring ?? 1 : 0,
-              end: count?.ring ?? 1,
-            ),
-            onEnd: () => filled.value = true,
-            duration: _motion(context, 1100),
-            curve: Curves.easeOutCubic,
-            builder: (context, value, child) => CustomPaint(
-              painter: RingPainter(
-                progress: value,
-                color: color,
-                track: AppTheme.isLight
-                    ? VipColors.goldA(0.16)
-                    : VipColors.borderStrong,
+    return ListenableBuilder(
+      listenable: Agenda.changes,
+      builder: (context, _) => LiveClock(
+        now: now,
+        select: LiveClock.bySecond,
+        builder: (context, t) {
+          final event = _featured(t);
+          final running = event != null && isRunning(event, t);
+          final over = ProgramService.current.value?.isNotEmpty ?? false;
+          // With no program yet, to the first day of the conference.
+          final to = event?.start ?? (over ? t : conferenceStart);
+          final count = to.isAfter(t)
+              ? HomeCountdown.of(to.difference(t))
+              : null;
+          final color = running ? VipColors.success : VipColors.gold;
+          return SizedBox(
+            width: 120,
+            height: 120,
+            // Fills on entry, then follows the time.
+            child: TweenAnimationBuilder<double>(
+              tween: Tween(
+                begin: filled.value ? count?.ring ?? 1 : 0,
+                end: count?.ring ?? 1,
               ),
-              child: child,
-            ),
-            child: Center(
-              child: count == null
-                  ? Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        if (running) ...[
-                          Text(
-                            l.homeNow,
-                            style: display(size: 30, color: color),
-                          ),
-                          Text(
-                            l.homeStarted,
-                            style: body(
-                              size: 11,
-                              weight: FontWeight.w700,
-                              color: VipColors.textSecondary,
+              onEnd: () => filled.value = true,
+              duration: _motion(context, 1100),
+              curve: Curves.easeOutCubic,
+              builder: (context, value, child) => CustomPaint(
+                painter: RingPainter(
+                  progress: value,
+                  color: color,
+                  track: AppTheme.isLight
+                      ? VipColors.goldA(0.16)
+                      : VipColors.borderStrong,
+                ),
+                child: child,
+              ),
+              child: Center(
+                child: count == null
+                    ? Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          if (running) ...[
+                            Text(
+                              l.homeNow,
+                              style: display(size: 30, color: color),
                             ),
-                          ),
-                        ] else
-                          VipIcon('check', size: 40, color: color),
-                      ],
-                    )
-                  : _CountdownText(count: count),
+                            Text(
+                              l.homeStarted,
+                              style: body(
+                                size: 11,
+                                weight: FontWeight.w700,
+                                color: VipColors.textSecondary,
+                              ),
+                            ),
+                          ] else
+                            VipIcon(
+                              over ? 'check' : 'cal',
+                              size: 40,
+                              color: color,
+                            ),
+                        ],
+                      )
+                    : _CountdownText(count: count),
+              ),
             ),
-          ),
-        );
-      },
+          );
+        },
+      ),
     );
   }
 }
@@ -718,14 +789,42 @@ class _CountdownText extends StatelessWidget {
 void _go(BuildContext context, Widget page) =>
     Navigator.of(context).push(vipRoute(page));
 
-/// Names the day the rail shows unless it is today.
+/// The guest's appointments on the day Home shows: today, or else the nearest
+/// day with any. The same ones as on the guest's calendar.
+List<AgendaItem> _dayItems(DateTime t) {
+  final items = Agenda.items().where((i) => i.personal).toList();
+  final today = dateOnly(t);
+  final day = items.any((i) => i.day == today)
+      ? today
+      : nearestDay(items, today);
+  return [
+    for (final i in items)
+      if (i.day == day) i,
+  ];
+}
+
+/// How many appointments, with the day unless it is today.
 String _daySummary(AppLocalizations l, DateTime t) {
-  final day = ConferenceEvent.dayAt(t);
-  if (day != _welcomeDay(t)) {
-    final date = ConferenceEvent.onDay(day).first.start;
-    return '${formatDay(date)} · ${l.homeDayEvents}';
-  }
-  return day == 0 ? l.homeDaySummary : l.homeDayEvents;
+  final items = _dayItems(t);
+  if (items.isEmpty) return '';
+  final day = items.first.day;
+  final count = l.calCount(items.length, localDigits(items.length));
+  return day == dateOnly(t) ? count : '${formatDay(day)} · $count';
+}
+
+/// When an item starts, in Cairo.
+DateTime _moment(AgendaItem i) => i.isAbroad ? i.to ?? i.start : i.start;
+
+/// At most four of a day fit the rail: those around the next one.
+List<AgendaItem> railStops(List<AgendaItem> day, DateTime t) {
+  const most = 4;
+  // A date without a time has no place on it, unless the day has only that.
+  final timed = day.where((i) => !i.allDay).toList();
+  final all = timed.isEmpty ? day : timed;
+  if (all.length <= most) return all;
+  final next = all.indexWhere((i) => t.isBefore(_moment(i)));
+  final from = (next < 0 ? all.length : next - 1).clamp(0, all.length - most);
+  return all.sublist(from, from + most);
 }
 
 /// Figma "day rail": 64 tall; stop centers 29 in from each edge, times on
@@ -739,89 +838,103 @@ class _DayRail extends StatelessWidget {
   static const double _inset = 29;
 
   @override
-  Widget build(BuildContext context) => LiveClock(
-    now: now,
-    select: LiveClock.byMinute,
-    builder: (context, t) {
-      final day = ConferenceEvent.dayAt(t);
-      final stops = ConferenceEvent.onDay(day, breaks: false);
-      return SizedBox(
-        height: 64,
-        child: LayoutBuilder(
-          builder: (context, c) {
-            final line = c.maxWidth - 2 * _inset;
-            final step = line / (stops.length - 1);
-            final past = dayProgress(stops, t);
-            // Between two stops during the day, a dot marks the time.
-            final moving = past > 0 && past < stops.length - 1;
-            return TweenAnimationBuilder<double>(
-              key: ValueKey(day),
-              tween: Tween(begin: 0, end: past * step),
-              duration: _motion(context, 1100),
-              curve: Curves.easeOutCubic,
-              builder: (context, x, _) => Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  Positioned(
-                    left: _inset,
-                    width: line,
-                    top: 28,
-                    child: Container(height: 2, color: VipColors.borderStrong),
-                  ),
-                  PositionedDirectional(
-                    start: _inset,
-                    top: 28,
-                    child: Container(
-                      height: 2,
-                      width: x,
-                      color: VipColors.gold,
-                    ),
-                  ),
-                  if (moving)
-                    PositionedDirectional(
-                      start: _inset + x - 8,
-                      top: 21,
-                      child: const _NowDot(),
-                    ),
-                  for (final (i, e) in stops.indexed)
-                    // Stop i is centred (i * step) in from the start inset.
-                    // Keyed: the dot above comes and goes, and must not shift
-                    // one stop's state onto the next.
-                    PositionedDirectional(
-                      key: ValueKey(e),
-                      start: _inset + i * step - 42,
-                      top: 0,
-                      width: 84,
-                      height: 64,
-                      child: _Stop(
-                        event: e,
-                        // A stop lights up as the line gets to it.
-                        reached: !t.isBefore(e.start) && x >= i * step - 1,
-                        running: e.isRunning(t),
-                        delay: Duration(milliseconds: 500 + i * 120),
-                      ),
-                    ),
-                ],
-              ),
-            );
-          },
-        ),
-      );
-    },
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: Agenda.changes,
+    builder: (context, _) => LiveClock(
+      now: now,
+      select: LiveClock.byMinute,
+      builder: (context, t) {
+        final stops = railStops(_dayItems(t), t);
+        return SizedBox(
+          height: 64,
+          child: stops.isEmpty ? _empty(context) : _rail(context, stops, t),
+        );
+      },
+    ),
   );
+
+  Widget _empty(BuildContext context) {
+    final l = context.l10n;
+    if (!Agenda.isSettled) return const SizedBox();
+    return Center(
+      child: Text(
+        Agenda.failed.value.isEmpty ? l.homeNoPlans : l.homePlansFailed,
+        style: body(size: 12, color: VipColors.textMuted),
+      ),
+    );
+  }
+
+  Widget _rail(BuildContext context, List<AgendaItem> stops, DateTime t) =>
+      LayoutBuilder(
+        builder: (context, c) {
+          final line = c.maxWidth - 2 * _inset;
+          // One alone stands in the middle.
+          final first = stops.length == 1 ? line / 2 : 0.0;
+          final step = stops.length == 1 ? 0.0 : line / (stops.length - 1);
+          final past = dayProgress([for (final i in stops) _moment(i)], t);
+          // Between two stops during the day, a dot marks the time.
+          final moving = past > 0 && past < stops.length - 1;
+          return TweenAnimationBuilder<double>(
+            key: ValueKey((stops.first.id, stops.length)),
+            tween: Tween(begin: 0, end: past * step),
+            duration: _motion(context, 1100),
+            curve: Curves.easeOutCubic,
+            builder: (context, x, _) => Stack(
+              clipBehavior: Clip.none,
+              children: [
+                Positioned(
+                  left: _inset,
+                  width: line,
+                  top: 28,
+                  child: Container(height: 2, color: VipColors.borderStrong),
+                ),
+                PositionedDirectional(
+                  start: _inset,
+                  top: 28,
+                  child: Container(height: 2, width: x, color: VipColors.gold),
+                ),
+                if (moving)
+                  PositionedDirectional(
+                    start: _inset + x - 8,
+                    top: 21,
+                    child: const _NowDot(),
+                  ),
+                for (final (i, item) in stops.indexed)
+                  // Stop i is centred (i * step) in from the start inset.
+                  // Keyed: the dot above comes and goes, and must not shift
+                  // one stop's state onto the next.
+                  PositionedDirectional(
+                    key: ValueKey(item.id),
+                    start: _inset + first + i * step - 42,
+                    top: 0,
+                    width: 84,
+                    height: 64,
+                    child: _Stop(
+                      item: item,
+                      // A stop lights up as the line gets to it.
+                      reached: !t.isBefore(_moment(item)) && x >= i * step - 1,
+                      running: item.isRunning(t),
+                      delay: Duration(milliseconds: 500 + i * 120),
+                    ),
+                  ),
+              ],
+            ),
+          );
+        },
+      );
 }
 
 /// How far the day has come at [t], counted in stops: 1.5 is half way from
 /// the second to the third.
-double dayProgress(List<ConferenceEvent> stops, DateTime t) {
-  if (!t.isAfter(stops.first.start)) return 0;
+double dayProgress(List<DateTime> stops, DateTime t) {
+  if (!t.isAfter(stops.first)) return 0;
   for (var i = 1; i < stops.length; i++) {
-    final from = stops[i - 1].start;
-    final to = stops[i].start;
+    final from = stops[i - 1];
+    final to = stops[i];
     if (t.isBefore(to)) {
-      return i -
-          1 +
-          t.difference(from).inSeconds / to.difference(from).inSeconds;
+      final span = to.difference(from).inSeconds;
+      if (span <= 0) return i - 1;
+      return i - 1 + (t.difference(from).inSeconds / span).clamp(0.0, 1.0);
     }
   }
   return stops.length - 1;
@@ -889,29 +1002,44 @@ class _NowDotState extends State<_NowDot> with SingleTickerProviderStateMixin {
   );
 }
 
-String _railLabel(AppLocalizations l, ConferenceEvent e) => switch (e) {
-  ConferenceEvent.opening => l.homeRailOpening,
-  ConferenceEvent.session1 => l.homeRailYourTalk,
-  ConferenceEvent.workshop => l.homeRailWorkshop,
-  ConferenceEvent.bookFair => l.homeRailBookFair,
-  ConferenceEvent.session3 => l.homeRailSession3,
-  ConferenceEvent.session4 => l.homeRailSession4,
-  ConferenceEvent.closing => l.homeRailClosing,
-  ConferenceEvent.honoring => l.homeRailHonoring,
-  _ => e.title(l),
-};
+/// A word or two: the titles do not fit the rail.
+String _railLabel(AppLocalizations l, AgendaItem i) {
+  final e = i.event;
+  if (e != null) {
+    return switch (e.mine?.role) {
+      ProgramRole.speaker => l.homeRailYourTalk,
+      ProgramRole.chair => l.homeRailChair,
+      _ => switch (e.type) {
+        ProgramType.opening => l.homeRailOpening,
+        ProgramType.closing => l.homeRailClosing,
+        ProgramType.bookFair => l.homeRailBookFair,
+        _ => typeLabel(l, e),
+      },
+    };
+  }
+  return switch (i.id) {
+    'flight-in-off' => l.homeRailTakeOff,
+    'flight-in' => l.homeRailArrival,
+    'flight-out' => l.homeRailDeparture,
+    'hotel-in' => l.homeRailHotelIn,
+    'hotel-out' => l.homeRailHotelOut,
+    final id when id.contains('-stop-') => l.homeRailTransit,
+    _ when i.appointment != null => l.calPrivate,
+    _ => l.homeRailCar,
+  };
+}
 
-/// One event on the rail. Hollow while it is to come, gold once it starts,
+/// One appointment on the rail. Hollow while it is to come, gold once it starts,
 /// with a halo while it runs. The guest's own talk is orange until it is over.
 class _Stop extends StatelessWidget {
   const _Stop({
-    required this.event,
+    required this.item,
     required this.reached,
     required this.running,
     required this.delay,
   });
 
-  final ConferenceEvent event;
+  final AgendaItem item;
   final bool reached;
   final bool running;
   final Duration delay;
@@ -919,7 +1047,8 @@ class _Stop extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final live = reached && running;
-    final talk = event.isTalk && (!reached || running);
+    final talk =
+        item.event?.mine?.role == ProgramRole.speaker && (!reached || running);
     final size = talk ? 20.0 : 12.0;
     final motion = _motion(context, 450);
     final Widget node = Stack(
@@ -969,7 +1098,7 @@ class _Stop extends StatelessWidget {
             left: 0,
             right: 0,
             child: Text(
-              event.clock,
+              item.allDay ? '' : formatClock(item.start).split(' ').first,
               textAlign: TextAlign.center,
               style: body(
                 size: 11,
@@ -984,11 +1113,10 @@ class _Stop extends StatelessWidget {
             left: -10,
             right: -10,
             child: Text(
-              _railLabel(context.l10n, event),
+              _railLabel(context.l10n, item),
               textAlign: TextAlign.center,
               maxLines: 1,
-              softWrap: false,
-              overflow: TextOverflow.visible,
+              overflow: TextOverflow.ellipsis,
               style: body(
                 size: 11,
                 weight: live || talk ? FontWeight.w800 : FontWeight.w400,

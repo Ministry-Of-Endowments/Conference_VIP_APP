@@ -3,16 +3,22 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../api/api_client.dart';
+import '../api/saved_session.dart';
+import '../api/session.dart';
 import '../app/gears.dart';
 import '../app/locale.dart';
 import '../app/theme.dart';
 import '../app/widgets.dart';
 import 'login_screen.dart';
+import 'shell.dart';
 
 /// The opening moment, after the conference title "Inventors in Islam": a gear
 /// train in the manner of al-Jazari's drawings is engraved in gold, turns and
 /// comes to rest, and the two logos appear at its heart. The logos then glide
 /// to their place on the sign-in screen (a [Hero]). A tap skips ahead.
+///
+/// A guest who is still signed in goes straight to the app.
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
 
@@ -36,9 +42,16 @@ class _SplashScreenState extends State<SplashScreen>
   bool _started = false;
   bool _left = false;
 
+  late final Future<void> _restored = _restore();
+
+  static Future<void> _restore() async {
+    if (await SavedSession.restore()) unawaited(ApiClient.catchUp());
+  }
+
   @override
   void initState() {
     super.initState();
+    unawaited(_restored);
     _c.addStatusListener((s) {
       if (s == AnimationStatus.completed && _still == null) _leave();
     });
@@ -69,15 +82,21 @@ class _SplashScreenState extends State<SplashScreen>
     super.dispose();
   }
 
-  void _leave() {
+  Future<void> _leave() async {
     if (_left || !mounted) return;
     _left = true;
+    await _restored;
+    // The server may have ended the session meanwhile: the app root has
+    // already opened the sign-in screen.
+    if (!mounted) return;
+    final signedIn = Session.isSignedIn;
     _exit.forward();
     Navigator.of(context).pushReplacement(
       PageRouteBuilder(
         transitionDuration: const Duration(milliseconds: 750),
-        pageBuilder: (_, _, _) =>
-            const LoginScreen(askBiometric: true, fromSplash: true),
+        pageBuilder: (_, _, _) => signedIn
+            ? const VipShell()
+            : const LoginScreen(askBiometric: true, fromSplash: true),
         transitionsBuilder: (_, a, _, child) => FadeTransition(
           opacity: CurvedAnimation(parent: a, curve: Curves.easeInOut),
           child: child,

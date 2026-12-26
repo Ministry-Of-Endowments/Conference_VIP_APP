@@ -4,45 +4,114 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:vip_app/api/guest_calendar.dart';
+import 'package:vip_app/api/program.dart';
 import 'package:vip_app/api/session.dart';
+import 'package:vip_app/api/stay.dart';
+import 'package:vip_app/api/travel.dart';
+import 'package:vip_app/app/agenda.dart';
 import 'package:vip_app/app/gears.dart';
 import 'package:vip_app/app/locale.dart';
 import 'package:vip_app/app/schedule.dart';
 import 'package:vip_app/app/widgets.dart';
 import 'package:vip_app/screens/home_screen.dart';
-import 'package:vip_app/screens/program_screen.dart';
 
 void main() {
   DateTime day1(int h, [int m = 0, int s = 0]) =>
       DateTime(2027, 1, 26, h, m, s);
   DateTime day2(int h, [int m = 0]) => DateTime(2027, 1, 27, h, m);
 
+  ProgramEvent event(
+    int id,
+    DateTime start,
+    DateTime end, {
+    String? title,
+    ProgramType type = ProgramType.scientific,
+    String venue = 'القاعة الرئيسية',
+    ProgramRole? role,
+  }) => ProgramEvent(
+    id: id,
+    title: title ?? 'جلسة $id',
+    type: type,
+    start: start,
+    end: end,
+    venue: venue,
+    mine: role == null ? null : ProgramPart(id: id, role: role),
+  );
+  final program = [
+    event(1, day1(9), day1(11), type: ProgramType.opening),
+    event(2, day1(11), day1(12, 30), role: ProgramRole.speaker),
+    event(
+      3,
+      day1(16, 30),
+      day1(18),
+      type: ProgramType.bookFair,
+      role: ProgramRole.participant,
+      venue: '',
+    ),
+    event(4, day2(9, 30), day2(11, 30)),
+    event(5, day2(15, 30), day2(17), type: ProgramType.closing),
+  ];
+
+  /// Everything has answered, with no trip and no stay.
+  void load(List<ProgramEvent> events) {
+    ProgramService.current.value = events;
+    TravelService.current.value = const GuestTrip();
+    StayService.current.value = const StayAnswer(null);
+    GuestCalendarService.current.value = const GuestCalendar();
+  }
+
   group('schedule', () {
-    test('events are in order and do not overlap', () {
-      const all = ConferenceEvent.values;
-      for (var i = 1; i < all.length; i++) {
-        expect(all[i].start.isBefore(all[i - 1].end), isFalse);
-      }
+    test('Home features the next event, and a new one for half an hour', () {
+      int? at(DateTime t) => featuredEvent(program, t)?.id;
+      expect(at(DateTime(2026, 12, 24)), 1);
+      expect(at(day1(9, 29)), 1);
+      expect(at(day1(9, 30)), 2);
+      expect(at(day1(23)), 4);
+      // The last one stays to its end.
+      expect(at(day2(16, 59)), 5);
+      expect(at(day2(17)), isNull);
+      expect(featuredEvent(const [], day1(9)), isNull);
     });
 
-    test('Home features the next event, and a new one for half an hour', () {
-      ConferenceEvent? at(DateTime t) => ConferenceEvent.featuredAt(t);
-      expect(at(DateTime(2026, 12, 24)), ConferenceEvent.opening);
-      expect(at(day1(9, 29)), ConferenceEvent.opening);
-      expect(at(day1(9, 30)), ConferenceEvent.session1);
-      // Lunch is not featured.
-      expect(at(day1(13)), ConferenceEvent.workshop);
-      expect(at(day1(23)), ConferenceEvent.session3);
-      expect(at(day2(16, 59)), ConferenceEvent.honoring);
-      expect(at(day2(17)), isNull);
+    test('of two that start together the guest\'s own comes first', () {
+      final two = [
+        event(1, day1(9), day1(10)),
+        event(2, day1(9), day1(10), role: ProgramRole.chair),
+        event(3, day1(10), day1(11), role: ProgramRole.chair),
+      ];
+      expect(featuredEvent(two, day1(8))?.id, 2);
+      // One shorter than half an hour goes when it ends.
+      final short = [
+        event(1, day1(9), day1(9, 10)),
+        event(2, day1(10), day1(11)),
+      ];
+      expect(featuredEvent(short, day1(9, 10))?.id, 2);
     });
 
     test('the rail moves from stop to stop', () {
-      final stops = ConferenceEvent.onDay(0, breaks: false);
+      final stops = [day1(9), day1(11), day1(13, 30), day1(16, 30)];
       expect(dayProgress(stops, day1(8)), 0);
       expect(dayProgress(stops, day1(10)), 0.5);
       expect(dayProgress(stops, day1(11)), 1);
       expect(dayProgress(stops, day1(20)), 3);
+      expect(dayProgress([day1(9)], day1(20)), 0);
+      expect(dayProgress([day1(9), day1(9)], day1(9, 1)), 1);
+    });
+
+    test('a full day shows the four around the next one', () {
+      final items = agendaItems(
+        program: [
+          for (var i = 0; i < 7; i++)
+            event(i, day1(9 + i), day1(10 + i), role: ProgramRole.participant),
+        ],
+      );
+      List<int> at(DateTime t) => [
+        for (final i in railStops(items, t)) i.event!.id,
+      ];
+      expect(at(day1(8)), [0, 1, 2, 3]);
+      expect(at(day1(12, 30)), [3, 4, 5, 6]);
+      expect(at(day1(23)), [3, 4, 5, 6]);
     });
   });
 
@@ -87,7 +156,10 @@ void main() {
       }
     });
 
+    setUp(() => load(program));
+
     tearDown(() {
+      Agenda.clear();
       Session.clear();
       AppLocale.notifier.value = AppLocale.ar;
     });
@@ -151,7 +223,7 @@ void main() {
 
       await tick(tester, day1(9, 30));
       expect(find.text(l.homeNow), findsNothing);
-      expect(find.text(l.programScientificSession1), findsOneWidget);
+      expect(find.text('جلسة 2'), findsOneWidget);
       await leave(tester);
     });
 
@@ -160,7 +232,7 @@ void main() {
     ) async {
       now = day1(8, 59);
       final l = await pump(tester, HomeScreen(now: () => now));
-      final stop = find.byKey(const ValueKey(ConferenceEvent.bookFair));
+      final stop = find.byKey(const ValueKey('event-3'));
       final before = tester.state(
         find.descendant(of: stop, matching: find.byType(FadeSlideIn)),
       );
@@ -178,6 +250,16 @@ void main() {
     testWidgets('fits a small phone in both languages at every stage', (
       tester,
     ) async {
+      load([
+        event(
+          9,
+          day1(8),
+          day1(8, 30),
+          title: 'جلسة علمية طويلة العنوان عن إسهامات المخترعين في الحضارة',
+          role: ProgramRole.chair,
+        ),
+        ...program,
+      ]);
       for (final locale in [AppLocale.ar, AppLocale.en]) {
         for (final t in [
           DateTime(2026, 12, 24, 10),
@@ -199,32 +281,51 @@ void main() {
       await leave(tester);
     });
 
+    testWidgets('your day has only the guest\'s own', (tester) async {
+      now = day1(8);
+      final l = await pump(tester, HomeScreen(now: () => now));
+      expect(find.text(l.homeRailYourTalk), findsOneWidget);
+      expect(find.text(l.homeRailOpening), findsNothing);
+      expect(find.text(l.calCount(2, localDigits(2))), findsOneWidget);
+      // The day after has nothing: the nearest one with something.
+      await tick(tester, day2(8));
+      expect(find.text(l.homeRailYourTalk), findsOneWidget);
+      await leave(tester);
+    });
+
+    testWidgets('says so with no program, no plans, or no network', (
+      tester,
+    ) async {
+      now = day1(0).subtract(const Duration(days: 5));
+      load(const []);
+      final l = await pump(tester, HomeScreen(now: () => now));
+      expect(find.text(l.calNoProgram), findsOneWidget);
+      expect(find.text(l.homeNoPlans), findsOneWidget);
+      expect(find.text('٥'), findsOneWidget);
+
+      Agenda.clear();
+      Agenda.failed.value = {
+        AgendaSource.program,
+        AgendaSource.trip,
+        AgendaSource.stay,
+        AgendaSource.appointments,
+      };
+      await tick(tester, now);
+      expect(find.text(l.progLoadFailed), findsOneWidget);
+      expect(find.text(l.homePlansFailed), findsOneWidget);
+
+      load(program);
+      Agenda.failed.value = const {};
+      await tick(tester, now);
+      expect(find.text('جلسة 1'), findsOneWidget);
+      await leave(tester);
+    });
+
     testWidgets('says goodbye after the conference', (tester) async {
       now = day2(18);
       final l = await pump(tester, HomeScreen(now: () => now));
       expect(find.text(l.homeConferenceOver), findsOneWidget);
       expect(find.text(l.homeOverTitle), findsOneWidget);
-      await leave(tester);
-    });
-
-    testWidgets('the program marks only what is running', (tester) async {
-      now = DateTime(2026, 12, 24);
-      final l = await pump(tester, ProgramScreen(now: () => now));
-      expect(find.text(l.programNow), findsNothing);
-      await tick(tester, day1(9, 5));
-      expect(find.text(l.programNow), findsOneWidget);
-      await tick(tester, day1(11, 5));
-      expect(find.text(l.programNow), findsNothing);
-      await leave(tester);
-    });
-
-    testWidgets('the program opens on the second day during it', (
-      tester,
-    ) async {
-      now = day2(9, 45);
-      final l = await pump(tester, ProgramScreen(now: () => now));
-      expect(find.text(l.programScientificSession3), findsOneWidget);
-      expect(find.text(l.programNow), findsOneWidget);
       await leave(tester);
     });
   });
