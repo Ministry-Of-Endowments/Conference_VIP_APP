@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../api/notifications.dart';
 import '../api/program.dart';
 import '../api/session.dart';
+import '../api/support_requests.dart';
 import '../api/travel.dart';
 import '../app/agenda.dart';
 import '../app/cairo_time.dart';
@@ -18,7 +19,6 @@ import '../app/session_refresh.dart';
 import '../app/theme.dart';
 import '../app/widgets.dart';
 import 'book_fair_screen.dart';
-import 'guest_chat_screen.dart';
 import 'car_entry.dart';
 import 'home_car_card.dart';
 import 'my_trip_screen.dart';
@@ -34,10 +34,13 @@ import 'ticket_screen.dart';
 // Spacing follows Figma frame "02 · الرئيسية · غامق" (390 wide):
 // cards sit 16 from the screen edges, headings and the top row 20.
 class HomeScreen extends StatelessWidget {
-  const HomeScreen({super.key, this.now = cairoNow});
+  const HomeScreen({super.key, this.now = cairoNow, this.onSupport});
 
   /// The clock, so tests can fix the time.
   final DateTime Function() now;
+
+  /// Opens the Support tab, for the chat button.
+  final VoidCallback? onSupport;
 
   @override
   Widget build(BuildContext context) {
@@ -50,9 +53,9 @@ class HomeScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Padding(
-                padding: EdgeInsets.symmetric(horizontal: 4),
-                child: _TopRow(),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 4),
+                child: _TopRow(onSupport: onSupport),
               ),
               const SizedBox(height: 12),
               Padding(
@@ -195,7 +198,9 @@ class HomeScreen extends StatelessWidget {
 }
 
 class _TopRow extends StatelessWidget {
-  const _TopRow();
+  const _TopRow({required this.onSupport});
+
+  final VoidCallback? onSupport;
 
   @override
   Widget build(BuildContext context) {
@@ -218,10 +223,18 @@ class _TopRow extends StatelessWidget {
             fit: BoxFit.contain,
           ),
           const Spacer(),
-          _IconBubble(
-            icon: 'chat',
-            badge: true,
-            page: () => const GuestChatScreen(),
+          // The guest's conversations are their support requests.
+          ValueListenableBuilder(
+            valueListenable: SupportService.unread,
+            builder: (context, unread, _) => Semantics(
+              button: true,
+              label: context.l10n.navSupport,
+              child: PressScale(
+                key: const ValueKey('home-chat'),
+                onTap: onSupport,
+                child: _Bubble(icon: 'chat', badge: unread.isNotEmpty),
+              ),
+            ),
           ),
           const SizedBox(width: 8),
           ValueListenableBuilder<int>(
@@ -250,27 +263,38 @@ class _IconBubble extends StatelessWidget {
   final Widget Function() page;
 
   @override
+  Widget build(BuildContext context) => OpensTo(
+    page: page,
+    child: _Bubble(icon: icon, badge: badge),
+  );
+}
+
+/// A round button of the top row, with a dot when something is unread.
+class _Bubble extends StatelessWidget {
+  const _Bubble({required this.icon, required this.badge});
+
+  final String icon;
+  final bool badge;
+
+  @override
   Widget build(BuildContext context) {
-    return OpensTo(
-      page: page,
-      child: SizedBox(
-        width: 44,
-        height: 44,
-        child: Stack(
-          children: [
-            Container(
-              decoration: BoxDecoration(
-                color: VipColors.surfaceCard,
-                borderRadius: BorderRadius.circular(22),
-                border: Border.all(color: VipColors.borderDefault),
-              ),
-              alignment: Alignment.center,
-              child: VipIcon(icon, size: 20),
+    return SizedBox(
+      width: 44,
+      height: 44,
+      child: Stack(
+        children: [
+          Container(
+            decoration: BoxDecoration(
+              color: VipColors.surfaceCard,
+              borderRadius: BorderRadius.circular(22),
+              border: Border.all(color: VipColors.borderDefault),
             ),
-            if (badge)
-              const PositionedDirectional(end: 10, top: 9, child: _PulseDot()),
-          ],
-        ),
+            alignment: Alignment.center,
+            child: VipIcon(icon, size: 20),
+          ),
+          if (badge)
+            const PositionedDirectional(end: 10, top: 9, child: _PulseDot()),
+        ],
       ),
     );
   }

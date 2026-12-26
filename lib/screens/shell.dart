@@ -36,6 +36,13 @@ class VipShell extends StatefulWidget {
 class _VipShellState extends State<VipShell> with WidgetsBindingObserver {
   int _index = 0;
 
+  /// Kept, so changing tabs does not rebuild Home. Its chat button opens the
+  /// Support tab.
+  late final _home = HomeScreen(
+    onSupport: () => setState(() => _index = _supportTab),
+  );
+  static const _supportTab = 2;
+
   /// When the profile was last loaded; returning to the app reloads it if
   /// this is older than [_reloadAfter].
   DateTime _loadedAt = DateTime.now();
@@ -178,12 +185,12 @@ class _VipShellState extends State<VipShell> with WidgetsBindingObserver {
       body: SessionRebuild(
         child: IndexedStack(
           index: _index,
-          children: const [
-            HomeScreen(),
-            ProgramScreen(showBack: false),
-            SupportScreen(),
-            LibraryScreen(showBack: false),
-            AccountScreen(showBack: false),
+          children: [
+            _home,
+            const ProgramScreen(showBack: false),
+            const SupportScreen(),
+            const LibraryScreen(showBack: false),
+            const AccountScreen(showBack: false),
           ],
         ),
       ),
