@@ -1,9 +1,10 @@
+import com.google.gms.googleservices.GoogleServicesTask
 import java.util.Properties
 
 plugins {
     id("com.android.application")
-    // Applied below, only when google-services.json knows this app ID.
-    id("com.google.gms.google-services") apply false
+    // Reads the Firebase file chosen below.
+    id("com.google.gms.google-services")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
@@ -21,13 +22,12 @@ val hasReleaseKey = keyProperties.getProperty("storeFile") != null
 val isStaging = project.findProperty("staging")?.toString() == "true"
 val appId = if (isStaging) "com.conference.app.staging" else "com.conference.app"
 
-// Reads google-services.json (Firebase push notifications). An app ID missing
-// from that file would stop the build, so that app is built without push until
-// it is added in Firebase and the file is replaced.
-if (file("google-services.json").readText().contains("\"$appId\"")) {
-    apply(plugin = "com.google.gms.google-services")
-} else {
-    logger.warn("google-services.json has no $appId: building without push notifications.")
+// Each app has its own Firebase project (push notifications).
+val firebaseFile = if (isStaging) "google-services-staging.json" else "google-services.json"
+afterEvaluate {
+    tasks.withType<GoogleServicesTask>().configureEach {
+        googleServicesJsonFiles.set(listOf(file(firebaseFile)))
+    }
 }
 
 android {

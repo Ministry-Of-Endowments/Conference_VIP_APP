@@ -25,10 +25,9 @@ Each build talks to one API:
 Write the addresses without `/api`; the app adds it. Both APKs can be
 installed on one phone; the testing one is named "المؤتمر الدولي Testing".
 
-The staging app has no push notifications until `com.conference.app.staging`
-is added as an Android app in the Firebase project and
-`android/app/google-services.json` is replaced with the new download, which
-lists both apps. Nothing else needs changing.
+Each app has its own Firebase project: staging reads
+`android/app/google-services-staging.json` and testing reads
+`android/app/google-services.json`.
 
 An address saved on the phone from the
 sign-in screen (long-press the logo) still wins over the one in the build.
