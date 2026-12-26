@@ -2,8 +2,8 @@ import java.util.Properties
 
 plugins {
     id("com.android.application")
-    // Reads google-services.json (Firebase push notifications).
-    id("com.google.gms.google-services")
+    // Applied below, only when google-services.json knows this app ID.
+    id("com.google.gms.google-services") apply false
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
@@ -16,6 +16,20 @@ val keyProperties = Properties().apply {
 }
 val hasReleaseKey = keyProperties.getProperty("storeFile") != null
 
+// -Pstaging=true builds the staging app: its own ID and name, so it installs
+// next to the testing app.
+val isStaging = project.findProperty("staging")?.toString() == "true"
+val appId = if (isStaging) "com.conference.app.staging" else "com.conference.app"
+
+// Reads google-services.json (Firebase push notifications). An app ID missing
+// from that file would stop the build, so that app is built without push until
+// it is added in Firebase and the file is replaced.
+if (file("google-services.json").readText().contains("\"$appId\"")) {
+    apply(plugin = "com.google.gms.google-services")
+} else {
+    logger.warn("google-services.json has no $appId: building without push notifications.")
+}
+
 android {
     namespace = "org.fekrahouse.vip_app"
     compileSdk = flutter.compileSdkVersion
@@ -27,7 +41,9 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.conference.app"
+        applicationId = appId
+        manifestPlaceholders["appLabel"] =
+            if (isStaging) "المؤتمر الدولي Staging" else "المؤتمر الدولي"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion

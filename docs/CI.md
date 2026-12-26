@@ -16,15 +16,21 @@ are obfuscated).
 
 Each build talks to one API:
 
-| Build | API |
-|---|---|
-| Android staging | `https://staging.conference.awqaf-eg.com` |
-| Android testing | `http://41.128.145.3:8081`, or the address given when running by hand |
-| iOS | same as Android testing |
+| Build | API | App ID |
+|---|---|---|
+| Android staging | `https://staging.conference.awqaf-eg.com` | `com.conference.app.staging` |
+| Android testing | `http://41.128.145.3:8081`, or the address given when running by hand | `com.conference.app` |
+| iOS | same as Android testing | `ConferenceAPPLE` |
 
-Write the addresses without `/api`; the app adds it. Both APKs have the same
-app ID (`com.conference.app`), so a phone holds one of them at a time and
-installing one replaces the other. An address saved on the phone from the
+Write the addresses without `/api`; the app adds it. Both APKs can be
+installed on one phone; the staging one is named "المؤتمر الدولي Staging".
+
+The staging app has no push notifications until `com.conference.app.staging`
+is added as an Android app in the Firebase project and
+`android/app/google-services.json` is replaced with the new download, which
+lists both apps. Nothing else needs changing.
+
+An address saved on the phone from the
 sign-in screen (long-press the logo) still wins over the one in the build.
 
 ## Without secrets

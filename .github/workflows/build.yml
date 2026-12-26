@@ -1,5 +1,6 @@
 # Builds two Android APKs (staging and testing) and the iOS IPA on every push,
-# and on demand. The two APKs differ only in the API address baked into them.
+# and on demand. The two APKs differ in API address, app ID and name, so both
+# can be installed on one phone.
 #
 # Without signing secrets the APK is signed with the debug key and the IPA is
 # unsigned (it cannot be installed until it is signed). Add the secrets listed
@@ -78,18 +79,19 @@ jobs:
         id: build
         run: |
           build_apk() {
-            local name="$1" api="$2"
+            local name="$1" api="$2" staging="$3"
             local file="international-conference-$name-${{ github.run_number }}-${GITHUB_SHA::7}.apk"
             flutter build apk --release \
               --build-number=${{ github.run_number }} \
               --dart-define=API_BASE_URL="$api" \
+              --android-project-arg=staging="$staging" \
               --obfuscate --split-debug-info="build/symbols/android/$name"
             mkdir -p "out/$name"
             cp build/app/outputs/flutter-apk/app-release.apk "out/$name/$file"
             echo "${name}_file=$file" >> "$GITHUB_OUTPUT"
           }
-          build_apk staging "$STAGING_API_BASE_URL"
-          build_apk testing "$API_BASE_URL"
+          build_apk staging "$STAGING_API_BASE_URL" true
+          build_apk testing "$API_BASE_URL" false
 
       - uses: actions/upload-artifact@v4
         id: upload_staging

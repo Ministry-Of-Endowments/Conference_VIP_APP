@@ -10,6 +10,7 @@ are in the repository and must match the app IDs:
 | Platform | App ID | File |
 |---|---|---|
 | Android | `com.conference.app` | `android/app/google-services.json` |
+| Android staging | `com.conference.app.staging` (not in Firebase yet, so no push) | `android/app/google-services.json` |
 | iOS | `ConferenceAPPLE` | `ios/Runner/GoogleService-Info.plist` |
 
 `lib/api/push.dart` registers the phone with the API (`/api/device-tokens`)
