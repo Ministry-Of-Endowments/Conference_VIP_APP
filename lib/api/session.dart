@@ -151,6 +151,10 @@ class Session {
   /// example). Screens that show the profile rebuild when it moves.
   static final changes = ValueNotifier<int>(0);
 
+  /// Counts profile reloads, changed or not. Photos on screen load again
+  /// when it moves, as a file can be replaced behind the same link.
+  static final reloads = ValueNotifier<int>(0);
+
   /// Counts sessions the server ended: the account was disabled, the guest
   /// apologised, or the password was reset (Mini-SRS FR-GST-11, BR-GST-05).
   /// The app root sends the guest back to the sign-in screen when it moves.

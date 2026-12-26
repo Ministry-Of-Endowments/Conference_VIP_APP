@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:flutter/foundation.dart' show ValueNotifier, listEquals;
 import 'package:http/http.dart' as http;
 import 'package:http_parser/http_parser.dart';
 
@@ -131,9 +132,6 @@ class ApiClient {
     } catch (_) {
       // Offline, or the session ended (handled at the app root).
     }
-    if (!Session.isSignedIn) return;
-    unawaited(_loadPhoto());
-    unawaited(_loadDriverPhoto());
   }
 
   /// Loads the assigned driver's photo into [Session.driverPhoto], when the
@@ -145,7 +143,7 @@ class ApiClient {
     try {
       final bytes = await getBytes(url);
       if (Session.profile == p && bytes.isNotEmpty) {
-        Session.driverPhoto.value = bytes;
+        _show(Session.driverPhoto, bytes);
       }
     } catch (_) {
       // Keep the initial.
@@ -158,39 +156,58 @@ class ApiClient {
   ///
   /// If the server has ended the session (account disabled, guest
   /// apologised), the refresh fails and [Session.ended] moves instead.
+  ///
+  /// The photos load again even when the profile is the same: staff can
+  /// replace a file without changing its id or link.
   static Future<bool> reloadProfile() async {
     if (!Session.isSignedIn) return false;
     final json = await get(
       Session.isVip ? '/api/vip-guests/me' : '/api/guests/me',
     );
     final raw = jsonEncode(json);
-    if (!Session.isSignedIn || raw == Session.profileJson) return false;
-    Session.profile = GuestProfile.fromJson(json);
-    Session.profileJson = raw;
-    Session.driverPhoto.value = null;
+    if (!Session.isSignedIn) return false;
+    final changed = raw != Session.profileJson;
+    if (changed) {
+      Session.profile = GuestProfile.fromJson(json);
+      Session.profileJson = raw;
+      Session.driverPhoto.value = null;
+    }
+    unawaited(_loadPhoto());
     unawaited(_loadDriverPhoto());
+    Session.reloads.value++;
+    if (!changed) return false;
     Session.changes.value++;
     unawaited(SavedSession.sync());
     return true;
   }
 
   /// Loads the VIP protocol photo, or else the account photo, into
-  /// [Session.photo]. A missing or failed photo leaves the initial shown.
+  /// [Session.photo]. A failed load keeps what is shown; a guest with no
+  /// photo any more goes back to the initial.
   static Future<void> _loadPhoto() async {
     final p = Session.profile;
     if (p == null) return;
+    if (p.photoDownloadUrl == null && p.userPhotoDownloadUrl == null) {
+      Session.photo.value = null;
+      return;
+    }
     for (final url in [p.photoDownloadUrl, p.userPhotoDownloadUrl]) {
       if (url == null) continue;
       try {
         final bytes = await getBytes(url);
         if (Session.profile == p && bytes.isNotEmpty) {
-          Session.photo.value = bytes;
+          _show(Session.photo, bytes);
           return;
         }
       } catch (_) {
         // Try the next photo, or keep the initial.
       }
     }
+  }
+
+  /// The same photo loaded again leaves the screen as it is.
+  static void _show(ValueNotifier<Uint8List?> photo, Uint8List bytes) {
+    if (!listEquals(photo.value, bytes)) photo.value = bytes;
   }
 
   /// `POST /api/auth/logout`: revokes the refresh token and the current

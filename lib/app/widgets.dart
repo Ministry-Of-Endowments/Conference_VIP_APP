@@ -864,6 +864,8 @@ class RingPainter extends CustomPainter {
 
 /// Figma "O · Toast": 60-tall highlight card 16 from the edges and 92 above
 /// the bottom, gold check badge on the right. Slides up, holds, fades out.
+/// A long message, such as the server's reason, wraps: the card grows upwards
+/// and stays longer.
 void showVipToast(
   BuildContext context,
   String message, {
@@ -905,7 +907,9 @@ class _VipToastState extends State<_VipToast>
     with SingleTickerProviderStateMixin {
   late final AnimationController _c = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 2600),
+    duration: Duration(
+      milliseconds: 2600 + ((widget.message.length - 30) * 60).clamp(0, 5400),
+    ),
   )..forward().whenComplete(widget.onDone);
 
   @override
@@ -933,8 +937,8 @@ class _VipToastState extends State<_VipToast>
       child: Material(
         color: Colors.transparent,
         child: Container(
-          height: 60,
-          padding: const EdgeInsetsDirectional.only(start: 12, end: 16),
+          constraints: const BoxConstraints(minHeight: 60),
+          padding: const EdgeInsetsDirectional.fromSTEB(12, 11, 16, 11),
           decoration: BoxDecoration(
             color: VipColors.surfaceHighlight,
             borderRadius: BorderRadius.circular(18),
@@ -964,8 +968,6 @@ class _VipToastState extends State<_VipToast>
               Expanded(
                 child: Text(
                   widget.message,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
                   style: body(size: 14, weight: FontWeight.w700),
                 ),
               ),
