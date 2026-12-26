@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../api/api_client.dart';
 import '../api/biometric_login.dart';
 import '../api/push.dart';
+import '../api/saved_session.dart';
 import '../api/session.dart';
 import '../app/glass.dart';
 import '../app/locale.dart';
@@ -40,11 +41,15 @@ class AccountScreen extends StatelessWidget {
 
   Future<void> _signOut(BuildContext context) async {
     final nav = Navigator.of(context, rootNavigator: true);
+    // First, so closing the app now cannot leave the guest signed in.
+    await SavedSession.forget();
     await Push.stop();
     // Fingerprint sign-in keeps this refresh token on the device, so it is
     // revoked on the server only when fingerprint sign-in is off.
     if (!await BiometricLogin.isEnabled()) await ApiClient.logout();
     Session.clear();
+    // A call that was running may have kept it again.
+    await SavedSession.sync();
     nav.pushAndRemoveUntil(vipRoute(const LoginScreen()), (_) => false);
   }
 

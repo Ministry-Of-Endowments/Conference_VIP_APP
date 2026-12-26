@@ -8,6 +8,7 @@ import 'package:http_parser/http_parser.dart';
 
 import '../app/locale.dart';
 import 'api_config.dart';
+import 'saved_session.dart';
 import 'session.dart';
 
 /// A failed call, with a message that can be shown to the guest.
@@ -105,6 +106,32 @@ class ApiClient {
       Session.clear();
       rethrow;
     }
+    unawaited(SavedSession.sync());
+    unawaited(_loadPhoto());
+    unawaited(_loadDriverPhoto());
+  }
+
+  /// After [SavedSession.restore]: the app is already open with what was
+  /// kept, and this brings what changed since. Offline, that still shows; if
+  /// the server has ended the session, [Session.ended] moves.
+  static Future<void> catchUp() async {
+    try {
+      final me = await get('/api/auth/me');
+      final roles = ((me['roles'] as List?) ?? const []).cast<String>();
+      if (!Session.isSignedIn) return;
+      // A guest may have become a VIP, or the other way round.
+      if (roles.contains(Session.vipRole) != Session.isVip &&
+          (roles.contains(Session.vipRole) ||
+              roles.contains(Session.guestRole))) {
+        Session.roles = roles;
+        Session.changes.value++;
+        unawaited(SavedSession.sync());
+      }
+      await reloadProfile();
+    } catch (_) {
+      // Offline, or the session ended (handled at the app root).
+    }
+    if (!Session.isSignedIn) return;
     unawaited(_loadPhoto());
     unawaited(_loadDriverPhoto());
   }
@@ -143,6 +170,7 @@ class ApiClient {
     Session.driverPhoto.value = null;
     unawaited(_loadDriverPhoto());
     Session.changes.value++;
+    unawaited(SavedSession.sync());
     return true;
   }
 
@@ -194,9 +222,10 @@ class ApiClient {
           },
         )
         .timeout(_timeout);
+    final used = Session.accessToken;
     var res = await fetch();
     if (res.statusCode == 401 && Session.refreshToken != null) {
-      await _refreshOrEnd();
+      if (used == Session.accessToken) await _refreshOrEnd();
       res = await fetch();
     }
     if (res.statusCode < 200 || res.statusCode >= 300) {
@@ -283,11 +312,13 @@ class ApiClient {
 
   /// Runs [call]; on 401 refreshes the access token once and runs it again.
   static Future<T> _retrying<T>(Future<T> Function() call) async {
+    final used = Session.accessToken;
     try {
       return await call();
     } on ApiException catch (e) {
       if (e.statusCode != 401 || Session.refreshToken == null) rethrow;
-      await _refreshOrEnd();
+      // Another call may have renewed it meanwhile.
+      if (used == Session.accessToken) await _refreshOrEnd();
       return call();
     }
   }
@@ -297,11 +328,15 @@ class ApiClient {
   /// was reset), the session is over: it is cleared and [Session.ended]
   /// moves, so the app returns to the sign-in screen.
   static Future<void> _refreshOrEnd() async {
+    final token = Session.refreshToken;
     try {
       await _refresh();
     } on ApiException catch (e) {
-      if (e.statusCode == 401 && Session.isSignedIn) {
+      if (e.statusCode == 401 &&
+          Session.isSignedIn &&
+          Session.refreshToken == token) {
         Session.clear();
+        unawaited(SavedSession.sync());
         Session.ended.value++;
         throw ApiException(
           tr(
@@ -316,15 +351,37 @@ class ApiClient {
   }
 
   /// `POST /api/auth/refresh`: a new access token; the refresh token stays.
-  static Future<void> _refresh() async {
+  ///
+  /// Calls that find the access token expired together, as when the app opens
+  /// after a while, share one refresh.
+  static Future<void> _refresh() {
+    final token = Session.refreshToken;
+    if (_refreshing case (final t, final running) when t == token) {
+      return running;
+    }
+    late final Future<void> running;
+    running = _renew(token).whenComplete(() {
+      if (identical(_refreshing?.$2, running)) _refreshing = null;
+    });
+    _refreshing = (token, running);
+    return running;
+  }
+
+  static (String?, Future<void>)? _refreshing;
+
+  static Future<void> _renew(String? token) async {
     final data = await _send(
       'POST',
       '/api/auth/refresh',
-      body: {'refreshToken': Session.refreshToken},
+      body: {'refreshToken': token},
     );
+    // The guest signed out meanwhile: the answer is nobody's.
+    if (Session.refreshToken != token) throw ApiException('', statusCode: 0);
     Session.accessToken = data['accessToken'] as String?;
     Session.refreshToken =
         data['refreshToken'] as String? ?? Session.refreshToken;
+    // Before the profile is loaded there is nobody to keep yet.
+    if (Session.isSignedIn) unawaited(SavedSession.sync());
   }
 
   static Map<String, dynamic> _object(Object? data) =>

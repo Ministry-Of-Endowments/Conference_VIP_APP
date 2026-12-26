@@ -130,9 +130,8 @@ class AssignedCar {
   final String? driverPhotoUrl;
 }
 
-/// Tokens and profile for this run of the app. Kept in memory only: the
-/// guest signs in again after the app is closed, with the password or with
-/// the fingerprint (see BiometricLogin).
+/// Tokens and profile for this run of the app. SavedSession keeps them, in
+/// the Keychain / Keystore, for the next one.
 class Session {
   Session._();
 
