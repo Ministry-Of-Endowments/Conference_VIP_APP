@@ -1,20 +1,31 @@
 # CI: APK and IPA builds
 
 `.github/workflows/build.yml` runs on every push, and by hand from the
-Actions tab ("Run workflow", where the API address can be changed).
+Actions tab ("Run workflow", where the testing API address can be changed).
 
 | Job | Runner | Output (Actions → run → Artifacts) |
 |---|---|---|
-| Android APK | `ubuntu-latest` | `android-apk`, `android-debug-symbols` |
+| Android APKs | `ubuntu-latest` | `android-apk-staging`, `android-apk-testing`, `android-debug-symbols` |
 | iOS IPA | `macos-latest` | `ios-ipa`, `ios-debug-symbols` |
 
-Files are named `international-conference-<run number>-<commit>.apk|ipa`.
+APKs are named `international-conference-<staging|testing>-<run number>-<commit>.apk`
+and the IPA `international-conference-<run number>-<commit>.ipa`.
 The run number is also the build number. Artifacts are kept for 14 days,
 the debug symbols for 30 (needed to read crash stack traces, since builds
 are obfuscated).
 
-The app talks to the test API (`http://41.128.145.3:8081`) unless another
-address is given when running the workflow by hand.
+Each build talks to one API:
+
+| Build | API |
+|---|---|
+| Android staging | `https://staging.conference.awqaf-eg.com` |
+| Android testing | `http://41.128.145.3:8081`, or the address given when running by hand |
+| iOS | same as Android testing |
+
+Write the addresses without `/api`; the app adds it. Both APKs have the same
+app ID (`com.conference.app`), so a phone holds one of them at a time and
+installing one replaces the other. An address saved on the phone from the
+sign-in screen (long-press the logo) still wins over the one in the build.
 
 ## Without secrets
 
@@ -97,4 +108,4 @@ repository.
   there when the project upgrades.
 - iOS allows plain-http API calls (`NSAllowsArbitraryLoads` in
   `ios/Runner/Info.plist`) and Android allows cleartext traffic, because the
-  API is not on https yet. Remove both once it is.
+  testing API is not on https yet. Remove both once it is.
