@@ -43,7 +43,7 @@ android {
     defaultConfig {
         applicationId = appId
         manifestPlaceholders["appLabel"] =
-            if (isStaging) "المؤتمر الدولي Staging" else "المؤتمر الدولي"
+            if (isStaging) "المؤتمر الدولي" else "المؤتمر الدولي Testing"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion

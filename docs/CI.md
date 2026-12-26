@@ -23,7 +23,7 @@ Each build talks to one API:
 | iOS | same as Android testing | `ConferenceAPPLE` |
 
 Write the addresses without `/api`; the app adds it. Both APKs can be
-installed on one phone; the staging one is named "المؤتمر الدولي Staging".
+installed on one phone; the testing one is named "المؤتمر الدولي Testing".
 
 The staging app has no push notifications until `com.conference.app.staging`
 is added as an Android app in the Firebase project and
