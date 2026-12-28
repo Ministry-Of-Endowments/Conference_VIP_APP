@@ -197,23 +197,26 @@ void main() {
 
   testWidgets('a reply says what its writer does', (tester) async {
     final t = service.threads[2]!;
-    SupportComment by(int id, String name, String role) => SupportComment(
-      id: id,
-      authorId: 40 + id,
-      authorName: name,
-      authorRole: role,
-      content: 'رد $id',
-      createdAt: _at(12, 20 + id),
-    );
+    SupportComment by(int id, String name, List<String> roles) =>
+        SupportComment(
+          id: id,
+          authorId: 40 + id,
+          authorName: name,
+          authorRoles: roles,
+          content: 'رد $id',
+          createdAt: _at(12, 20 + id),
+        );
     service.threads[2] = SupportThread(
       details: t.details,
       steps: t.steps,
       comments: [
-        by(1, 'محمد حسن', 'HotelSupervisor'),
-        by(2, 'موظف بلا دور', ''),
-        by(3, 'موظف آخر', 'SomethingNew'),
-        by(4, 'غرفة العمليات', 'OperationsRoom'),
-        by(5, '', 'Administrator'),
+        by(1, 'محمد حسن', ['HotelSupervisor']),
+        by(2, 'موظف بلا دور', []),
+        by(3, 'موظف آخر', ['SomethingNew']),
+        by(4, 'غرفة العمليات', ['OperationsRoom']),
+        by(5, '', ['Administrator']),
+        by(6, 'سارة علي', ['SomethingNew', 'Coordinator']),
+        by(7, 'عمر فؤاد', ['FlightOfficer']),
       ],
     );
     final l = await pump(tester, SupportThreadScreen(id: 2, now: () => _now));
@@ -223,6 +226,8 @@ void main() {
       'موظف آخر',
       'غرفة العمليات',
       l.supRoleAdmin,
+      'سارة علي · ${l.supRoleCoordinator}',
+      'عمر فؤاد · ${l.supRoleFlights}',
     ]) {
       expect(find.text(sender, skipOffstage: false), findsOneWidget);
     }

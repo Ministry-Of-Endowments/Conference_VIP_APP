@@ -3950,6 +3950,18 @@ abstract class AppLocalizations {
   /// **'Car officer'**
   String get supRoleCars;
 
+  /// No description provided for @supRoleCoordinator.
+  ///
+  /// In en, this message translates to:
+  /// **'Coordinator'**
+  String get supRoleCoordinator;
+
+  /// No description provided for @supRoleFlights.
+  ///
+  /// In en, this message translates to:
+  /// **'Flight officer'**
+  String get supRoleFlights;
+
   /// No description provided for @supRoleOps.
   ///
   /// In en, this message translates to:

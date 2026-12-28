@@ -1005,6 +1005,8 @@
   "supRoleStay": "Accommodation officer",
   "supRoleReception": "Reception officer",
   "supRoleCars": "Car officer",
+  "supRoleCoordinator": "Coordinator",
+  "supRoleFlights": "Flight officer",
   "supRoleOps": "Operations room",
   "supRoleAdmin": "Conference management",
   "calCtxHotel": "Hotel",

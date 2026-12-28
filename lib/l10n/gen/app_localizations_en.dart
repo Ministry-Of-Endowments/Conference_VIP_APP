@@ -2181,6 +2181,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get supRoleCars => 'Car officer';
 
   @override
+  String get supRoleCoordinator => 'Coordinator';
+
+  @override
+  String get supRoleFlights => 'Flight officer';
+
+  @override
   String get supRoleOps => 'Operations room';
 
   @override

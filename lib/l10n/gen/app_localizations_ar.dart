@@ -2154,6 +2154,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get supRoleCars => 'مسئول السيارات';
 
   @override
+  String get supRoleCoordinator => 'منسق';
+
+  @override
+  String get supRoleFlights => 'مسئول الطيران';
+
+  @override
   String get supRoleOps => 'غرفة العمليات';
 
   @override

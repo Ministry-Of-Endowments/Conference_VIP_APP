@@ -642,6 +642,8 @@
   "supRoleStay": "مسئول الإقامة",
   "supRoleReception": "مسئول الاستقبال",
   "supRoleCars": "مسئول السيارات",
+  "supRoleCoordinator": "منسق",
+  "supRoleFlights": "مسئول الطيران",
   "supRoleOps": "غرفة العمليات",
   "supRoleAdmin": "إدارة المؤتمر",
   "calCtxHotel": "الفندق",
