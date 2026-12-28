@@ -2279,4 +2279,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get calAboutAppointment => 'About';
+
+  @override
+  String get arrivalWelcome => 'Welcome to Cairo';
+
+  @override
+  String get arrivalContinue => 'Tap to continue';
 }

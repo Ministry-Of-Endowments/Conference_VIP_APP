@@ -7,6 +7,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vip_app/api/saved_session.dart';
 import 'package:vip_app/api/session.dart';
 import 'package:vip_app/api/support_requests.dart';
+import 'package:vip_app/app/theme.dart';
+import 'package:vip_app/app/widgets.dart';
 import 'package:vip_app/main.dart';
 import 'package:vip_app/screens/login_screen.dart';
 import 'package:vip_app/screens/shell.dart';
@@ -53,31 +55,48 @@ void main() {
       await close(tester);
     });
 
-    testWidgets('the chat button on Home opens the Support tab', (
+    testWidgets('light and dark mode are switched on Home', (tester) async {
+      AppTheme.notifier.value = ThemeMode.dark;
+      addTearDown(() => AppTheme.notifier.value = ThemeMode.system);
+      await open(tester);
+      final mode = find.byKey(const ValueKey('home-mode'));
+      String icon() => tester
+          .widget<VipIcon>(
+            find.descendant(of: mode, matching: find.byType(VipIcon)),
+          )
+          .name;
+      await AppTheme.set(ThemeMode.dark);
+      await tester.pump();
+      await tester.tap(mode);
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(AppTheme.notifier.value, ThemeMode.light);
+      expect(icon(), 'moon');
+      await tester.tap(mode);
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(AppTheme.notifier.value, ThemeMode.dark);
+      expect(icon(), 'sun');
+      await close(tester);
+    });
+
+    testWidgets('the Support tab says what is unread and opens', (
       tester,
     ) async {
       await open(tester);
-      final chat = find.byKey(const ValueKey('home-chat'));
-      final dot = find.descendant(
-        of: chat,
-        matching: find.byType(PositionedDirectional),
-      );
+      final badge = find.byKey(const ValueKey('support-unread'));
       // IndexedStack keeps the other tabs offstage, which find skips.
       expect(find.byType(SupportScreen), findsNothing);
       SupportService.unread.value = const {};
       await tester.pump();
-      expect(dot, findsNothing);
+      expect(badge, findsNothing);
       SupportService.unread.value = const {
         7: [1],
       };
       await tester.pump();
-      expect(dot, findsOneWidget);
+      expect(badge, findsOneWidget);
 
-      await tester.tap(chat);
+      await tester.tap(badge);
       await tester.pump(const Duration(milliseconds: 500));
       expect(find.byType(SupportScreen), findsOneWidget);
-      // The tab itself, not a page over the shell.
-      expect(find.byType(VipShell), findsOneWidget);
       await close(tester);
     });
 

@@ -175,12 +175,6 @@ class AccountScreen extends StatelessWidget {
                               ),
                               const _BiometricRow(),
                               _MenuRow(
-                                icon: 'sun',
-                                label: l10n.accountMenuLightMode,
-                                onTap: AppTheme.toggle,
-                                isOn: AppTheme.isLight,
-                              ),
-                              _MenuRow(
                                 icon: 'b_star',
                                 label: l10n.accountMenuGlassMode,
                                 last: true,

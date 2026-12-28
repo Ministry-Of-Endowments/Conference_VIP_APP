@@ -1053,5 +1053,7 @@
   "calStatusErrand": "Out on an errand",
   "calStatusCheckedOut": "Checked out of the hotel",
   "calStatusLeft": "Left Egypt",
-  "calAboutAppointment": "About"
+  "calAboutAppointment": "About",
+  "arrivalWelcome": "Welcome to Cairo",
+  "arrivalContinue": "Tap to continue"
 }

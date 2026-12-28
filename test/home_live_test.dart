@@ -227,6 +227,23 @@ void main() {
       await leave(tester);
     });
 
+    testWidgets('welcomes a guest who arrived before the first day', (
+      tester,
+    ) async {
+      now = day1(8).subtract(const Duration(days: 2));
+      final l = await pump(tester, HomeScreen(now: () => now));
+      expect(find.text(l.homeWelcomeSoon), findsOneWidget);
+      GuestCalendarService.current.value = const GuestCalendar(
+        status: GuestStatus(code: 'ArrivedAtAirport'),
+      );
+      await tester.pump();
+      expect(find.text(l.homeWelcomeSoon), findsNothing);
+      expect(find.text(l.arrivalWelcome), findsOneWidget);
+      await tick(tester, day1(8));
+      expect(find.text(l.homeWelcome), findsOneWidget);
+      await leave(tester);
+    });
+
     testWidgets('no stop on the rail blinks when the day starts', (
       tester,
     ) async {

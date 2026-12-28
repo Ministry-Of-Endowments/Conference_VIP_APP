@@ -673,5 +673,7 @@
   "calStatusErrand": "في مشوار خارجي",
   "calStatusCheckedOut": "غادرتم الفندق",
   "calStatusLeft": "غادرتم مصر",
-  "calAboutAppointment": "عن الموعد"
+  "calAboutAppointment": "عن الموعد",
+  "arrivalWelcome": "أهلًا بكم في القاهرة",
+  "arrivalContinue": "المسوا الشاشة للمتابعة"
 }

@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
+import '../api/guest_calendar.dart';
 import '../api/notifications.dart';
 import '../api/program.dart';
 import '../api/session.dart';
-import '../api/support_requests.dart';
 import '../api/travel.dart';
 import '../app/agenda.dart';
 import '../app/cairo_time.dart';
@@ -18,6 +18,7 @@ import '../app/schedule.dart';
 import '../app/session_refresh.dart';
 import '../app/theme.dart';
 import '../app/widgets.dart';
+import 'arrival_screen.dart';
 import 'book_fair_screen.dart';
 import 'car_entry.dart';
 import 'home_car_card.dart';
@@ -34,16 +35,26 @@ import 'ticket_screen.dart';
 // Spacing follows Figma frame "02 · الرئيسية · غامق" (390 wide):
 // cards sit 16 from the screen edges, headings and the top row 20.
 class HomeScreen extends StatelessWidget {
-  const HomeScreen({super.key, this.now = cairoNow, this.onSupport});
+  const HomeScreen({
+    super.key,
+    this.now = cairoNow,
+    this.nameKey,
+    this.hideName,
+  });
 
   /// The clock, so tests can fix the time.
   final DateTime Function() now;
 
-  /// Opens the Support tab, for the chat button.
-  final VoidCallback? onSupport;
+  /// On the guest's name, which the arrival welcome glides to.
+  final GlobalKey? nameKey;
+
+  /// True while the name is still on its way.
+  final ValueNotifier<bool>? hideName;
 
   @override
   Widget build(BuildContext context) {
+    final hidden = hideName;
+    final name = Text(Persona.fullName, key: nameKey, style: display(size: 30));
     return SafeArea(
       bottom: false,
       child: ProfileRefresh(
@@ -55,7 +66,7 @@ class HomeScreen extends StatelessWidget {
             children: [
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 4),
-                child: _TopRow(onSupport: onSupport),
+                child: const _TopRow(),
               ),
               const SizedBox(height: 12),
               Padding(
@@ -69,17 +80,23 @@ class HomeScreen extends StatelessWidget {
                         child: LiveClock(
                           now: now,
                           select: _welcomeDay,
-                          builder: (context, t) => Text(
-                            switch (_welcomeDay(t)) {
-                              < 0 => context.l10n.homeWelcomeSoon,
-                              0 => context.l10n.homeWelcome,
-                              1 => context.l10n.homeWelcomeDay2,
-                              _ => context.l10n.homeWelcomeAfter,
-                            },
-                            style: body(
-                              size: 12,
-                              weight: FontWeight.w800,
-                              color: VipColors.goldText,
+                          builder: (context, t) => ValueListenableBuilder(
+                            valueListenable: GuestCalendarService.current,
+                            builder: (context, _, _) => Text(
+                              switch (_welcomeDay(t)) {
+                                // Many arrive days before it opens.
+                                < 0 when ArrivalWelcome.hasArrived =>
+                                  context.l10n.arrivalWelcome,
+                                < 0 => context.l10n.homeWelcomeSoon,
+                                0 => context.l10n.homeWelcome,
+                                1 => context.l10n.homeWelcomeDay2,
+                                _ => context.l10n.homeWelcomeAfter,
+                              },
+                              style: body(
+                                size: 12,
+                                weight: FontWeight.w800,
+                                color: VipColors.goldText,
+                              ),
                             ),
                           ),
                         ),
@@ -92,10 +109,16 @@ class HomeScreen extends StatelessWidget {
                         child: FittedBox(
                           fit: BoxFit.scaleDown,
                           alignment: AlignmentDirectional.topStart,
-                          child: Text(
-                            Persona.fullName,
-                            style: display(size: 30),
-                          ),
+                          child: hidden == null
+                              ? name
+                              : ValueListenableBuilder(
+                                  valueListenable: hidden,
+                                  builder: (context, hide, child) => Opacity(
+                                    opacity: hide ? 0 : 1,
+                                    child: child,
+                                  ),
+                                  child: name,
+                                ),
                         ),
                       ),
                     ),
@@ -198,13 +221,11 @@ class HomeScreen extends StatelessWidget {
 }
 
 class _TopRow extends StatelessWidget {
-  const _TopRow({required this.onSupport});
-
-  final VoidCallback? onSupport;
+  const _TopRow();
 
   @override
   Widget build(BuildContext context) {
-    // RTL: Awqaf logo on the far right, then the Council logo; chat then bell on the left.
+    // RTL: Awqaf logo on the far right, then the Council logo; light/dark then bell on the left.
     return SizedBox(
       height: 48,
       child: Row(
@@ -223,19 +244,7 @@ class _TopRow extends StatelessWidget {
             fit: BoxFit.contain,
           ),
           const Spacer(),
-          // The guest's conversations are their support requests.
-          ValueListenableBuilder(
-            valueListenable: SupportService.unread,
-            builder: (context, unread, _) => Semantics(
-              button: true,
-              label: context.l10n.navSupport,
-              child: PressScale(
-                key: const ValueKey('home-chat'),
-                onTap: onSupport,
-                child: _Bubble(icon: 'chat', badge: unread.isNotEmpty),
-              ),
-            ),
-          ),
+          const _ModeButton(),
           const SizedBox(width: 8),
           ValueListenableBuilder<int>(
             valueListenable: NotificationService.unread,
@@ -246,6 +255,27 @@ class _TopRow extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Switches between light and dark. It shows the mode a tap brings: the sun
+/// in dark mode, the moon in light.
+class _ModeButton extends StatelessWidget {
+  const _ModeButton();
+
+  @override
+  Widget build(BuildContext context) {
+    final light = AppTheme.isLight;
+    return Semantics(
+      button: true,
+      label: context.l10n.accountMenuLightMode,
+      toggled: light,
+      child: PressScale(
+        key: const ValueKey('home-mode'),
+        onTap: AppTheme.toggle,
+        child: _Bubble(icon: light ? 'moon' : 'sun'),
       ),
     );
   }
@@ -271,7 +301,7 @@ class _IconBubble extends StatelessWidget {
 
 /// A round button of the top row, with a dot when something is unread.
 class _Bubble extends StatelessWidget {
-  const _Bubble({required this.icon, required this.badge});
+  const _Bubble({required this.icon, this.badge = false});
 
   final String icon;
   final bool badge;

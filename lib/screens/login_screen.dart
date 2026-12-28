@@ -602,8 +602,8 @@ class _Brand extends StatelessWidget {
             ),
           ),
         ),
-        // Light / dark mode, beside the language pill. Same switch as in
-        // My Account.
+        // Light / dark mode, beside the language pill. Home has the
+        // same switch.
         PositionedDirectional(
           end: 108,
           top: 16,

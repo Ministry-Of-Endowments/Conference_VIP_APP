@@ -9,6 +9,7 @@ import '../api/session.dart';
 import '../app/gears.dart';
 import '../app/locale.dart';
 import '../app/theme.dart';
+import '../app/unveil.dart';
 import '../app/widgets.dart';
 import 'login_screen.dart';
 import 'shell.dart';
@@ -179,7 +180,7 @@ class _SplashScreenState extends State<SplashScreen>
                     animation: Listenable.merge([_c, _exit]),
                     builder: (context, child) => Opacity(
                       opacity: 1 - _exit.value,
-                      child: _Unveil(
+                      child: Unveil(
                         progress: _part(0.48, 0.78, Curves.easeInOut),
                         child: child!,
                       ),
@@ -222,34 +223,6 @@ class _SplashScreenState extends State<SplashScreen>
           },
         ),
       ),
-    );
-  }
-}
-
-/// Uncovers its child in the reading direction, with a soft edge, as a pen
-/// would write it.
-class _Unveil extends StatelessWidget {
-  const _Unveil({required this.progress, required this.child});
-
-  final double progress;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    if (progress >= 1) return child;
-    if (progress <= 0) return Opacity(opacity: 0, child: child);
-    const soft = 0.25;
-    final edge = progress * (1 + soft);
-    final rtl = Directionality.of(context) == TextDirection.rtl;
-    return ShaderMask(
-      blendMode: BlendMode.dstIn,
-      shaderCallback: (rect) => LinearGradient(
-        begin: rtl ? Alignment.centerRight : Alignment.centerLeft,
-        end: rtl ? Alignment.centerLeft : Alignment.centerRight,
-        colors: const [Colors.white, Colors.transparent],
-        stops: [math.max(0, edge - soft), math.min(1, edge)],
-      ).createShader(rect),
-      child: child,
     );
   }
 }

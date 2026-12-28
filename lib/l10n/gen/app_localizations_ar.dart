@@ -2252,4 +2252,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get calAboutAppointment => 'عن الموعد';
+
+  @override
+  String get arrivalWelcome => 'أهلًا بكم في القاهرة';
+
+  @override
+  String get arrivalContinue => 'المسوا الشاشة للمتابعة';
 }

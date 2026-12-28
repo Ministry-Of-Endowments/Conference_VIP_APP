@@ -4141,6 +4141,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'About'**
   String get calAboutAppointment;
+
+  /// No description provided for @arrivalWelcome.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome to Cairo'**
+  String get arrivalWelcome;
+
+  /// No description provided for @arrivalContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to continue'**
+  String get arrivalContinue;
 }
 
 class _AppLocalizationsDelegate
