@@ -85,6 +85,12 @@
   "ticketOrganizedBy": "Organized by the Ministry of Awqaf",
   "ticketCouncil": "Supreme Council for Islamic Affairs",
   "ticketAdded": "Added to Wallet",
+  "idShort": "My ID",
+  "idOpen": "Show my card and QR code",
+  "idOrganization": "Organization",
+  "idNumber": "Guest number",
+  "idShowCode": "Tap the card for a larger code",
+  "idShowFace": "Tap the card for your details",
   "profileEyebrow": "Profile",
   "profileTitle": "My Details",
   "profileContactInfo": "Contact Details",
@@ -203,6 +209,50 @@
     }
   },
   "tripStepCheckIn": "Hotel Check-in",
+  "compTitle": "Companions",
+  "compSameFlight": "On your flight",
+  "compOtherFlight": "Another flight · {flight}",
+  "@compOtherFlight": {
+    "placeholders": {
+      "flight": {
+        "type": "String"
+      }
+    }
+  },
+  "compAway": "Not travelling this way",
+  "compFlightNotSet": "Flight not entered yet",
+  "compStay": "Stay",
+  "compStayNotSet": "Stay not set yet",
+  "compRoom": "Room {room}",
+  "@compRoom": {
+    "placeholders": {
+      "room": {
+        "type": "String"
+      }
+    }
+  },
+  "compPlace": "Actual place of stay",
+  "compReception": "Meeting them at the airport",
+  "compArrivalTicket": "Arrival Ticket",
+  "compReturnTicket": "Return Ticket",
+  "compLoadFailed": "Could not load this companion.",
+  "compGone": "This companion is no longer available.",
+  "compMineTitle": "My trip",
+  "compMineHost": "Travelling with {name}",
+  "@compMineHost": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "compMineReception": "Meeting you at the airport",
+  "compMineLoadFailed": "Your details could not be loaded.",
+  "compMineGone": "Your details are not available now. Please contact the organising committee.",
+  "compStatusAwaiting": "Awaiting arrival",
+  "compStatusAirport": "At the airport",
+  "compStatusCheckedOut": "Checked out of the hotel",
+  "compStatusLeft": "Left Egypt",
   "loginErrUsername": "Enter your username or email.",
   "loginErrPassword": "Enter your password.",
   "loginErrUnexpected": "Could not sign you in. Please try again.",
@@ -590,6 +640,7 @@
   "carReqErrDatePast": "The date can't be in the past.",
   "carReqErrStartRequired": "Choose a start time.",
   "carReqErrStartPast": "That start time has passed. Choose a later one.",
+  "carReqErrAfterReturn": "This is after your return flight. Choose an earlier time.",
   "carReqErrEndBeforeStart": "The end time must be after the start time.",
   "carReqErrSend": "The request could not be sent. Please try again.",
   "carReqErrNotReady": "Car requests are not available yet.",

@@ -398,6 +398,42 @@ abstract class AppLocalizations {
   /// **'Added to Wallet'**
   String get ticketAdded;
 
+  /// No description provided for @idShort.
+  ///
+  /// In en, this message translates to:
+  /// **'My ID'**
+  String get idShort;
+
+  /// No description provided for @idOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Show my card and QR code'**
+  String get idOpen;
+
+  /// No description provided for @idOrganization.
+  ///
+  /// In en, this message translates to:
+  /// **'Organization'**
+  String get idOrganization;
+
+  /// No description provided for @idNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Guest number'**
+  String get idNumber;
+
+  /// No description provided for @idShowCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the card for a larger code'**
+  String get idShowCode;
+
+  /// No description provided for @idShowFace.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the card for your details'**
+  String get idShowFace;
+
   /// No description provided for @profileEyebrow.
   ///
   /// In en, this message translates to:
@@ -835,6 +871,144 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Hotel Check-in'**
   String get tripStepCheckIn;
+
+  /// No description provided for @compTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Companions'**
+  String get compTitle;
+
+  /// No description provided for @compSameFlight.
+  ///
+  /// In en, this message translates to:
+  /// **'On your flight'**
+  String get compSameFlight;
+
+  /// No description provided for @compOtherFlight.
+  ///
+  /// In en, this message translates to:
+  /// **'Another flight · {flight}'**
+  String compOtherFlight(String flight);
+
+  /// No description provided for @compAway.
+  ///
+  /// In en, this message translates to:
+  /// **'Not travelling this way'**
+  String get compAway;
+
+  /// No description provided for @compFlightNotSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Flight not entered yet'**
+  String get compFlightNotSet;
+
+  /// No description provided for @compStay.
+  ///
+  /// In en, this message translates to:
+  /// **'Stay'**
+  String get compStay;
+
+  /// No description provided for @compStayNotSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Stay not set yet'**
+  String get compStayNotSet;
+
+  /// No description provided for @compRoom.
+  ///
+  /// In en, this message translates to:
+  /// **'Room {room}'**
+  String compRoom(String room);
+
+  /// No description provided for @compPlace.
+  ///
+  /// In en, this message translates to:
+  /// **'Actual place of stay'**
+  String get compPlace;
+
+  /// No description provided for @compReception.
+  ///
+  /// In en, this message translates to:
+  /// **'Meeting them at the airport'**
+  String get compReception;
+
+  /// No description provided for @compArrivalTicket.
+  ///
+  /// In en, this message translates to:
+  /// **'Arrival Ticket'**
+  String get compArrivalTicket;
+
+  /// No description provided for @compReturnTicket.
+  ///
+  /// In en, this message translates to:
+  /// **'Return Ticket'**
+  String get compReturnTicket;
+
+  /// No description provided for @compLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load this companion.'**
+  String get compLoadFailed;
+
+  /// No description provided for @compGone.
+  ///
+  /// In en, this message translates to:
+  /// **'This companion is no longer available.'**
+  String get compGone;
+
+  /// No description provided for @compMineTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'My trip'**
+  String get compMineTitle;
+
+  /// No description provided for @compMineHost.
+  ///
+  /// In en, this message translates to:
+  /// **'Travelling with {name}'**
+  String compMineHost(String name);
+
+  /// No description provided for @compMineReception.
+  ///
+  /// In en, this message translates to:
+  /// **'Meeting you at the airport'**
+  String get compMineReception;
+
+  /// No description provided for @compMineLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Your details could not be loaded.'**
+  String get compMineLoadFailed;
+
+  /// No description provided for @compMineGone.
+  ///
+  /// In en, this message translates to:
+  /// **'Your details are not available now. Please contact the organising committee.'**
+  String get compMineGone;
+
+  /// No description provided for @compStatusAwaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Awaiting arrival'**
+  String get compStatusAwaiting;
+
+  /// No description provided for @compStatusAirport.
+  ///
+  /// In en, this message translates to:
+  /// **'At the airport'**
+  String get compStatusAirport;
+
+  /// No description provided for @compStatusCheckedOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Checked out of the hotel'**
+  String get compStatusCheckedOut;
+
+  /// No description provided for @compStatusLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Left Egypt'**
+  String get compStatusLeft;
 
   /// No description provided for @loginErrUsername.
   ///
@@ -2623,6 +2797,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'That start time has passed. Choose a later one.'**
   String get carReqErrStartPast;
+
+  /// No description provided for @carReqErrAfterReturn.
+  ///
+  /// In en, this message translates to:
+  /// **'This is after your return flight. Choose an earlier time.'**
+  String get carReqErrAfterReturn;
 
   /// No description provided for @carReqErrEndBeforeStart.
   ///

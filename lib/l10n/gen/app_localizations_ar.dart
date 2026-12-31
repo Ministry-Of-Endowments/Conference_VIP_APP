@@ -196,6 +196,24 @@ class AppLocalizationsAr extends AppLocalizations {
   String get ticketAdded => 'تمت الإضافة إلى المحفظة';
 
   @override
+  String get idShort => 'هويتي';
+
+  @override
+  String get idOpen => 'عرض بطاقتي ورمز QR';
+
+  @override
+  String get idOrganization => 'الجهة';
+
+  @override
+  String get idNumber => 'رقم الضيف';
+
+  @override
+  String get idShowCode => 'اضغطوا على البطاقة لتكبير الرمز';
+
+  @override
+  String get idShowFace => 'اضغطوا على البطاقة لعرض بياناتكم';
+
+  @override
   String get profileEyebrow => 'الملف الشخصي';
 
   @override
@@ -440,6 +458,82 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get tripStepCheckIn => 'تسجيل الدخول';
+
+  @override
+  String get compTitle => 'المرافقون';
+
+  @override
+  String get compSameFlight => 'على رحلتكم نفسها';
+
+  @override
+  String compOtherFlight(String flight) {
+    return 'رحلة أخرى · $flight';
+  }
+
+  @override
+  String get compAway => 'لا سفر في هذا الاتجاه';
+
+  @override
+  String get compFlightNotSet => 'لم تُسجَّل الرحلة بعد';
+
+  @override
+  String get compStay => 'الإقامة';
+
+  @override
+  String get compStayNotSet => 'لم تُحدَّد الإقامة بعد';
+
+  @override
+  String compRoom(String room) {
+    return 'غرفة $room';
+  }
+
+  @override
+  String get compPlace => 'مكان الإقامة الفعلي';
+
+  @override
+  String get compReception => 'في الاستقبال بالمطار';
+
+  @override
+  String get compArrivalTicket => 'تذكرة الوصول';
+
+  @override
+  String get compReturnTicket => 'تذكرة العودة';
+
+  @override
+  String get compLoadFailed => 'تعذّر تحميل بيانات المرافق.';
+
+  @override
+  String get compGone => 'بيانات هذا المرافق لم تعد متاحة.';
+
+  @override
+  String get compMineTitle => 'رحلتي';
+
+  @override
+  String compMineHost(String name) {
+    return 'برفقة $name';
+  }
+
+  @override
+  String get compMineReception => 'في استقبالكم بالمطار';
+
+  @override
+  String get compMineLoadFailed => 'تعذّر تحميل بياناتكم.';
+
+  @override
+  String get compMineGone =>
+      'بياناتكم غير متاحة الآن. يُرجى التواصل مع اللجنة المنظمة.';
+
+  @override
+  String get compStatusAwaiting => 'بانتظار الوصول';
+
+  @override
+  String get compStatusAirport => 'في المطار';
+
+  @override
+  String get compStatusCheckedOut => 'تمت مغادرة الفندق';
+
+  @override
+  String get compStatusLeft => 'تمت المغادرة من مصر';
 
   @override
   String get loginErrUsername => 'أدخلوا اسم المستخدم أو البريد الإلكتروني.';
@@ -1408,6 +1502,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get carReqErrStartPast => 'وقت البداية مضى، اختاروا وقتًا لاحقًا.';
+
+  @override
+  String get carReqErrAfterReturn =>
+      'هذا الموعد بعد موعد رحلة عودتكم. اختاروا موعدًا قبلها.';
 
   @override
   String get carReqErrEndBeforeStart => 'يكون وقت النهاية بعد وقت البداية.';

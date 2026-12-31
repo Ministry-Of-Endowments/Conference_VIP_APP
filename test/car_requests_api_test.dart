@@ -258,6 +258,39 @@ void main() {
       );
     });
 
+    test('a code before the reason is read, and never shown', () async {
+      const reason = 'طلب النقل: لا يمكن حفظ هذه البيانات.';
+      for (final body in [
+        {
+          'code': 'ReturnTimeExceeded',
+          'errors': ['ReturnTimeExceeded: $reason'],
+        },
+        {
+          'errors': ['ReturnTimeExceeded: $reason'],
+        },
+        {
+          'code': 'ReturnTimeExceeded',
+          'errors': [reason],
+        },
+      ]) {
+        createError = {'status': 'error', 'message': 'فشل.', ...body};
+        await expectLater(
+          ApiCarRequestService(now: () => DateTime(2027, 1, 26, 9)).submit(
+            const CarRequestDraft(
+              destination: 'x',
+              mapsLink: 'https://maps.app.goo.gl/x',
+              start: DayTime(12, 0),
+            ),
+          ),
+          throwsA(
+            isA<ApiException>()
+                .having((e) => e.message, 'message', reason)
+                .having((e) => e.codes, 'codes', ['ReturnTimeExceeded']),
+          ),
+        );
+      }
+    });
+
     test(
       'loads the driver photo with the token, on this server only',
       () async {
@@ -295,6 +328,7 @@ void main() {
         );
         expect(say(['OpenRequestExists']), l.carReqErrOpenExists);
         expect(say(['StartAtInPast']), l.carReqErrStartPast);
+        expect(say(['ReturnTimeExceeded']), l.carReqErrAfterReturn);
         expect(say(['InvalidDestinationMapUrl']), l.carReqErrMapsInvalid);
         expect(say(['DestinationTooLong']), l.carReqErrDestinationLong);
         expect(say(['GuestNotesTooLong']), l.carReqErrNotesLong);

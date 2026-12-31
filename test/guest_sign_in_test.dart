@@ -42,6 +42,17 @@ void main() {
           'userName': 'guestuser',
           'assignedCar': null,
         },
+        '/api/companions/me' => {
+          'companion': {
+            'id': 4,
+            'guestId': 9,
+            'fullName': 'John Smith',
+            'email': 'john@example.com',
+            'phoneNumber': '+201000000020',
+            'passportNumber': 'P7654321',
+          },
+          'visa': {'visaNumber': 'V99'},
+        },
         _ => null,
       };
       req.response.statusCode = data == null ? 404 : 200;
@@ -86,6 +97,28 @@ void main() {
       expect(Session.isSignedIn, isTrue);
       expect(Session.userId, read);
     }
+  });
+
+  test('a companion loads only their own, and no passport is kept', () async {
+    roles = ['Companion'];
+    await ApiClient.signIn('john@example.com', 'pw');
+    expect(paths.where((p) => p.endsWith('/me')), [
+      '/api/auth/me',
+      '/api/companions/me',
+    ]);
+    expect(Session.isSignedIn, isTrue);
+    expect((Session.isCompanion, Session.isVip), (true, false));
+    expect(Persona.username, 'john@example.com');
+    // Not a guest's id.
+    expect(Session.profile!.id, 0);
+    for (final private in ['P7654321', 'V99']) {
+      expect(Session.profileJson, isNot(contains(private)));
+    }
+
+    paths.clear();
+    await ApiClient.catchUp();
+    expect(paths, ['/api/auth/me', '/api/companions/me']);
+    expect(Session.isCompanion, isTrue);
   });
 
   test('a staff or driver account is refused', () async {

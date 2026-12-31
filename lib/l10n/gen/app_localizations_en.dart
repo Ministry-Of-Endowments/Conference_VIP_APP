@@ -195,6 +195,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ticketAdded => 'Added to Wallet';
 
   @override
+  String get idShort => 'My ID';
+
+  @override
+  String get idOpen => 'Show my card and QR code';
+
+  @override
+  String get idOrganization => 'Organization';
+
+  @override
+  String get idNumber => 'Guest number';
+
+  @override
+  String get idShowCode => 'Tap the card for a larger code';
+
+  @override
+  String get idShowFace => 'Tap the card for your details';
+
+  @override
   String get profileEyebrow => 'Profile';
 
   @override
@@ -444,6 +462,82 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tripStepCheckIn => 'Hotel Check-in';
+
+  @override
+  String get compTitle => 'Companions';
+
+  @override
+  String get compSameFlight => 'On your flight';
+
+  @override
+  String compOtherFlight(String flight) {
+    return 'Another flight · $flight';
+  }
+
+  @override
+  String get compAway => 'Not travelling this way';
+
+  @override
+  String get compFlightNotSet => 'Flight not entered yet';
+
+  @override
+  String get compStay => 'Stay';
+
+  @override
+  String get compStayNotSet => 'Stay not set yet';
+
+  @override
+  String compRoom(String room) {
+    return 'Room $room';
+  }
+
+  @override
+  String get compPlace => 'Actual place of stay';
+
+  @override
+  String get compReception => 'Meeting them at the airport';
+
+  @override
+  String get compArrivalTicket => 'Arrival Ticket';
+
+  @override
+  String get compReturnTicket => 'Return Ticket';
+
+  @override
+  String get compLoadFailed => 'Could not load this companion.';
+
+  @override
+  String get compGone => 'This companion is no longer available.';
+
+  @override
+  String get compMineTitle => 'My trip';
+
+  @override
+  String compMineHost(String name) {
+    return 'Travelling with $name';
+  }
+
+  @override
+  String get compMineReception => 'Meeting you at the airport';
+
+  @override
+  String get compMineLoadFailed => 'Your details could not be loaded.';
+
+  @override
+  String get compMineGone =>
+      'Your details are not available now. Please contact the organising committee.';
+
+  @override
+  String get compStatusAwaiting => 'Awaiting arrival';
+
+  @override
+  String get compStatusAirport => 'At the airport';
+
+  @override
+  String get compStatusCheckedOut => 'Checked out of the hotel';
+
+  @override
+  String get compStatusLeft => 'Left Egypt';
 
   @override
   String get loginErrUsername => 'Enter your username or email.';
@@ -1428,6 +1522,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get carReqErrStartPast =>
       'That start time has passed. Choose a later one.';
+
+  @override
+  String get carReqErrAfterReturn =>
+      'This is after your return flight. Choose an earlier time.';
 
   @override
   String get carReqErrEndBeforeStart =>

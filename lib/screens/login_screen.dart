@@ -12,7 +12,7 @@ import '../app/locale.dart';
 import '../app/theme.dart';
 import '../app/widgets.dart';
 import 'contact_us_screen.dart';
-import 'shell.dart';
+import 'signed_in_home.dart';
 
 /// Figma "01 · تسجيل الدخول" and its error state "26 · تسجيل الدخول (خطأ)".
 ///
@@ -181,7 +181,7 @@ class _LoginScreenState extends State<LoginScreen>
     Navigator.of(context).pushReplacement(
       PageRouteBuilder(
         transitionDuration: const Duration(milliseconds: 500),
-        pageBuilder: (_, _, _) => const VipShell(),
+        pageBuilder: (_, _, _) => signedInHome(),
         transitionsBuilder: (_, a, _, child) =>
             FadeTransition(opacity: a, child: child),
       ),

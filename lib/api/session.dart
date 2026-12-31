@@ -165,9 +165,19 @@ class Session {
   static const vipRole = 'VipGuest';
   static const guestRole = 'Guest';
 
+  /// The account of someone who travels with a guest. The server gives them
+  /// their own flights, stay and ticket, and nothing else of the app.
+  static const companionRole = 'Companion';
+
   /// Whether the signed-in guest is a VIP. A regular guest gets the car
   /// request screens instead of a permanent car.
   static bool get isVip => roles.contains(vipRole);
+
+  /// Whether a companion is signed in, and not a guest.
+  static bool get isCompanion =>
+      roles.contains(companionRole) &&
+      !roles.contains(vipRole) &&
+      !roles.contains(guestRole);
 
   /// The guest's photo bytes: the VIP protocol photo, else the account
   /// photo, else null. Loaded after sign-in; screens listen to it.

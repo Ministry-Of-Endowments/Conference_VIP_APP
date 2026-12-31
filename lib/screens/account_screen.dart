@@ -39,20 +39,6 @@ class AccountScreen extends StatelessWidget {
   // Switches between Arabic and English; the app rebuilds in the new language.
   void _switchLanguage() => AppLocale.toggle();
 
-  Future<void> _signOut(BuildContext context) async {
-    final nav = Navigator.of(context, rootNavigator: true);
-    // First, so closing the app now cannot leave the guest signed in.
-    await SavedSession.forget();
-    await Push.stop();
-    // Fingerprint sign-in keeps this refresh token on the device, so it is
-    // revoked on the server only when fingerprint sign-in is off.
-    if (!await BiometricLogin.isEnabled()) await ApiClient.logout();
-    Session.clear();
-    // A call that was running may have kept it again.
-    await SavedSession.sync();
-    nav.pushAndRemoveUntil(vipRoute(const LoginScreen()), (_) => false);
-  }
-
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -189,25 +175,7 @@ class AccountScreen extends StatelessWidget {
                       // y 672 sign out.
                       FadeSlideIn(
                         delay: _step * 6,
-                        child: Center(
-                          child: PressScale(
-                            onTap: () => _signOut(context),
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 16,
-                                vertical: 4,
-                              ),
-                              child: Text(
-                                l10n.accountSignOut,
-                                style: body(
-                                  size: 13,
-                                  weight: FontWeight.w800,
-                                  color: VipColors.danger,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
+                        child: const SignOutButton(),
                       ),
                     ],
                   ),
@@ -216,6 +184,79 @@ class AccountScreen extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class SignOutButton extends StatelessWidget {
+  const SignOutButton({super.key});
+
+  static Future<void> _signOut(BuildContext context) async {
+    final nav = Navigator.of(context, rootNavigator: true);
+    // First, so closing the app now cannot leave the guest signed in.
+    await SavedSession.forget();
+    await Push.stop();
+    // Fingerprint sign-in keeps this refresh token on the device, so it is
+    // revoked on the server only when fingerprint sign-in is off.
+    if (!await BiometricLogin.isEnabled()) await ApiClient.logout();
+    Session.clear();
+    // A call that was running may have kept it again.
+    await SavedSession.sync();
+    nav.pushAndRemoveUntil(vipRoute(const LoginScreen()), (_) => false);
+  }
+
+  @override
+  Widget build(BuildContext context) => Center(
+    child: PressScale(
+      onTap: () => _signOut(context),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+        child: Text(
+          context.l10n.accountSignOut,
+          style: body(
+            size: 13,
+            weight: FontWeight.w800,
+            color: VipColors.danger,
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
+/// The settings of the phone alone, for a companion, who has no account page.
+class PhoneSettings extends StatelessWidget {
+  const PhoneSettings({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    return VipCard(
+      radius: 20,
+      child: Column(
+        children: [
+          _MenuRow(
+            icon: 'b_info',
+            label: l.langToggle,
+            first: true,
+            onTap: AppLocale.toggle,
+          ),
+          _MenuRow(
+            icon: 'sun',
+            label: l.accountMenuLightMode,
+            onTap: AppTheme.toggle,
+            isOn: AppTheme.isLight,
+          ),
+          const _BiometricRow(),
+          _MenuRow(
+            icon: 'b_star',
+            label: l.accountMenuGlassMode,
+            last: true,
+            onTap: AppGlass.toggle,
+            isOn: AppGlass.enabled,
+          ),
+        ],
       ),
     );
   }

@@ -719,6 +719,7 @@ String carRequestSendError(AppLocalizations l, Object e) {
     final known = switch (code) {
       'OpenRequestExists' => l.carReqErrOpenExists,
       'StartAtInPast' => l.carReqErrStartPast,
+      'ReturnTimeExceeded' => l.carReqErrAfterReturn,
       'InvalidDestinationMapUrl' => l.carReqErrMapsInvalid,
       'DestinationTooLong' => l.carReqErrDestinationLong,
       'GuestNotesTooLong' => l.carReqErrNotesLong,

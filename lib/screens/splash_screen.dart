@@ -12,7 +12,7 @@ import '../app/theme.dart';
 import '../app/unveil.dart';
 import '../app/widgets.dart';
 import 'login_screen.dart';
-import 'shell.dart';
+import 'signed_in_home.dart';
 
 /// The opening moment, after the conference title "Inventors in Islam": a gear
 /// train in the manner of al-Jazari's drawings is engraved in gold, turns and
@@ -96,7 +96,7 @@ class _SplashScreenState extends State<SplashScreen>
       PageRouteBuilder(
         transitionDuration: const Duration(milliseconds: 750),
         pageBuilder: (_, _, _) => signedIn
-            ? const VipShell()
+            ? signedInHome()
             : const LoginScreen(askBiometric: true, fromSplash: true),
         transitionsBuilder: (_, a, _, child) => FadeTransition(
           opacity: CurvedAnimation(parent: a, curve: Curves.easeInOut),

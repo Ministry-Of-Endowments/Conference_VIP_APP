@@ -476,4 +476,14 @@ class _Fake implements TravelService {
   Future<Uint8List> ticket() async => base64Decode(
     'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
   );
+
+  @override
+  Future<CompanionProfile> me() => throw UnimplementedError();
+
+  @override
+  Future<CompanionProfile> companion(int id) => throw UnimplementedError();
+
+  @override
+  Future<Uint8List> companionTicket(int id, {required bool toCairo}) =>
+      throw UnimplementedError();
 }

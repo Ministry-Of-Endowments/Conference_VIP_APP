@@ -56,7 +56,8 @@ class ApiClient {
 
   /// `POST /api/auth/login`, then `GET /api/auth/me` and the guest's own
   /// profile (`/api/vip-guests/me` or `/api/guests/me`). Fills [Session] only
-  /// when all three succeed and the account is a VIP or a regular guest.
+  /// when all three succeed and the account is a VIP, a regular guest or a
+  /// guest's companion (`/api/companions/me`).
   static Future<void> signIn(String login, String password) async {
     final tokens = await _send(
       'POST',
@@ -89,18 +90,20 @@ class ApiClient {
         profilePath = '/api/vip-guests/me';
       } else if (roles.contains(Session.guestRole)) {
         profilePath = '/api/guests/me';
+      } else if (roles.contains(Session.companionRole)) {
+        profilePath = _companionPath;
       } else {
         throw ApiException(
           tr(
-            'هذا التطبيق مخصص لضيوف المؤتمر.',
-            'This app is for conference guests only.',
+            'هذا التطبيق مخصص لضيوف المؤتمر ومرافقيهم.',
+            'This app is for conference guests and their companions only.',
           ),
         );
       }
       Session.roles = roles;
       // The server sends this id as text.
       Session.userId = int.tryParse('${me['id'] ?? me['userId']}');
-      final json = await get(profilePath);
+      final json = _account(await get(profilePath));
       Session.profile = GuestProfile.fromJson(json);
       Session.profileJson = jsonEncode(json);
     } catch (_) {
@@ -112,6 +115,24 @@ class ApiClient {
     unawaited(_loadDriverPhoto());
   }
 
+  static const _companionPath = '/api/companions/me';
+
+  /// A guest's profile as it is; of a companion's, only what tells who is
+  /// signed in, so the passport and the visa are never kept on the phone.
+  /// The id stays out, as it is not a guest's.
+  static Map<String, dynamic> _account(Map<String, dynamic> json) {
+    if (!Session.isCompanion) return json;
+    final person = json['companion'];
+    final Map<String, dynamic> p = person is Map<String, dynamic>
+        ? person
+        : const {};
+    return {
+      for (final k in const ['fullName', 'email', 'phoneNumber']) k: p[k],
+      // Which account the fingerprint belongs to.
+      'userName': p['email'] ?? 'companion-${p['id']}',
+    };
+  }
+
   /// After [SavedSession.restore]: the app is already open with what was
   /// kept, and this brings what changed since. Offline, that still shows; if
   /// the server has ended the session, [Session.ended] moves.
@@ -121,7 +142,8 @@ class ApiClient {
       final roles = ((me['roles'] as List?) ?? const []).cast<String>();
       if (!Session.isSignedIn) return;
       // A guest may have become a VIP, or the other way round.
-      if (roles.contains(Session.vipRole) != Session.isVip &&
+      if (!Session.isCompanion &&
+          roles.contains(Session.vipRole) != Session.isVip &&
           (roles.contains(Session.vipRole) ||
               roles.contains(Session.guestRole))) {
         Session.roles = roles;
@@ -161,8 +183,14 @@ class ApiClient {
   /// replace a file without changing its id or link.
   static Future<bool> reloadProfile() async {
     if (!Session.isSignedIn) return false;
-    final json = await get(
-      Session.isVip ? '/api/vip-guests/me' : '/api/guests/me',
+    final json = _account(
+      await get(
+        Session.isCompanion
+            ? _companionPath
+            : Session.isVip
+            ? '/api/vip-guests/me'
+            : '/api/guests/me',
+      ),
     );
     final raw = jsonEncode(json);
     if (!Session.isSignedIn) return false;
@@ -507,8 +535,18 @@ class ApiClient {
               .map((e) => e?.toString().trim() ?? '')
               .where((e) => e.isNotEmpty)
         : const <String>[];
-    final codes = entries.where(_isErrorCode).toList();
-    final reason = entries.where((e) => !_isErrorCode(e)).firstOrNull;
+    // One may also come before its reason («ReturnTimeExceeded: طلب النقل: …»)
+    // or by itself in `code`.
+    final code = (json['code'] ?? json['Code'])?.toString() ?? '';
+    final codes = {
+      if (_isErrorCode(code)) code,
+      for (final e in entries)
+        if (_isErrorCode(e)) e else ?_leadingCode.firstMatch(e)?.group(1),
+    }.toList();
+    final reason = entries
+        .where((e) => !_isErrorCode(e))
+        .firstOrNull
+        ?.replaceFirst(_leadingCode, '');
     final message = reason ?? (json['message'] ?? json['Message'])?.toString();
 
     if (res.statusCode >= 200 && res.statusCode < 300 && status != 'error') {
@@ -541,6 +579,11 @@ class ApiClient {
       codes: codes,
     );
   }
+
+  /// Two capitals at least, so a plain word before a colon stays.
+  static final _leadingCode = RegExp(
+    r'^([A-Z][a-z0-9]+(?:[A-Z][a-z0-9]+)+|[A-Z]+(?:_[A-Z]+)+):\s*',
+  );
 
   /// A code is one word in Latin letters, like `StartAtInPast` or
   /// `SUPPORT_REQUEST_COMMENT_CLOSED`; a reason is a sentence.

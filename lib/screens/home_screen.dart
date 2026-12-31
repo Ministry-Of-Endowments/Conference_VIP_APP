@@ -21,6 +21,7 @@ import '../app/widgets.dart';
 import 'arrival_screen.dart';
 import 'book_fair_screen.dart';
 import 'car_entry.dart';
+import 'digital_id.dart';
 import 'home_car_card.dart';
 import 'my_trip_screen.dart';
 import 'program_event_screen.dart';
@@ -71,70 +72,84 @@ class HomeScreen extends StatelessWidget {
               const SizedBox(height: 12),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 4),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                child: Row(
                   children: [
-                    FadeSlideIn(
-                      child: SizedBox(
-                        height: 18,
-                        child: LiveClock(
-                          now: now,
-                          select: _welcomeDay,
-                          builder: (context, t) => ValueListenableBuilder(
-                            valueListenable: GuestCalendarService.current,
-                            builder: (context, _, _) => Text(
-                              switch (_welcomeDay(t)) {
-                                // Many arrive days before it opens.
-                                < 0 when ArrivalWelcome.hasArrived =>
-                                  context.l10n.arrivalWelcome,
-                                < 0 => context.l10n.homeWelcomeSoon,
-                                0 => context.l10n.homeWelcome,
-                                1 => context.l10n.homeWelcomeDay2,
-                                _ => context.l10n.homeWelcomeAfter,
-                              },
-                              style: body(
-                                size: 12,
-                                weight: FontWeight.w800,
-                                color: VipColors.goldText,
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          FadeSlideIn(
+                            child: SizedBox(
+                              height: 18,
+                              child: LiveClock(
+                                now: now,
+                                select: _welcomeDay,
+                                builder: (context, t) => ValueListenableBuilder(
+                                  valueListenable: GuestCalendarService.current,
+                                  builder: (context, _, _) => Text(
+                                    switch (_welcomeDay(t)) {
+                                      // Many arrive days before it opens.
+                                      < 0 when ArrivalWelcome.hasArrived =>
+                                        context.l10n.arrivalWelcome,
+                                      < 0 => context.l10n.homeWelcomeSoon,
+                                      0 => context.l10n.homeWelcome,
+                                      1 => context.l10n.homeWelcomeDay2,
+                                      _ => context.l10n.homeWelcomeAfter,
+                                    },
+                                    style: body(
+                                      size: 12,
+                                      weight: FontWeight.w800,
+                                      color: VipColors.goldText,
+                                    ),
+                                  ),
+                                ),
                               ),
                             ),
                           ),
-                        ),
+                          FadeSlideIn(
+                            delay: const Duration(milliseconds: 80),
+                            child: SizedBox(
+                              height: 50,
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                alignment: AlignmentDirectional.topStart,
+                                child: hidden == null
+                                    ? name
+                                    : ValueListenableBuilder(
+                                        valueListenable: hidden,
+                                        builder: (context, hide, child) =>
+                                            Opacity(
+                                              opacity: hide ? 0 : 1,
+                                              child: child,
+                                            ),
+                                        child: name,
+                                      ),
+                              ),
+                            ),
+                          ),
+                          FadeSlideIn(
+                            delay: const Duration(milliseconds: 160),
+                            child: OpensTo(
+                              page: () => const ServiceTeamScreen(),
+                              color: VipColors.bgBase,
+                              radius: 12,
+                              child: VipChip(
+                                label: Persona.isVip
+                                    ? context.l10n.homeGuestOfHonour
+                                    : context.l10n.homeConferenceGuest,
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                    FadeSlideIn(
-                      delay: const Duration(milliseconds: 80),
-                      child: SizedBox(
-                        height: 50,
-                        child: FittedBox(
-                          fit: BoxFit.scaleDown,
-                          alignment: AlignmentDirectional.topStart,
-                          child: hidden == null
-                              ? name
-                              : ValueListenableBuilder(
-                                  valueListenable: hidden,
-                                  builder: (context, hide, child) => Opacity(
-                                    opacity: hide ? 0 : 1,
-                                    child: child,
-                                  ),
-                                  child: name,
-                                ),
-                        ),
+                    if ((Session.profile?.id ?? 0) > 0) ...const [
+                      SizedBox(width: 12),
+                      FadeSlideIn(
+                        delay: Duration(milliseconds: 200),
+                        child: DigitalIdButton(),
                       ),
-                    ),
-                    FadeSlideIn(
-                      delay: const Duration(milliseconds: 160),
-                      child: OpensTo(
-                        page: () => const ServiceTeamScreen(),
-                        color: VipColors.bgBase,
-                        radius: 12,
-                        child: VipChip(
-                          label: Persona.isVip
-                              ? context.l10n.homeGuestOfHonour
-                              : context.l10n.homeConferenceGuest,
-                        ),
-                      ),
-                    ),
+                    ],
                   ],
                 ),
               ),

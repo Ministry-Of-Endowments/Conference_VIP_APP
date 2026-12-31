@@ -10,7 +10,7 @@ import 'locale.dart';
 /// assigned car and driver come from the signed-in guest's profile
 /// (`GET /api/vip-guests/me`). The hotel comes from
 /// [StayService]. Everything the API does not serve yet (coordinator,
-/// companion, invitation) is demo data.
+/// companion) is demo data.
 class Persona {
   static GuestProfile? get _p => Session.profile;
 
@@ -27,6 +27,12 @@ class Persona {
       !AppLocale.isAr && RegExp('[\u0600-\u06FF]').hasMatch(v)
       ? '\u2067$v\u2069'
       : v;
+
+  /// What the guest's QR code says: their own number, from their id. The
+  /// server has no code of its own for a guest yet, so nothing can check it.
+  static String get invitation =>
+      'CN37-${(_p?.id ?? 0).toString().padLeft(4, '0')}';
+
   static String get username => _p?.userName ?? '';
 
   /// VIP guests (ministers and muftis) have a permanent car and driver;
@@ -71,7 +77,6 @@ class Persona {
   }
 
   // Not served by the API yet: demo data in both languages.
-  static const invitation = 'CN37-0412';
 
   static String get companion => tr('أ. سارة المنصوري', 'Ms. Sara Al-Mansouri');
   static String get companionRole =>

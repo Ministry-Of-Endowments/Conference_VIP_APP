@@ -1,10 +1,7 @@
 import 'dart:async';
-import 'dart:io';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:open_filex/open_filex.dart';
-import 'package:path_provider/path_provider.dart';
 
 import '../api/stay.dart';
 import '../api/travel.dart';
@@ -12,13 +9,13 @@ import '../app/dial.dart';
 import '../app/fold.dart';
 import '../app/formats.dart';
 import '../app/locale.dart';
-import '../app/person_photo.dart';
 import '../app/persona.dart';
 import '../app/theme.dart';
 import '../app/widgets.dart';
 import 'car_entry.dart';
+import 'companion_screen.dart';
 import 'stay_screen.dart';
-import 'support_widgets.dart';
+import 'trip_widgets.dart';
 
 /// Figma "14 · رحلتي · غامق" (node 12:352).
 ///
@@ -59,29 +56,7 @@ class _MyTripScreenState extends State<MyTripScreen> {
     if (_opening) return;
     _opening = true;
     try {
-      final bytes = await TravelService.instance.ticket();
-      if (!mounted) return;
-      final (kind, type) = switch (bytes) {
-        [0x25, 0x50, 0x44, 0x46, ...] => ('pdf', 'application/pdf'),
-        [0x89, 0x50, 0x4E, 0x47, ...] => ('png', 'image/png'),
-        _ => ('jpg', 'image/jpeg'),
-      };
-      try {
-        // The phone's own viewer can also save it. Only the app can read
-        // this folder.
-        final dir = await getTemporaryDirectory();
-        final file = File('${dir.path}/flight-ticket.$kind');
-        await file.writeAsBytes(bytes, flush: true);
-        final result = await OpenFilex.open(file.path, type: type);
-        if (result.type != ResultType.done) throw StateError('no viewer');
-      } catch (_) {
-        if (kind == 'pdf') rethrow;
-        if (mounted) showSupportPhoto(context, bytes);
-      }
-    } catch (_) {
-      if (mounted) {
-        showVipToast(context, context.l10n.tripTicketFailed, icon: 'file');
-      }
+      await openFlightTicket(context, TravelService.instance.ticket);
     } finally {
       _opening = false;
     }
@@ -119,7 +94,7 @@ class _MyTripScreenState extends State<MyTripScreen> {
                                 crossAxisAlignment: CrossAxisAlignment.stretch,
                                 children: [
                                   FadeSlideIn(
-                                    child: _Inset(
+                                    child: TripInset(
                                       child: SizedBox(
                                         height: 18,
                                         child: Text(
@@ -135,7 +110,7 @@ class _MyTripScreenState extends State<MyTripScreen> {
                                   ),
                                   FadeSlideIn(
                                     delay: _step,
-                                    child: _Inset(
+                                    child: TripInset(
                                       child: SizedBox(
                                         height: 58,
                                         child: Text(
@@ -171,7 +146,7 @@ class _MyTripScreenState extends State<MyTripScreen> {
           height: 300,
           child: Center(
             child: _failed
-                ? _Message(
+                ? TripMessage(
                     title: l.tripLoadFailed,
                     action: l.myReqRetry,
                     onAction: _load,
@@ -182,6 +157,7 @@ class _MyTripScreenState extends State<MyTripScreen> {
       ];
     }
     final travel = trip.travel;
+    final companions = trip.companions;
     final next = travel?.next(DateTime.now().toUtc());
     final way = switch (_toCairo) {
       true => travel?.arrival ?? next,
@@ -206,7 +182,10 @@ class _MyTripScreenState extends State<MyTripScreen> {
                     horizontal: 24,
                     vertical: 36,
                   ),
-                  child: _Message(title: l.tripNoneTitle, text: l.tripNoneText),
+                  child: TripMessage(
+                    title: l.tripNoneTitle,
+                    text: l.tripNoneText,
+                  ),
                 ),
               )
             // The other way is another pass: it unfolds too.
@@ -229,7 +208,7 @@ class _MyTripScreenState extends State<MyTripScreen> {
         _heading(l.tripLegs),
         for (final (i, leg) in way.legs.indexed) ...[
           if (i > 0) const SizedBox(height: 8),
-          _LegRow(leg: leg),
+          LegRow(leg: leg),
         ],
       ],
       if (trip.officers.isNotEmpty) ...[
@@ -239,7 +218,25 @@ class _MyTripScreenState extends State<MyTripScreen> {
           if (i > 0) const SizedBox(height: 8),
           FadeSlideIn(
             delay: _step * 3,
-            child: _OfficerCard(officer: officer),
+            child: OfficerCard(officer: officer),
+          ),
+        ],
+      ],
+      if (companions.isNotEmpty) ...[
+        const SizedBox(height: 20),
+        _heading(l.compTitle),
+        for (final (i, c) in companions.indexed) ...[
+          if (i > 0) const SizedBox(height: 8),
+          FadeSlideIn(
+            delay: _step * 3,
+            child: CompanionRow(
+              companion: c,
+              toCairo: way?.toCairo ?? true,
+              guestWay: way,
+              onTap: () =>
+                  Navigator.of(context)
+                      .push(vipRoute(CompanionScreen(companion: c))),
+            ),
           ),
         ],
       ],
@@ -260,7 +257,7 @@ class _MyTripScreenState extends State<MyTripScreen> {
         const SizedBox(height: 24),
         FadeSlideIn(
           delay: _step * 8,
-          child: _OutlineButton(
+          child: TripButton(
             label: l.tripTicket,
             icon: 'b_download',
             onTap: _openTicket,
@@ -270,66 +267,7 @@ class _MyTripScreenState extends State<MyTripScreen> {
     ];
   }
 
-  Widget _heading(String text) => FadeSlideIn(
-    delay: _step * 3,
-    child: _Inset(
-      child: SizedBox(
-        height: 24,
-        child: Text(
-          text,
-          style: body(
-            size: 13,
-            weight: FontWeight.w800,
-            color: VipColors.textSecondary,
-          ),
-        ),
-      ),
-    ),
-  );
-}
-
-/// A line or two in the middle, with a way to try again.
-class _Message extends StatelessWidget {
-  const _Message({required this.title, this.text, this.action, this.onAction});
-
-  final String title;
-  final String? text;
-  final String? action;
-  final VoidCallback? onAction;
-
-  @override
-  Widget build(BuildContext context) => Column(
-    mainAxisSize: MainAxisSize.min,
-    children: [
-      const VipIcon('plane', size: 32),
-      const SizedBox(height: 12),
-      Text(
-        title,
-        textAlign: TextAlign.center,
-        style: body(size: 15, weight: FontWeight.w800),
-      ),
-      if (text != null) ...[
-        const SizedBox(height: 6),
-        Text(
-          text!,
-          textAlign: TextAlign.center,
-          style: body(size: 12, color: VipColors.textTertiary, height: 1.6),
-        ),
-      ],
-      if (action != null)
-        TextButton(
-          onPressed: onAction,
-          child: Text(
-            action!,
-            style: body(
-              size: 13,
-              weight: FontWeight.w800,
-              color: VipColors.goldText,
-            ),
-          ),
-        ),
-    ],
-  );
+  Widget _heading(String text) => TripHeading(text, delay: _step * 3);
 }
 
 /// To Cairo, or back.
@@ -388,134 +326,6 @@ class _WaySwitch extends StatelessWidget {
       ),
     );
   }
-}
-
-/// One flight of a way with stops.
-class _LegRow extends StatelessWidget {
-  const _LegRow({required this.leg});
-
-  final FlightLeg leg;
-
-  @override
-  Widget build(BuildContext context) => VipCard(
-    radius: 16,
-    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
-    child: Row(
-      children: [
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                '${formatAirport(leg.from)} ${tr('إلى', 'to')} '
-                '${formatAirport(leg.to)}',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: body(size: 13, weight: FontWeight.w800),
-              ),
-              const SizedBox(height: 3),
-              Text(
-                [
-                  formatFlight(leg),
-                  // The server has terminals for Cairo only.
-                  for (final t in [leg.fromTerminal, leg.toTerminal])
-                    if (t.isNotEmpty) formatTerminal(t),
-                ].join(' · '),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: body(size: 11, color: VipColors.textTertiary),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(width: 10),
-        Text(
-          '${formatClock(leg.departs)} – ${formatClock(leg.arrives)}',
-          style: body(
-            size: 11,
-            weight: FontWeight.w700,
-            color: VipColors.goldAccent,
-          ),
-        ),
-      ],
-    ),
-  );
-}
-
-class _OfficerCard extends StatelessWidget {
-  const _OfficerCard({required this.officer});
-
-  final ReceptionOfficer officer;
-
-  @override
-  Widget build(BuildContext context) => VipCard(
-    radius: 18,
-    padding: const EdgeInsets.all(12),
-    child: Row(
-      children: [
-        PersonPhoto(url: officer.photoUrl, name: officer.name, size: 48),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                officer.name,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: body(size: 14, weight: FontWeight.w800),
-              ),
-              const SizedBox(height: 3),
-              Text(
-                [
-                  officer.accompanying
-                      ? context.l10n.tripOfficerLeader
-                      : context.l10n.tripOfficerResident,
-                  if (officer.title.isNotEmpty) officer.title,
-                ].join(' · '),
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: body(size: 11, color: VipColors.textTertiary),
-              ),
-              if (officer.phone.isNotEmpty) ...[
-                const SizedBox(height: 3),
-                Text(
-                  formatPhone(officer.phone),
-                  style: body(size: 12, color: VipColors.textSecondary),
-                ),
-              ],
-            ],
-          ),
-        ),
-        if (officer.phone.isNotEmpty)
-          PressScale(
-            scale: 0.9,
-            onTap: () => callReception(context, officer.phone),
-            child: Container(
-              width: 40,
-              height: 40,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: VipColors.goldA(0.12),
-                shape: BoxShape.circle,
-              ),
-              child: const VipIcon('phone', size: 20),
-            ),
-          ),
-      ],
-    ),
-  );
-}
-
-/// Headings sit 20 from the screen edge (4 more than the 16 content inset).
-class _Inset extends StatelessWidget {
-  const _Inset({required this.child});
-
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) =>
-      Padding(padding: const EdgeInsets.symmetric(horizontal: 4), child: child);
 }
 
 /// Boarding pass (Figma 358×300). It arrives folded and opens panel by panel;
@@ -1245,45 +1055,6 @@ class _Step extends StatelessWidget {
               ),
             ],
           ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Secondary 54-tall outlined button (Figma "Button" secondary variant).
-class _OutlineButton extends StatelessWidget {
-  const _OutlineButton({required this.label, required this.icon, this.onTap});
-
-  final String label;
-  final String icon;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return PressScale(
-      onTap: onTap,
-      child: Container(
-        height: 54,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: VipColors.borderStrong),
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Text(
-              label,
-              style: body(
-                size: 16,
-                weight: FontWeight.w800,
-                color: VipColors.goldAccent,
-              ),
-            ),
-            const SizedBox(width: 8),
-            VipIcon(icon, size: 18),
-          ],
         ),
       ),
     );
