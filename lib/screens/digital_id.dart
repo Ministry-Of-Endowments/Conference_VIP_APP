@@ -205,17 +205,28 @@ class _DigitalIdPopupState extends State<_DigitalIdPopup>
                       ),
                     ),
                   ),
-                  const SizedBox(height: 14),
+                  const SizedBox(height: 10),
                   ExcludeSemantics(
-                    child: Text(
-                      hint,
-                      style: body(
-                        size: 12,
-                        color: Colors.white.withValues(alpha: .8),
+                    // Its own ground, as Home's words show through behind.
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 5,
+                      ),
+                      decoration: BoxDecoration(
+                        color: VipColors.ink.withValues(alpha: .88),
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: Text(
+                        hint,
+                        style: body(
+                          size: 12,
+                          color: Colors.white.withValues(alpha: .9),
+                        ),
                       ),
                     ),
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 12),
                   Semantics(
                     button: true,
                     label: MaterialLocalizations.of(context).closeButtonLabel,
@@ -361,11 +372,13 @@ class DigitalIdCard extends StatelessWidget {
                           ),
                         ),
                       ),
-                      Text(
-                        Persona.role,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: body(size: 11, color: VipColors.goldText),
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: AlignmentDirectional.centerStart,
+                        child: Text(
+                          Persona.role,
+                          style: body(size: 11, color: VipColors.goldText),
+                        ),
                       ),
                       const SizedBox(height: 6),
                       const Expanded(
@@ -530,7 +543,9 @@ class _Tile extends StatelessWidget {
   }
 }
 
-/// Up to three lines beside the code.
+/// Up to three details beside the code. A long one takes more lines, and all
+/// of them shrink together when that is too tall: a ministry's name is never
+/// cut on someone's card.
 class _Facts extends StatelessWidget {
   const _Facts();
 
@@ -544,8 +559,8 @@ class _Facts extends StatelessWidget {
         (l.idOrganization, Session.profile?.organization ?? ''),
         (l.homeStay, StayService.current.value?.stay?.hotel ?? ''),
       ].where((f) => f.$2.trim().isNotEmpty);
-      return Column(
-        mainAxisAlignment: MainAxisAlignment.end,
+      final column = Column(
+        mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           for (final (i, (label, value)) in facts.indexed) ...[
@@ -560,11 +575,18 @@ class _Facts extends StatelessWidget {
             ),
             ServerText(
               value,
-              maxLines: 1,
+              maxLines: 3,
               style: body(size: 11.5, weight: FontWeight.w800, height: 1.3),
             ),
           ],
         ],
+      );
+      return LayoutBuilder(
+        builder: (context, box) => FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: AlignmentDirectional.bottomStart,
+          child: SizedBox(width: box.maxWidth, child: column),
+        ),
       );
     },
   );

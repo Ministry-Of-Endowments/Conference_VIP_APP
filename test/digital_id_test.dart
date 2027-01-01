@@ -25,10 +25,11 @@ GuestProfile _guest({
   int id = 58,
   String name = 'د. سامر عبد الرحمن الخطيب',
   String organization = 'جامعة الأزهر الشريف',
+  String role = 'أستاذ الفقه المقارن',
 }) => GuestProfile(
   id: id,
   fullName: name,
-  protocolTitle: 'أستاذ الفقه المقارن',
+  protocolTitle: role,
   countryName: 'الأردن',
   email: 'guest@example.com',
   phoneNumber: '+962700000000',
@@ -196,6 +197,59 @@ void main() {
     expect(onCard(l.idOrganization), findsNothing);
     expect(onCard(l.homeStay), findsNothing);
     await leave(tester);
+  });
+
+  testWidgets('a long organization, role or hotel is never cut', (
+    tester,
+  ) async {
+    const ministry = 'وزارة الاتصالات وتكنولوجيا المعلومات';
+    const long = 'الأمانة العامة للمجلس الأعلى للشئون الإسلامية والأوقاف';
+    for (final (i, (organization, role, hotel)) in const [
+      (ministry, 'وزير الاتصالات وتكنولوجيا المعلومات', 'فندق الماسة'),
+      (
+        long,
+        'رئيس المجلس الأعلى للشئون الإسلامية والأوقاف والمقدسات الإسلامية',
+        'فندق الماسة كابيتال بالعاصمة الإدارية الجديدة',
+      ),
+    ].indexed) {
+      for (final width in const [390.0, 320.0]) {
+        for (final mode in [ThemeMode.dark, ThemeMode.light]) {
+          AppTheme.notifier.value = mode;
+          Session.profile = _guest(organization: organization, role: role);
+          StayService.current.value = StayAnswer(
+            HotelStay(
+              hotel: hotel,
+              room: '1',
+              roomTypeAr: '',
+              roomTypeEn: '',
+              checkIn: DateTime(2027, 1, 25),
+              checkOut: DateTime(2027, 1, 28),
+              nights: 3,
+            ),
+          );
+          await pump(tester, size: Size(width, 844), still: true);
+          await tester.tap(button);
+          await run(tester);
+          for (final text in [organization, role, hotel]) {
+            final paragraph = tester.renderObject<RenderParagraph>(
+              find.descendant(
+                of: onCard(text),
+                matching: find.byType(RichText),
+                matchRoot: true,
+              ),
+            );
+            expect(paragraph.didExceedMaxLines, isFalse, reason: text);
+            // Inside the card, and clear of its edge.
+            final shown = tester.getRect(onCard(text));
+            final face = tester.getRect(card);
+            expect(face.contains(shown.topLeft), isTrue, reason: text);
+            expect(face.contains(shown.bottomRight), isTrue, reason: text);
+          }
+          await _shot(tester, 'long${i}_${mode.name}_${width.toInt()}');
+          await leave(tester);
+        }
+      }
+    }
   });
 
   testWidgets('no guest, no code', (tester) async {
