@@ -1,4 +1,6 @@
-# Builds the Android APK and the iOS IPA on every push, and on demand.
+# Builds two Android APKs (staging and testing) and the iOS IPA on every push,
+# and on demand. The two APKs differ in API address, app ID and name, so both
+# can be installed on one phone.
 #
 # Without signing secrets the APK is signed with the debug key and the IPA is
 # unsigned (it cannot be installed until it is signed). Add the secrets listed
@@ -10,7 +12,7 @@ on:
   workflow_dispatch:
     inputs:
       api_base_url:
-        description: API address baked into the app
+        description: API address for the testing APK and the iOS app (without /api)
         required: false
         default: http://41.128.145.3:8081
 
@@ -20,16 +22,20 @@ concurrency:
 
 env:
   FLUTTER_VERSION: 3.50.1
+  # Without /api: the app adds it to every path.
+  STAGING_API_BASE_URL: https://staging.conference.awqaf-eg.com
   API_BASE_URL: ${{ inputs.api_base_url || 'http://41.128.145.3:8081' }}
 
 jobs:
   android:
-    name: Android APK
+    name: Android APKs (staging and testing)
     runs-on: ubuntu-latest
     timeout-minutes: 45
     outputs:
-      url: ${{ steps.upload.outputs.artifact-url }}
-      file: ${{ steps.name.outputs.file }}
+      staging_url: ${{ steps.upload_staging.outputs.artifact-url }}
+      staging_file: ${{ steps.build.outputs.staging_file }}
+      testing_url: ${{ steps.upload_testing.outputs.artifact-url }}
+      testing_file: ${{ steps.build.outputs.testing_file }}
     steps:
       - uses: actions/checkout@v4
 
@@ -69,26 +75,36 @@ jobs:
             echo "keyPassword=$KEY_PASSWORD"
           } > android/key.properties
 
-      - name: Build APK
+      - name: Build the staging and testing APKs
+        id: build
         run: |
-          flutter build apk --release \
-            --build-number=${{ github.run_number }} \
-            --dart-define=API_BASE_URL="$API_BASE_URL" \
-            --obfuscate --split-debug-info=build/symbols/android
-
-      - name: Name the APK
-        id: name
-        run: |
-          mkdir -p out
-          FILE="international-conference-${{ github.run_number }}-${GITHUB_SHA::7}.apk"
-          cp build/app/outputs/flutter-apk/app-release.apk "out/$FILE"
-          echo "file=$FILE" >> "$GITHUB_OUTPUT"
+          build_apk() {
+            local name="$1" api="$2" staging="$3"
+            local file="international-conference-$name-${{ github.run_number }}-${GITHUB_SHA::7}.apk"
+            flutter build apk --release \
+              --build-number=${{ github.run_number }} \
+              --dart-define=API_BASE_URL="$api" \
+              --android-project-arg=staging="$staging" \
+              --obfuscate --split-debug-info="build/symbols/android/$name"
+            mkdir -p "out/$name"
+            cp build/app/outputs/flutter-apk/app-release.apk "out/$name/$file"
+            echo "${name}_file=$file" >> "$GITHUB_OUTPUT"
+          }
+          build_apk staging "$STAGING_API_BASE_URL" true
+          build_apk testing "$API_BASE_URL" false
 
       - uses: actions/upload-artifact@v4
-        id: upload
+        id: upload_staging
         with:
-          name: android-apk
-          path: out/*.apk
+          name: android-apk-staging
+          path: out/staging/*.apk
+          retention-days: 14
+
+      - uses: actions/upload-artifact@v4
+        id: upload_testing
+        with:
+          name: android-apk-testing
+          path: out/testing/*.apk
           retention-days: 14
 
       - uses: actions/upload-artifact@v4
@@ -265,9 +281,14 @@ jobs:
               <table cellpadding="8" style="border-collapse:collapse;border:1px solid #e2e5eb">
                 <tr style="background:#0a1222;color:#f4eede"><th align="right">النسخة</th><th align="right">الحالة</th><th align="right">التحميل</th></tr>
                 <tr>
-                  <td>Android (APK)</td>
+                  <td>Android · Staging</td>
                   <td>${{ needs.android.result == 'success' && '✅ نجحت' || '❌ فشلت' }}</td>
-                  <td>${{ needs.android.result == 'success' && format('<a href="{0}">{1}</a>', needs.android.outputs.url, needs.android.outputs.file) || '—' }}</td>
+                  <td>${{ needs.android.result == 'success' && format('<a href="{0}">{1}</a>', needs.android.outputs.staging_url, needs.android.outputs.staging_file) || '—' }}</td>
+                </tr>
+                <tr>
+                  <td>Android · Testing</td>
+                  <td>${{ needs.android.result == 'success' && '✅ نجحت' || '❌ فشلت' }}</td>
+                  <td>${{ needs.android.result == 'success' && format('<a href="{0}">{1}</a>', needs.android.outputs.testing_url, needs.android.outputs.testing_file) || '—' }}</td>
                 </tr>
                 <tr>
                   <td>iOS (IPA)</td>

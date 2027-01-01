@@ -46,9 +46,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get homeWelcomeAfter => 'شكرًا لمشاركتكم';
 
   @override
-  String get homeDayEvents => '٤ فعاليات';
-
-  @override
   String homeCountDays(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -106,16 +103,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get homeOverTitle => 'إلى لقاء قريب';
 
   @override
-  String get homeRailSession3 => 'الثالثة';
-
-  @override
-  String get homeRailSession4 => 'الرابعة';
-
-  @override
   String get homeRailClosing => 'الختام';
-
-  @override
-  String get homeRailHonoring => 'التكريم';
 
   @override
   String get homeGuestOfHonour => 'ضيف شرف · VIP';
@@ -125,9 +113,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get homeYourDay => 'يومكم';
-
-  @override
-  String get homeDaySummary => '٤ فعاليات · كلمة واحدة لكم';
 
   @override
   String get homeAtYourService => 'في خدمتكم';
@@ -140,9 +125,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get homeNextEvent => 'الفعالية التالية';
 
   @override
-  String get homeSeatInfo => 'القاعة الرئيسية · الصف ٣ · مقعد ١٢';
-
-  @override
   String get homeEntryTicket => 'تذكرة الدخول';
 
   @override
@@ -150,9 +132,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get homeRailYourTalk => 'كلمتكم';
-
-  @override
-  String get homeRailWorkshop => 'ورشة عمل';
 
   @override
   String get homeRailBookFair => 'معرض الكتاب';
@@ -215,6 +194,24 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get ticketAdded => 'تمت الإضافة إلى المحفظة';
+
+  @override
+  String get idShort => 'هويتي';
+
+  @override
+  String get idOpen => 'عرض بطاقتي ورمز QR';
+
+  @override
+  String get idOrganization => 'الجهة';
+
+  @override
+  String get idNumber => 'رقم الضيف';
+
+  @override
+  String get idShowCode => 'اضغطوا على البطاقة لتكبير الرمز';
+
+  @override
+  String get idShowFace => 'اضغطوا على البطاقة لعرض بياناتكم';
 
   @override
   String get profileEyebrow => 'الملف الشخصي';
@@ -463,6 +460,82 @@ class AppLocalizationsAr extends AppLocalizations {
   String get tripStepCheckIn => 'تسجيل الدخول';
 
   @override
+  String get compTitle => 'المرافقون';
+
+  @override
+  String get compSameFlight => 'على رحلتكم نفسها';
+
+  @override
+  String compOtherFlight(String flight) {
+    return 'رحلة أخرى · $flight';
+  }
+
+  @override
+  String get compAway => 'لا سفر في هذا الاتجاه';
+
+  @override
+  String get compFlightNotSet => 'لم تُسجَّل الرحلة بعد';
+
+  @override
+  String get compStay => 'الإقامة';
+
+  @override
+  String get compStayNotSet => 'لم تُحدَّد الإقامة بعد';
+
+  @override
+  String compRoom(String room) {
+    return 'غرفة $room';
+  }
+
+  @override
+  String get compPlace => 'مكان الإقامة الفعلي';
+
+  @override
+  String get compReception => 'في الاستقبال بالمطار';
+
+  @override
+  String get compArrivalTicket => 'تذكرة الوصول';
+
+  @override
+  String get compReturnTicket => 'تذكرة العودة';
+
+  @override
+  String get compLoadFailed => 'تعذّر تحميل بيانات المرافق.';
+
+  @override
+  String get compGone => 'بيانات هذا المرافق لم تعد متاحة.';
+
+  @override
+  String get compMineTitle => 'رحلتي';
+
+  @override
+  String compMineHost(String name) {
+    return 'برفقة $name';
+  }
+
+  @override
+  String get compMineReception => 'في استقبالكم بالمطار';
+
+  @override
+  String get compMineLoadFailed => 'تعذّر تحميل بياناتكم.';
+
+  @override
+  String get compMineGone =>
+      'بياناتكم غير متاحة الآن. يُرجى التواصل مع اللجنة المنظمة.';
+
+  @override
+  String get compStatusAwaiting => 'بانتظار الوصول';
+
+  @override
+  String get compStatusAirport => 'في المطار';
+
+  @override
+  String get compStatusCheckedOut => 'تمت مغادرة الفندق';
+
+  @override
+  String get compStatusLeft => 'تمت المغادرة من مصر';
+
+  @override
   String get loginErrUsername => 'أدخلوا اسم المستخدم أو البريد الإلكتروني.';
 
   @override
@@ -532,9 +605,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get serverInvalid => 'العنوان غير صالح. ابدؤوا بـ http:// أو https://';
 
   @override
-  String get programTitle => 'البرنامج';
-
-  @override
   String get programAm => 'ص';
 
   @override
@@ -548,9 +618,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get programScientificSession1 => 'الجلسة العلمية الأولى';
-
-  @override
-  String get programIncludesYourTalk => 'تتضمن كلمتكم · ١١:٢٠';
 
   @override
   String get programLunchBreak => 'استراحة الغداء';
@@ -581,18 +648,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get programHonoringCeremony => 'حفل التكريم';
-
-  @override
-  String get programDay1Name => 'الثلاثاء';
-
-  @override
-  String get programDay1Sub => 'اليوم الأول · يناير';
-
-  @override
-  String get programDay2Name => 'الأربعاء';
-
-  @override
-  String get programDay2Sub => 'اليوم الثاني · يناير';
 
   @override
   String get programNow => 'يجري الآن';
@@ -1449,6 +1504,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get carReqErrStartPast => 'وقت البداية مضى، اختاروا وقتًا لاحقًا.';
 
   @override
+  String get carReqErrAfterReturn =>
+      'هذا الموعد بعد موعد رحلة عودتكم. اختاروا موعدًا قبلها.';
+
+  @override
   String get carReqErrEndBeforeStart => 'يكون وقت النهاية بعد وقت البداية.';
 
   @override
@@ -1983,4 +2042,318 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get notifLoadFailed => 'تعذّر تحميل الإشعارات.';
+
+  @override
+  String get calToday => 'اليوم';
+
+  @override
+  String get calMine => 'مواعيدي';
+
+  @override
+  String get calPrevMonth => 'الشهر السابق';
+
+  @override
+  String get calNextMonth => 'الشهر التالي';
+
+  @override
+  String get calPrevWeek => 'الأسبوع السابق';
+
+  @override
+  String get calNextWeek => 'الأسبوع التالي';
+
+  @override
+  String get calNoneDay => 'لا مواعيد في هذا اليوم';
+
+  @override
+  String calNearest(String day) {
+    return 'أقرب موعد: $day';
+  }
+
+  @override
+  String get calNoProgram => 'لم يُعلن برنامج المؤتمر بعد';
+
+  @override
+  String get calNoProgramText => 'ستظهر الجلسات والزيارات هنا فور إعلانها.';
+
+  @override
+  String calLoadFailed(String parts) {
+    return 'تعذّر تحديث: $parts';
+  }
+
+  @override
+  String calUpdatedAt(String time) {
+    return 'آخر تحديث $time';
+  }
+
+  @override
+  String get calSourceProgram => 'البرنامج';
+
+  @override
+  String get calSourceTrip => 'الرحلة';
+
+  @override
+  String get calSourceStay => 'الإقامة';
+
+  @override
+  String get calSourceCars => 'السيارات';
+
+  @override
+  String get calPlaceLater => 'يُحدد المكان لاحقًا';
+
+  @override
+  String calLeaves(String time) {
+    return 'التحرك $time';
+  }
+
+  @override
+  String get calEndsNextDay => 'ينتهي في اليوم التالي';
+
+  @override
+  String get calConflict => 'تعارض';
+
+  @override
+  String calConflictWith(String titles) {
+    return 'يتعارض مع: $titles';
+  }
+
+  @override
+  String calNight(String hotel, String n, String total) {
+    return '$hotel · الليلة $n من $total';
+  }
+
+  @override
+  String get calTimes => 'كل المواعيد بتوقيت القاهرة';
+
+  @override
+  String get calEnded => 'انتهى';
+
+  @override
+  String get calRoleChair => 'رئيس الجلسة';
+
+  @override
+  String get calRoleSpeaker => 'متحدث';
+
+  @override
+  String get calRoleResearcher => 'باحث';
+
+  @override
+  String get calRoleParticipant => 'مشارك';
+
+  @override
+  String get calYourPart => 'مشاركتكم';
+
+  @override
+  String get calAbout => 'عن الفعالية';
+
+  @override
+  String get calSpeakers => 'المتحدثون';
+
+  @override
+  String get calEventTitle => 'تفاصيل الموعد';
+
+  @override
+  String get calGone => 'لم يعد هذا الموعد متاحًا';
+
+  @override
+  String get calGoneText =>
+      'ربما أُلغي أو نُقل. تجدون آخر المواعيد في التقويم.';
+
+  @override
+  String get calBack => 'رجوع';
+
+  @override
+  String get calEventFailed => 'تعذّر تحميل الموعد';
+
+  @override
+  String get calTypeOpening => 'جلسة افتتاحية';
+
+  @override
+  String get calTypeScientific => 'جلسة علمية';
+
+  @override
+  String get calTypeWorkshop => 'ورشة عمل';
+
+  @override
+  String get calTypeClosing => 'جلسة ختامية';
+
+  @override
+  String get calTypeVisit => 'زيارة';
+
+  @override
+  String get calTypeBookFair => 'ندوة بمعرض الكتاب';
+
+  @override
+  String get calTypeFieldVisit => 'زيارة ميدانية';
+
+  @override
+  String get calTypeEntertainment => 'زيارة ترفيهية';
+
+  @override
+  String calUntil(String time) {
+    return 'حتى $time';
+  }
+
+  @override
+  String calCount(int count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$n موعدًا',
+      few: '$n مواعيد',
+      two: 'موعدان',
+      one: 'موعد واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get calCairoTime => 'بتوقيت القاهرة';
+
+  @override
+  String get navProgramFull => 'برنامج المؤتمر';
+
+  @override
+  String get progLoadFailed => 'تعذّر تحميل البرنامج';
+
+  @override
+  String get homeRailChair => 'رئاسة جلسة';
+
+  @override
+  String get homeRailTakeOff => 'الإقلاع';
+
+  @override
+  String get homeRailArrival => 'الوصول';
+
+  @override
+  String get homeRailDeparture => 'المغادرة';
+
+  @override
+  String get homeRailHotelIn => 'دخول الفندق';
+
+  @override
+  String get homeRailHotelOut => 'مغادرة الفندق';
+
+  @override
+  String get homeRailCar => 'سيارة';
+
+  @override
+  String get homeNoPlans => 'لا توجد مواعيد لكم بعد';
+
+  @override
+  String get homePlansFailed => 'تعذّر تحميل مواعيدكم';
+
+  @override
+  String get supRoleStay => 'مسئول الإقامة';
+
+  @override
+  String get supRoleReception => 'مسئول الاستقبال';
+
+  @override
+  String get supRoleCars => 'مسئول السيارات';
+
+  @override
+  String get supRoleCoordinator => 'منسق';
+
+  @override
+  String get supRoleFlights => 'مسئول الطيران';
+
+  @override
+  String get supRoleOps => 'غرفة العمليات';
+
+  @override
+  String get supRoleAdmin => 'إدارة المؤتمر';
+
+  @override
+  String get calCtxHotel => 'الفندق';
+
+  @override
+  String get calCtxOfficer => 'الاستقبال';
+
+  @override
+  String get calCtxCar => 'سيارتكم';
+
+  @override
+  String get calCtxNextCar => 'السيارة القادمة';
+
+  @override
+  String get calFilterAll => 'الكل';
+
+  @override
+  String get calFilterTransport => 'التنقل';
+
+  @override
+  String get calFilterProgram => 'البرنامج';
+
+  @override
+  String get calFilterMine => 'مشاركاتي';
+
+  @override
+  String get calNoneTransport => 'لا تنقلات في هذا اليوم';
+
+  @override
+  String get calNoneProgram => 'لا فعاليات في هذا اليوم';
+
+  @override
+  String get calNoneMine => 'لا مشاركات لكم في هذا اليوم';
+
+  @override
+  String calSeat(String seat) {
+    return 'مقعد $seat';
+  }
+
+  @override
+  String calRowSeat(String row, String seat) {
+    return 'الصف $row · مقعد $seat';
+  }
+
+  @override
+  String get calYourSeat => 'مقعدكم';
+
+  @override
+  String get homeRailTransit => 'ترانزيت';
+
+  @override
+  String get calPrivate => 'موعد خاص';
+
+  @override
+  String get calSourceAppointments => 'المواعيد الخاصة';
+
+  @override
+  String get calStatusNow => 'حالتكم الآن';
+
+  @override
+  String get calStatusAwaiting => 'في انتظار وصولكم';
+
+  @override
+  String get calStatusAirport => 'وصلتم المطار';
+
+  @override
+  String get calStatusToHotel => 'في الطريق إلى الفندق';
+
+  @override
+  String get calStatusHotel => 'في الفندق';
+
+  @override
+  String get calStatusHall => 'في القاعة';
+
+  @override
+  String get calStatusVisit => 'في زيارة';
+
+  @override
+  String get calStatusErrand => 'في مشوار خارجي';
+
+  @override
+  String get calStatusCheckedOut => 'غادرتم الفندق';
+
+  @override
+  String get calStatusLeft => 'غادرتم مصر';
+
+  @override
+  String get calAboutAppointment => 'عن الموعد';
+
+  @override
+  String get arrivalWelcome => 'أهلًا بكم في القاهرة';
+
+  @override
+  String get arrivalContinue => 'المسوا الشاشة للمتابعة';
 }

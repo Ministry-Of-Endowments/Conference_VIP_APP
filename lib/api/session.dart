@@ -130,9 +130,8 @@ class AssignedCar {
   final String? driverPhotoUrl;
 }
 
-/// Tokens and profile for this run of the app. Kept in memory only: the
-/// guest signs in again after the app is closed, with the password or with
-/// the fingerprint (see BiometricLogin).
+/// Tokens and profile for this run of the app. SavedSession keeps them, in
+/// the Keychain / Keystore, for the next one.
 class Session {
   Session._();
 
@@ -152,6 +151,10 @@ class Session {
   /// example). Screens that show the profile rebuild when it moves.
   static final changes = ValueNotifier<int>(0);
 
+  /// Counts profile reloads, changed or not. Photos on screen load again
+  /// when it moves, as a file can be replaced behind the same link.
+  static final reloads = ValueNotifier<int>(0);
+
   /// Counts sessions the server ended: the account was disabled, the guest
   /// apologised, or the password was reset (Mini-SRS FR-GST-11, BR-GST-05).
   /// The app root sends the guest back to the sign-in screen when it moves.
@@ -162,9 +165,19 @@ class Session {
   static const vipRole = 'VipGuest';
   static const guestRole = 'Guest';
 
+  /// The account of someone who travels with a guest. The server gives them
+  /// their own flights, stay and ticket, and nothing else of the app.
+  static const companionRole = 'Companion';
+
   /// Whether the signed-in guest is a VIP. A regular guest gets the car
   /// request screens instead of a permanent car.
   static bool get isVip => roles.contains(vipRole);
+
+  /// Whether a companion is signed in, and not a guest.
+  static bool get isCompanion =>
+      roles.contains(companionRole) &&
+      !roles.contains(vipRole) &&
+      !roles.contains(guestRole);
 
   /// The guest's photo bytes: the VIP protocol photo, else the account
   /// photo, else null. Loaded after sign-in; screens listen to it.

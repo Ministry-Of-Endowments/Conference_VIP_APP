@@ -178,8 +178,8 @@ class VipColors {
       _p.isLight ? Color.alphaBlend(goldA(a), _p.surfaceCard) : goldA(a);
 }
 
-/// Light or dark mode. Follows the phone until the guest picks one in
-/// My Account; the choice is saved on the device.
+/// Light or dark mode. Follows the phone until the guest picks one on Home
+/// or the login screen; the choice is saved on the device.
 class AppTheme {
   AppTheme._();
 

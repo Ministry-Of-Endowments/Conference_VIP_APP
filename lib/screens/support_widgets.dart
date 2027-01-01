@@ -34,6 +34,29 @@ String supportTypeIcon(SupportType t) => switch (t) {
 bool _canAsk(SupportType t) =>
     t != SupportType.transportation || !Persona.isVip;
 
+/// Who on the team wrote: «محمد حسن · مسئول الإقامة», or just the name when
+/// the server sent no role, or none the app knows. Of several roles, the first
+/// known one is shown.
+String supportSender(AppLocalizations l, String name, List<String> roles) {
+  final job = roles
+      .map((role) => _roleLabel(l, role))
+      .firstWhere((label) => label.isNotEmpty, orElse: () => '');
+  if (name.isEmpty) return job.isEmpty ? l.supTeam : job;
+  // Some accounts are named after the job.
+  return job.isEmpty || job == name ? name : '$name · $job';
+}
+
+String _roleLabel(AppLocalizations l, String role) => switch (role) {
+  'HotelSupervisor' => l.supRoleStay,
+  'AirportReception' => l.supRoleReception,
+  'CarOfficer' => l.supRoleCars,
+  'Coordinator' => l.supRoleCoordinator,
+  'FlightOfficer' => l.supRoleFlights,
+  'OperationsRoom' => l.supRoleOps,
+  'Administrator' || 'SuperAdmin' => l.supRoleAdmin,
+  _ => '',
+};
+
 /// The form for a new request of type [t], or a general one when the guest
 /// may not ask for [t].
 Widget newSupportForm(SupportType t) => !_canAsk(t)

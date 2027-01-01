@@ -20,6 +20,10 @@ enum BiometricResult { ok, cancelled, locked, failed }
 
 /// Sign-in with the phone's fingerprint (or Face ID).
 ///
+/// For signing in, not for opening the app: a guest who is still signed in
+/// goes straight in (see SavedSession), and this saves typing the password
+/// after a sign-out.
+///
 /// The password is never stored. Turning this on keeps the refresh token in
 /// the Keychain / Keystore, and it is used only after the phone confirms the
 /// guest. The server ends that token some days after the last password

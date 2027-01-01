@@ -3,12 +3,13 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 
 import '../api/api_client.dart';
+import '../api/session.dart';
 import 'theme.dart';
 
 /// Someone's photo in a gold circle, or the first letter of their name while
 /// it loads or when there is none. The photo is a server path that needs the
 /// guest's token, so it is fetched through [ApiClient.getBytes], not as a
-/// plain image link.
+/// plain image link. It loads again when the profile is reloaded.
 class PersonPhoto extends StatefulWidget {
   const PersonPhoto({
     super.key,
@@ -31,7 +32,14 @@ class _PersonPhotoState extends State<PersonPhoto> {
   @override
   void initState() {
     super.initState();
+    Session.reloads.addListener(_load);
     _load();
+  }
+
+  @override
+  void dispose() {
+    Session.reloads.removeListener(_load);
+    super.dispose();
   }
 
   @override
@@ -85,6 +93,7 @@ class _PersonPhotoState extends State<PersonPhoto> {
               width: size,
               height: size,
               fit: BoxFit.cover,
+              gaplessPlayback: true,
               errorBuilder: (_, _, _) => initial,
             ),
     );

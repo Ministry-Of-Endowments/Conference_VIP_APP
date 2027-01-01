@@ -738,6 +738,7 @@ class VipTopBar extends StatelessWidget {
     this.title,
     this.trailing,
     this.accentBack = false,
+    this.showBack = true,
   });
 
   final String? title;
@@ -745,6 +746,9 @@ class VipTopBar extends StatelessWidget {
 
   /// Keeps the back chevron gold in light mode.
   final bool accentBack;
+
+  /// Off on the tabs of the shell.
+  final bool showBack;
 
   @override
   Widget build(BuildContext context) {
@@ -759,23 +763,24 @@ class VipTopBar extends StatelessWidget {
             const SizedBox(width: double.infinity),
             if (title != null)
               Text(title!, style: body(size: 14, weight: FontWeight.w800)),
-            PositionedDirectional(
-              // In glass mode the chevron sits in a 40 round glass button,
-              // centred where the bare 22 chevron was.
-              start: AppGlass.enabled ? 10 : 19,
-              child: PressScale(
-                onTap: () => Navigator.of(context).maybePop(),
-                child: AppGlass.enabled
-                    ? GlassSurface(
-                        borderRadius: BorderRadius.circular(20),
-                        child: SizedBox.square(
-                          dimension: 40,
-                          child: Center(child: BackIcon(accent: accentBack)),
-                        ),
-                      )
-                    : BackIcon(accent: accentBack),
+            if (showBack)
+              PositionedDirectional(
+                // In glass mode the chevron sits in a 40 round glass button,
+                // centred where the bare 22 chevron was.
+                start: AppGlass.enabled ? 10 : 19,
+                child: PressScale(
+                  onTap: () => Navigator.of(context).maybePop(),
+                  child: AppGlass.enabled
+                      ? GlassSurface(
+                          borderRadius: BorderRadius.circular(20),
+                          child: SizedBox.square(
+                            dimension: 40,
+                            child: Center(child: BackIcon(accent: accentBack)),
+                          ),
+                        )
+                      : BackIcon(accent: accentBack),
+                ),
               ),
-            ),
             if (trailing != null)
               PositionedDirectional(end: 16, child: trailing!),
           ],
@@ -859,6 +864,8 @@ class RingPainter extends CustomPainter {
 
 /// Figma "O · Toast": 60-tall highlight card 16 from the edges and 92 above
 /// the bottom, gold check badge on the right. Slides up, holds, fades out.
+/// A long message, such as the server's reason, wraps: the card grows upwards
+/// and stays longer.
 void showVipToast(
   BuildContext context,
   String message, {
@@ -900,7 +907,9 @@ class _VipToastState extends State<_VipToast>
     with SingleTickerProviderStateMixin {
   late final AnimationController _c = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 2600),
+    duration: Duration(
+      milliseconds: 2600 + ((widget.message.length - 30) * 60).clamp(0, 5400),
+    ),
   )..forward().whenComplete(widget.onDone);
 
   @override
@@ -928,8 +937,8 @@ class _VipToastState extends State<_VipToast>
       child: Material(
         color: Colors.transparent,
         child: Container(
-          height: 60,
-          padding: const EdgeInsetsDirectional.only(start: 12, end: 16),
+          constraints: const BoxConstraints(minHeight: 60),
+          padding: const EdgeInsetsDirectional.fromSTEB(12, 11, 16, 11),
           decoration: BoxDecoration(
             color: VipColors.surfaceHighlight,
             borderRadius: BorderRadius.circular(18),
@@ -959,8 +968,6 @@ class _VipToastState extends State<_VipToast>
               Expanded(
                 child: Text(
                   widget.message,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
                   style: body(size: 14, weight: FontWeight.w700),
                 ),
               ),

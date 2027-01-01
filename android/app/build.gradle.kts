@@ -1,8 +1,9 @@
+import com.google.gms.googleservices.GoogleServicesTask
 import java.util.Properties
 
 plugins {
     id("com.android.application")
-    // Reads google-services.json (Firebase push notifications).
+    // Reads the Firebase file chosen below.
     id("com.google.gms.google-services")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
@@ -16,6 +17,19 @@ val keyProperties = Properties().apply {
 }
 val hasReleaseKey = keyProperties.getProperty("storeFile") != null
 
+// -Pstaging=true builds the staging app: its own ID and name, so it installs
+// next to the testing app.
+val isStaging = project.findProperty("staging")?.toString() == "true"
+val appId = if (isStaging) "com.conference.app.staging" else "com.conference.app"
+
+// Each app has its own Firebase project (push notifications).
+val firebaseFile = if (isStaging) "google-services-staging.json" else "google-services.json"
+afterEvaluate {
+    tasks.withType<GoogleServicesTask>().configureEach {
+        googleServicesJsonFiles.set(listOf(file(firebaseFile)))
+    }
+}
+
 android {
     namespace = "org.fekrahouse.vip_app"
     compileSdk = flutter.compileSdkVersion
@@ -27,7 +41,9 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.conference.app"
+        applicationId = appId
+        manifestPlaceholders["appLabel"] =
+            if (isStaging) "المؤتمر الدولي" else "المؤتمر الدولي Testing"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion

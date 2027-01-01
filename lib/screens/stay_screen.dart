@@ -217,7 +217,7 @@ class _StayScreenState extends State<StayScreen> {
                   icon: 'phone',
                   title: l.stayCallHotel,
                   sub: formatPhone(stay.hotelPhone),
-                  onTap: () => callHotel(context, stay.hotelPhone, stay.hotel),
+                  onTap: () => callNamed(context, stay.hotelPhone, stay.hotel),
                 ),
               ),
               const SizedBox(width: 12),
@@ -894,7 +894,7 @@ class _Supervisor extends StatelessWidget {
           PressScale(
             scale: 0.9,
             onTap: () =>
-                callHotel(context, stay.supervisorPhone, stay.supervisor),
+                callNamed(context, stay.supervisorPhone, stay.supervisor),
             child: Container(
               width: 40,
               height: 40,

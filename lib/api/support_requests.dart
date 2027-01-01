@@ -175,12 +175,14 @@ class SupportComment {
     required this.authorName,
     required this.content,
     required this.createdAt,
+    this.authorRoles = const [],
   });
 
   factory SupportComment.fromJson(Map<String, dynamic> j) => SupportComment(
     id: _int(j['id']) ?? 0,
     authorId: _int(j['authorId']),
     authorName: _text(j['authorName']),
+    authorRoles: _texts(j['authorRoles']),
     content: _text(j['content']),
     createdAt: _time(j['createdAt']) ?? DateTime(1970),
   );
@@ -188,6 +190,9 @@ class SupportComment {
   final int id;
   final int? authorId;
   final String authorName;
+
+  /// Such as `HotelSupervisor`. An account may have more than one.
+  final List<String> authorRoles;
   final String content;
   final DateTime createdAt;
 }
@@ -202,6 +207,7 @@ class SupportAttachment {
     required this.fileName,
     required this.size,
     required this.createdAt,
+    this.uploadedByRoles = const [],
   });
 
   factory SupportAttachment.fromJson(Map<String, dynamic> j) =>
@@ -210,6 +216,7 @@ class SupportAttachment {
         requestId: _int(j['supportRequestId']) ?? 0,
         uploadedById: _int(j['uploadedById']),
         uploadedByName: _text(j['uploadedByName']),
+        uploadedByRoles: _texts(j['uploadedByRoles']),
         fileName: _text(j['originalFileName']),
         size: _int(j['fileSizeBytes']) ?? 0,
         createdAt: _time(j['createdAt']) ?? DateTime(1970),
@@ -219,6 +226,9 @@ class SupportAttachment {
   final int requestId;
   final int? uploadedById;
   final String uploadedByName;
+
+  /// As [SupportComment.authorRoles]; empty until the server sends it.
+  final List<String> uploadedByRoles;
   final String fileName;
   final int size;
   final DateTime createdAt;
@@ -567,6 +577,8 @@ class ApiSupportService implements SupportService {
 }
 
 String _text(Object? v) => v is String ? v.trim() : '';
+List<String> _texts(Object? v) =>
+    v is List ? [for (final t in v.whereType<String>()) t.trim()] : const [];
 
 /// Some ids come as text, so both are read.
 int? _int(Object? v) => v is num ? v.toInt() : int.tryParse('$v');

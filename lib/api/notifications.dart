@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 
 import '../app/cairo_time.dart';
 import 'api_client.dart';
+import 'program.dart';
 import 'session.dart';
 
 /// One entry of the guest's inbox. The server writes the text.
@@ -41,7 +42,8 @@ class InboxNotification {
   final String type;
 
   /// What it is about: `SupportRequest`, `Car`, `CarRequest`,
-  /// `GuestTravelRecord` or `GuestAccommodation`.
+  /// `GuestTravelRecord`, `GuestAccommodation`, `ProgramEvent` or
+  /// `ProgramParticipation`.
   final String entityName;
   final int? entityId;
   final bool isRead;
@@ -53,6 +55,9 @@ class InboxNotification {
   int? get supportRequestId => entityName == 'SupportRequest' ? entityId : null;
 
   bool get isCar => entityName == 'Car' || entityName == 'CarRequest';
+
+  /// The program event to open, or null when it is about something else.
+  ProgramRef? get program => ProgramRef.of(entityName, entityId);
 
   NoticeTopic? get topic => NoticeTopic.of(type, entityName);
 

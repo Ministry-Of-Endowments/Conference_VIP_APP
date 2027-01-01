@@ -30,8 +30,8 @@ Future<void> callReception(BuildContext context, String phone) => _call(
   who: tr('رقم مسؤول الاستقبال', 'Reception'),
 );
 
-/// The hotel, or the conference's person there: [name] is who answers.
-Future<void> callHotel(BuildContext context, String phone, String name) =>
+/// A hotel, someone there, or a companion: [name] is who answers.
+Future<void> callNamed(BuildContext context, String phone, String name) =>
     _call(
       context,
       phone,

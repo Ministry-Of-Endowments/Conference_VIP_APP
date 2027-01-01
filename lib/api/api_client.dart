@@ -3,11 +3,13 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:flutter/foundation.dart' show ValueNotifier, listEquals;
 import 'package:http/http.dart' as http;
 import 'package:http_parser/http_parser.dart';
 
 import '../app/locale.dart';
 import 'api_config.dart';
+import 'saved_session.dart';
 import 'session.dart';
 
 /// A failed call, with a message that can be shown to the guest.
@@ -54,7 +56,8 @@ class ApiClient {
 
   /// `POST /api/auth/login`, then `GET /api/auth/me` and the guest's own
   /// profile (`/api/vip-guests/me` or `/api/guests/me`). Fills [Session] only
-  /// when all three succeed and the account is a VIP or a regular guest.
+  /// when all three succeed and the account is a VIP, a regular guest or a
+  /// guest's companion (`/api/companions/me`).
   static Future<void> signIn(String login, String password) async {
     final tokens = await _send(
       'POST',
@@ -87,26 +90,70 @@ class ApiClient {
         profilePath = '/api/vip-guests/me';
       } else if (roles.contains(Session.guestRole)) {
         profilePath = '/api/guests/me';
+      } else if (roles.contains(Session.companionRole)) {
+        profilePath = _companionPath;
       } else {
         throw ApiException(
           tr(
-            'هذا التطبيق مخصص لضيوف المؤتمر.',
-            'This app is for conference guests only.',
+            'هذا التطبيق مخصص لضيوف المؤتمر ومرافقيهم.',
+            'This app is for conference guests and their companions only.',
           ),
         );
       }
       Session.roles = roles;
       // The server sends this id as text.
       Session.userId = int.tryParse('${me['id'] ?? me['userId']}');
-      final json = await get(profilePath);
+      final json = _account(await get(profilePath));
       Session.profile = GuestProfile.fromJson(json);
       Session.profileJson = jsonEncode(json);
     } catch (_) {
       Session.clear();
       rethrow;
     }
+    unawaited(SavedSession.sync());
     unawaited(_loadPhoto());
     unawaited(_loadDriverPhoto());
+  }
+
+  static const _companionPath = '/api/companions/me';
+
+  /// A guest's profile as it is; of a companion's, only what tells who is
+  /// signed in, so the passport and the visa are never kept on the phone.
+  /// The id stays out, as it is not a guest's.
+  static Map<String, dynamic> _account(Map<String, dynamic> json) {
+    if (!Session.isCompanion) return json;
+    final person = json['companion'];
+    final Map<String, dynamic> p = person is Map<String, dynamic>
+        ? person
+        : const {};
+    return {
+      for (final k in const ['fullName', 'email', 'phoneNumber']) k: p[k],
+      // Which account the fingerprint belongs to.
+      'userName': p['email'] ?? 'companion-${p['id']}',
+    };
+  }
+
+  /// After [SavedSession.restore]: the app is already open with what was
+  /// kept, and this brings what changed since. Offline, that still shows; if
+  /// the server has ended the session, [Session.ended] moves.
+  static Future<void> catchUp() async {
+    try {
+      final me = await get('/api/auth/me');
+      final roles = ((me['roles'] as List?) ?? const []).cast<String>();
+      if (!Session.isSignedIn) return;
+      // A guest may have become a VIP, or the other way round.
+      if (!Session.isCompanion &&
+          roles.contains(Session.vipRole) != Session.isVip &&
+          (roles.contains(Session.vipRole) ||
+              roles.contains(Session.guestRole))) {
+        Session.roles = roles;
+        Session.changes.value++;
+        unawaited(SavedSession.sync());
+      }
+      await reloadProfile();
+    } catch (_) {
+      // Offline, or the session ended (handled at the app root).
+    }
   }
 
   /// Loads the assigned driver's photo into [Session.driverPhoto], when the
@@ -118,7 +165,7 @@ class ApiClient {
     try {
       final bytes = await getBytes(url);
       if (Session.profile == p && bytes.isNotEmpty) {
-        Session.driverPhoto.value = bytes;
+        _show(Session.driverPhoto, bytes);
       }
     } catch (_) {
       // Keep the initial.
@@ -131,38 +178,64 @@ class ApiClient {
   ///
   /// If the server has ended the session (account disabled, guest
   /// apologised), the refresh fails and [Session.ended] moves instead.
+  ///
+  /// The photos load again even when the profile is the same: staff can
+  /// replace a file without changing its id or link.
   static Future<bool> reloadProfile() async {
     if (!Session.isSignedIn) return false;
-    final json = await get(
-      Session.isVip ? '/api/vip-guests/me' : '/api/guests/me',
+    final json = _account(
+      await get(
+        Session.isCompanion
+            ? _companionPath
+            : Session.isVip
+            ? '/api/vip-guests/me'
+            : '/api/guests/me',
+      ),
     );
     final raw = jsonEncode(json);
-    if (!Session.isSignedIn || raw == Session.profileJson) return false;
-    Session.profile = GuestProfile.fromJson(json);
-    Session.profileJson = raw;
-    Session.driverPhoto.value = null;
+    if (!Session.isSignedIn) return false;
+    final changed = raw != Session.profileJson;
+    if (changed) {
+      Session.profile = GuestProfile.fromJson(json);
+      Session.profileJson = raw;
+      Session.driverPhoto.value = null;
+    }
+    unawaited(_loadPhoto());
     unawaited(_loadDriverPhoto());
+    Session.reloads.value++;
+    if (!changed) return false;
     Session.changes.value++;
+    unawaited(SavedSession.sync());
     return true;
   }
 
   /// Loads the VIP protocol photo, or else the account photo, into
-  /// [Session.photo]. A missing or failed photo leaves the initial shown.
+  /// [Session.photo]. A failed load keeps what is shown; a guest with no
+  /// photo any more goes back to the initial.
   static Future<void> _loadPhoto() async {
     final p = Session.profile;
     if (p == null) return;
+    if (p.photoDownloadUrl == null && p.userPhotoDownloadUrl == null) {
+      Session.photo.value = null;
+      return;
+    }
     for (final url in [p.photoDownloadUrl, p.userPhotoDownloadUrl]) {
       if (url == null) continue;
       try {
         final bytes = await getBytes(url);
         if (Session.profile == p && bytes.isNotEmpty) {
-          Session.photo.value = bytes;
+          _show(Session.photo, bytes);
           return;
         }
       } catch (_) {
         // Try the next photo, or keep the initial.
       }
     }
+  }
+
+  /// The same photo loaded again leaves the screen as it is.
+  static void _show(ValueNotifier<Uint8List?> photo, Uint8List bytes) {
+    if (!listEquals(photo.value, bytes)) photo.value = bytes;
   }
 
   /// `POST /api/auth/logout`: revokes the refresh token and the current
@@ -194,9 +267,10 @@ class ApiClient {
           },
         )
         .timeout(_timeout);
+    final used = Session.accessToken;
     var res = await fetch();
     if (res.statusCode == 401 && Session.refreshToken != null) {
-      await _refreshOrEnd();
+      if (used == Session.accessToken) await _refreshOrEnd();
       res = await fetch();
     }
     if (res.statusCode < 200 || res.statusCode >= 300) {
@@ -283,11 +357,13 @@ class ApiClient {
 
   /// Runs [call]; on 401 refreshes the access token once and runs it again.
   static Future<T> _retrying<T>(Future<T> Function() call) async {
+    final used = Session.accessToken;
     try {
       return await call();
     } on ApiException catch (e) {
       if (e.statusCode != 401 || Session.refreshToken == null) rethrow;
-      await _refreshOrEnd();
+      // Another call may have renewed it meanwhile.
+      if (used == Session.accessToken) await _refreshOrEnd();
       return call();
     }
   }
@@ -297,11 +373,15 @@ class ApiClient {
   /// was reset), the session is over: it is cleared and [Session.ended]
   /// moves, so the app returns to the sign-in screen.
   static Future<void> _refreshOrEnd() async {
+    final token = Session.refreshToken;
     try {
       await _refresh();
     } on ApiException catch (e) {
-      if (e.statusCode == 401 && Session.isSignedIn) {
+      if (e.statusCode == 401 &&
+          Session.isSignedIn &&
+          Session.refreshToken == token) {
         Session.clear();
+        unawaited(SavedSession.sync());
         Session.ended.value++;
         throw ApiException(
           tr(
@@ -316,15 +396,37 @@ class ApiClient {
   }
 
   /// `POST /api/auth/refresh`: a new access token; the refresh token stays.
-  static Future<void> _refresh() async {
+  ///
+  /// Calls that find the access token expired together, as when the app opens
+  /// after a while, share one refresh.
+  static Future<void> _refresh() {
+    final token = Session.refreshToken;
+    if (_refreshing case (final t, final running) when t == token) {
+      return running;
+    }
+    late final Future<void> running;
+    running = _renew(token).whenComplete(() {
+      if (identical(_refreshing?.$2, running)) _refreshing = null;
+    });
+    _refreshing = (token, running);
+    return running;
+  }
+
+  static (String?, Future<void>)? _refreshing;
+
+  static Future<void> _renew(String? token) async {
     final data = await _send(
       'POST',
       '/api/auth/refresh',
-      body: {'refreshToken': Session.refreshToken},
+      body: {'refreshToken': token},
     );
+    // The guest signed out meanwhile: the answer is nobody's.
+    if (Session.refreshToken != token) throw ApiException('', statusCode: 0);
     Session.accessToken = data['accessToken'] as String?;
     Session.refreshToken =
         data['refreshToken'] as String? ?? Session.refreshToken;
+    // Before the profile is loaded there is nobody to keep yet.
+    if (Session.isSignedIn) unawaited(SavedSession.sync());
   }
 
   static Map<String, dynamic> _object(Object? data) =>
@@ -433,8 +535,18 @@ class ApiClient {
               .map((e) => e?.toString().trim() ?? '')
               .where((e) => e.isNotEmpty)
         : const <String>[];
-    final codes = entries.where(_isErrorCode).toList();
-    final reason = entries.where((e) => !_isErrorCode(e)).firstOrNull;
+    // One may also come before its reason («ReturnTimeExceeded: طلب النقل: …»)
+    // or by itself in `code`.
+    final code = (json['code'] ?? json['Code'])?.toString() ?? '';
+    final codes = {
+      if (_isErrorCode(code)) code,
+      for (final e in entries)
+        if (_isErrorCode(e)) e else ?_leadingCode.firstMatch(e)?.group(1),
+    }.toList();
+    final reason = entries
+        .where((e) => !_isErrorCode(e))
+        .firstOrNull
+        ?.replaceFirst(_leadingCode, '');
     final message = reason ?? (json['message'] ?? json['Message'])?.toString();
 
     if (res.statusCode >= 200 && res.statusCode < 300 && status != 'error') {
@@ -467,6 +579,11 @@ class ApiClient {
       codes: codes,
     );
   }
+
+  /// Two capitals at least, so a plain word before a colon stays.
+  static final _leadingCode = RegExp(
+    r'^([A-Z][a-z0-9]+(?:[A-Z][a-z0-9]+)+|[A-Z]+(?:_[A-Z]+)+):\s*',
+  );
 
   /// A code is one word in Latin letters, like `StartAtInPast` or
   /// `SUPPORT_REQUEST_COMMENT_CLOSED`; a reason is a sentence.

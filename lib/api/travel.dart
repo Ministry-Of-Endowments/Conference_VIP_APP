@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 
 import '../app/cairo_time.dart';
 import 'api_client.dart';
+import 'session.dart';
 
 // The guest's flights and the people who meet them at the airport
 // (/api/guest-travel/me). The guest only reads them.
@@ -76,6 +77,16 @@ class FlightWay {
   /// The Cairo terminal.
   String get terminal => toCairo ? last.toTerminal : first.fromTerminal;
 
+  /// Whether [other] is the same flights, however their numbers are spaced.
+  bool isSameAs(FlightWay other) {
+    String key(FlightWay w) => [
+      for (final leg in w.legs)
+        '${leg.number.replaceAll(RegExp(r'\s'), '').toUpperCase()}'
+            '@${leg.departsUtc.toIso8601String()}',
+    ].join('|');
+    return key(this) == key(other);
+  }
+
   /// Days from take-off to landing on the calendar.
   int get daysLater =>
       DateTime.utc(last.arrives.year, last.arrives.month, last.arrives.day)
@@ -96,6 +107,7 @@ class GuestTravel {
     this.hasTicket = false,
     this.arrival,
     this.departure,
+    this.companions = const [],
   });
 
   /// [airports] and [airlines] are English names by id.
@@ -120,17 +132,13 @@ class GuestTravel {
           departure.add(leg);
       }
     }
-    FlightWay? way(List<FlightLeg> legs, {required bool toCairo}) {
-      if (legs.isEmpty) return null;
-      legs.sort((a, b) => a.sequence.compareTo(b.sequence));
-      return FlightWay(legs, toCairo: toCairo);
-    }
 
     return GuestTravel(
       pnr: _text(j['pnr']),
       hasTicket: j['ticketAttachmentId'] != null,
-      arrival: way(arrival, toCairo: true),
-      departure: way(departure, toCairo: false),
+      arrival: _way(arrival, toCairo: true),
+      departure: _way(departure, toCairo: false),
+      companions: _companions(j, airports, airlines),
     );
   }
 
@@ -139,6 +147,9 @@ class GuestTravel {
   final bool hasTicket;
   final FlightWay? arrival;
   final FlightWay? departure;
+
+  /// Who travels with the guest.
+  final List<TripCompanion> companions;
 
   /// The way that matters now: to Cairo until the guest has landed, then the
   /// way back.
@@ -150,7 +161,53 @@ class GuestTravel {
     return nowUtc.isBefore(to.last.arrivesUtc) ? to : back;
   }
 
+  static FlightWay? _way(List<FlightLeg> legs, {required bool toCairo}) {
+    if (legs.isEmpty) return null;
+    legs.sort((a, b) => a.sequence.compareTo(b.sequence));
+    return FlightWay(legs, toCairo: toCairo);
+  }
+
+  /// Each direction of the guest's trip lists every companion.
+  static List<TripCompanion> _companions(
+    Map<String, dynamic> j,
+    Map<int, String> airports,
+    Map<int, String> airlines,
+  ) {
+    Map<int, Map<String, dynamic>> side(String key) {
+      final list = _map(j[key])['companions'];
+      return {
+        if (list is List)
+          for (final c in list.whereType<Map<String, dynamic>>())
+            if (_int(c['companionId']) case final id?) id: c,
+      };
+    }
+
+    final to = side('outbound');
+    final back = side('return');
+    CompanionWay? way(Map<String, dynamic>? c, {required bool toCairo}) =>
+        c == null
+        ? null
+        : CompanionWay(
+            way: CompanionWay._read(c, airports, airlines, toCairo: toCairo),
+            isAway:
+                c['travelsInDirection'] == false &&
+                c['travelIncomplete'] == false,
+          );
+    return [
+      for (final id in {...to.keys, ...back.keys})
+        TripCompanion(
+          id: id,
+          name: _text((to[id] ?? back[id])!['fullName']),
+          arrival: way(to[id], toCairo: true),
+          departure: way(back[id], toCairo: false),
+        ),
+    ];
+  }
+
   static String _text(Object? v) => v is String ? v.trim() : '';
+
+  static Map<String, dynamic> _map(Object? v) =>
+      v is Map<String, dynamic> ? v : const {};
 
   static int? _int(Object? v) => v is num ? v.toInt() : null;
 
@@ -196,6 +253,179 @@ class GuestTravel {
   }
 }
 
+/// A companion's flights one way.
+@immutable
+class CompanionWay {
+  const CompanionWay({this.way, this.isAway = false, this.hasTicket = false});
+
+  /// Null when they do not travel this way ([isAway]), or when the flight
+  /// office has not entered it yet.
+  final FlightWay? way;
+  final bool isAway;
+  final bool hasTicket;
+
+  /// The legs of [j], whichever direction each one names.
+  static FlightWay? _read(
+    Map<String, dynamic> j,
+    Map<int, String> airports,
+    Map<int, String> airlines, {
+    required bool toCairo,
+  }) {
+    final legs = j['legs'];
+    return GuestTravel._way([
+      if (legs is List)
+        for (final l in legs.whereType<Map<String, dynamic>>())
+          ?GuestTravel._leg(l, airports, airlines),
+    ], toCairo: toCairo);
+  }
+}
+
+/// A companion in the guest's list.
+@immutable
+class TripCompanion {
+  const TripCompanion({
+    required this.id,
+    required this.name,
+    this.relationship = '',
+    this.arrival,
+    this.departure,
+  });
+
+  final int id;
+  final String name;
+
+  /// As staff wrote it, or empty.
+  final String relationship;
+
+  /// Null while the guest has no trip of their own that way: the server says
+  /// how a companion travels only inside the guest's trip.
+  final CompanionWay? arrival;
+  final CompanionWay? departure;
+}
+
+/// Where a companion stays: the hotel the conference gave them, another place
+/// they chose, or both. Days only.
+@immutable
+class CompanionStay {
+  const CompanionStay({
+    this.hotel = '',
+    this.room = '',
+    this.checkIn,
+    this.checkOut,
+    this.place = '',
+    this.placePhone = '',
+  });
+
+  /// Null when there is nothing to show.
+  static CompanionStay? fromJson(Object? j) {
+    if (j is! Map<String, dynamic>) return null;
+    DateTime? day(Object? v) => v is String && v.length >= 10
+        ? DateTime.tryParse(v.substring(0, 10))
+        : null;
+    final stay = CompanionStay(
+      hotel: GuestTravel._text(j['hotelName']),
+      room: GuestTravel._text(j['roomNumber']),
+      checkIn: day(j['checkInDate']),
+      checkOut: day(j['checkOutDate']),
+      place: GuestTravel._text(j['externalPlaceName']),
+      placePhone: GuestTravel._text(j['externalContactPhone']),
+    );
+    return stay.hotel.isEmpty && stay.place.isEmpty ? null : stay;
+  }
+
+  /// In Arabic only, as the server has it.
+  final String hotel;
+  final String room;
+  final DateTime? checkIn;
+  final DateTime? checkOut;
+
+  /// Outside the conference's hotels.
+  final String place;
+  final String placePhone;
+}
+
+/// A companion's own page (/api/companions/{id}). It leaves out what the
+/// server also sends but a guest does not need here: the passport, the visa
+/// and the staff's notes.
+@immutable
+class CompanionProfile {
+  const CompanionProfile({
+    required this.id,
+    required this.name,
+    this.relationship = '',
+    this.host = '',
+    this.phone = '',
+    this.statusCode = '',
+    this.statusName = '',
+    this.arrival = const CompanionWay(),
+    this.departure = const CompanionWay(),
+    this.stay,
+    this.officers = const [],
+  });
+
+  factory CompanionProfile.fromJson(
+    Map<String, dynamic> j, {
+    Map<int, String> airports = const {},
+    Map<int, String> airlines = const {},
+  }) {
+    final person = GuestTravel._map(j['companion']);
+    CompanionWay way(String key, {required bool toCairo}) {
+      final side = GuestTravel._map(j[key]);
+      final flights = CompanionWay._read(
+        side,
+        airports,
+        airlines,
+        toCairo: toCairo,
+      );
+      return CompanionWay(
+        way: flights,
+        // Entered, and with no flights: they do not travel this way.
+        isAway: flights == null && side['status'] == 'Complete',
+        hasTicket: side['ticketAttachmentId'] != null,
+      );
+    }
+
+    final officers = j['receptionOfficers'];
+    return CompanionProfile(
+      id: GuestTravel._int(person['id']) ?? 0,
+      name: GuestTravel._text(person['fullName']),
+      relationship: GuestTravel._text(person['relationshipTitle']),
+      host: GuestTravel._text(j['hostGuestName']),
+      phone: GuestTravel._text(person['phoneNumber']),
+      statusCode: GuestTravel._text(person['operationalStatusCode']),
+      statusName: GuestTravel._text(person['operationalStatusName']),
+      arrival: way('outbound', toCairo: true),
+      departure: way('return', toCairo: false),
+      stay: CompanionStay.fromJson(j['stay']),
+      officers: [
+        if (officers is List)
+          for (final o in officers.whereType<Map<String, dynamic>>())
+            if (o['id'] is num) ReceptionOfficer.fromJson(o),
+      ],
+    );
+  }
+
+  final int id;
+  final String name;
+
+  /// As staff wrote it, for example «زوجة».
+  final String relationship;
+
+  /// The guest they travel with.
+  final String host;
+  final String phone;
+
+  /// Such as `ArrivedAtAirport`, or empty.
+  final String statusCode;
+
+  /// In Arabic.
+  final String statusName;
+  final CompanionWay arrival;
+  final CompanionWay departure;
+  final CompanionStay? stay;
+  final List<ReceptionOfficer> officers;
+}
+
 /// Someone from the conference who meets the guest at the airport.
 @immutable
 class ReceptionOfficer {
@@ -231,9 +461,31 @@ class ReceptionOfficer {
 /// office enters it.
 @immutable
 class GuestTrip {
-  const GuestTrip({this.travel, this.officers = const []});
+  const GuestTrip({this.travel, this.officers = const [], this.listed});
 
   final GuestTravel? travel;
+
+  /// The guest's companions by themselves, which are there before any flight
+  /// is, or null when that list could not load.
+  final List<TripCompanion>? listed;
+
+  /// [listed], each with how they travel; else those the trip names.
+  List<TripCompanion> get companions {
+    final inTrip = travel?.companions ?? const <TripCompanion>[];
+    final list = listed;
+    if (list == null) return inTrip;
+    final ways = {for (final c in inTrip) c.id: c};
+    return [
+      for (final c in list)
+        TripCompanion(
+          id: c.id,
+          name: c.name,
+          relationship: c.relationship,
+          arrival: ways[c.id]?.arrival,
+          departure: ways[c.id]?.departure,
+        ),
+    ];
+  }
 
   /// The one based at the airport first.
   final List<ReceptionOfficer> officers;
@@ -252,6 +504,15 @@ abstract class TravelService {
 
   /// The ticket file: a PDF or a picture.
   Future<Uint8List> ticket();
+
+  /// One of the guest's own companions.
+  Future<CompanionProfile> companion(int id);
+
+  /// The signed-in companion's own.
+  Future<CompanionProfile> me();
+
+  /// The companion's ticket file for one way.
+  Future<Uint8List> companionTicket(int id, {required bool toCairo});
 
   /// Loads [current] again. A late answer never replaces a newer one, nor
   /// shows to the next guest who signs in.
@@ -276,8 +537,35 @@ class ApiTravelService implements TravelService {
 
   @override
   Future<GuestTrip> load() async {
-    final (travel, officers) = await (_travel(), _officers()).wait;
-    return GuestTrip(travel: travel, officers: officers);
+    final (travel, officers, listed) = await (
+      _travel(),
+      _officers(),
+      _companions(),
+    ).wait;
+    return GuestTrip(travel: travel, officers: officers, listed: listed);
+  }
+
+  Future<List<TripCompanion>?> _companions() async {
+    try {
+      final list = await ApiClient.getList(
+        Session.isVip
+            ? '/api/vip-guests/me/companions'
+            : '/api/guests/me/companions',
+      );
+      return [
+        for (final j in list)
+          if (GuestTravel._int(j['id']) case final id?)
+            TripCompanion(
+              id: id,
+              name: GuestTravel._text(j['fullName']),
+              relationship: GuestTravel._text(j['relationshipTitle']),
+            ),
+      ];
+    } on ApiException catch (e) {
+      // The trip still shows, with the companions known so far.
+      if (e.statusCode == 401) rethrow;
+      return TravelService.current.value?.listed;
+    }
   }
 
   Future<GuestTravel?> _travel() async {
@@ -350,4 +638,31 @@ class ApiTravelService implements TravelService {
 
   @override
   Future<Uint8List> ticket() => ApiClient.getBytes('$_root/ticket');
+
+  @override
+  Future<CompanionProfile> companion(int id) => _profile('$id');
+
+  @override
+  Future<CompanionProfile> me() => _profile('me');
+
+  Future<CompanionProfile> _profile(String who) async {
+    final names = _names();
+    // Alone, so that its own error (such as 404) reaches the screen.
+    final json = await ApiClient.get('/api/companions/$who');
+    await names;
+    return CompanionProfile.fromJson(
+      json,
+      airports: _airports ?? const {},
+      airlines: _airlines ?? const {},
+    );
+  }
+
+  /// Also for a companion's own: `/api/companions/me/ticket` takes no
+  /// direction, so it would never give the second ticket.
+  @override
+  Future<Uint8List> companionTicket(int id, {required bool toCairo}) =>
+      ApiClient.getBytes(
+        '/api/companions/$id/ticket'
+        '?direction=${toCairo ? 'Arrival' : 'Departure'}',
+      );
 }
