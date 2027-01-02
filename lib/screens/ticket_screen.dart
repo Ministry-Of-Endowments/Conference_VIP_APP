@@ -8,7 +8,7 @@ import '../app/theme.dart';
 import '../app/tilt.dart';
 import '../app/widgets.dart';
 import 'map_screen.dart';
-import 'program_widgets.dart';
+import 'seat_widgets.dart';
 
 class TicketScreen extends StatefulWidget {
   const TicketScreen({super.key});
@@ -18,7 +18,7 @@ class TicketScreen extends StatefulWidget {
 }
 
 class _TicketScreenState extends State<TicketScreen>
-    with TickerProviderStateMixin {
+    with TickerProviderStateMixin, LoadsSeats<TicketScreen> {
   bool _added = false;
   bool _adding = false;
 
@@ -33,22 +33,6 @@ class _TicketScreenState extends State<TicketScreen>
     duration: const Duration(milliseconds: 1900),
   );
   bool _started = false;
-  bool _seatFailed = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _loadSeats();
-  }
-
-  Future<void> _loadSeats() async {
-    if (_seatFailed) setState(() => _seatFailed = false);
-    try {
-      await SeatService.refresh();
-    } catch (_) {
-      if (mounted) setState(() => _seatFailed = true);
-    }
-  }
 
   @override
   void didChangeDependencies() {
@@ -123,8 +107,8 @@ class _TicketScreenState extends State<TicketScreen>
                                       scan: _scan,
                                       tilt: tilt,
                                       shine: _shine,
-                                      onRetrySeat: _seatFailed
-                                          ? _loadSeats
+                                      onRetrySeat: seatFailed
+                                          ? loadSeats
                                           : null,
                                     ),
                                   ),
@@ -539,29 +523,7 @@ class _OtherSeats extends StatelessWidget {
               ),
               for (final s in others) ...[
                 const SizedBox(height: 8),
-                VipCard(
-                  radius: 16,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 14,
-                    vertical: 12,
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      ServerText(
-                        s.hall.isEmpty ? '—' : s.hall,
-                        maxLines: 2,
-                        style: body(size: 14, weight: FontWeight.w800),
-                      ),
-                      const SizedBox(height: 3),
-                      Text(
-                        '${l.ticketRow} ${localDigits(s.row)} · '
-                        '${l.ticketSeat} ${localDigits(s.seat)}',
-                        style: body(size: 12, color: VipColors.goldAccent),
-                      ),
-                    ],
-                  ),
-                ),
+                SeatCard(s),
               ],
             ],
           ),

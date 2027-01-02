@@ -287,7 +287,19 @@ class _CompanionScreenState extends State<CompanionScreen>
         children: [
           _page(
             _bar(l.compMineTitle),
-            _loaded((p) => [_person(p), ..._journeys(p), ..._officers(p)]),
+            _loaded(
+              (p) => [
+                _person(p),
+                ..._journeys(p),
+                const SizedBox(height: 20),
+                TripHeading(l.compVisa, delay: _step * 3),
+                FadeSlideIn(
+                  delay: _step * 3,
+                  child: _Visa(profile: p),
+                ),
+                ..._officers(p),
+              ],
+            ),
           ),
           _page(_bar(l.compStay), _loaded((p) => [_stay(p)])),
           // Needs nothing from the server, so signing out always works.
@@ -585,6 +597,44 @@ class _Person extends StatelessWidget {
           if (!mine && profile.phone.isNotEmpty) ...[
             const SizedBox(width: 10),
             _Call(phone: profile.phone, name: profile.name),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// The companion's own visa: only where it stands.
+class _Visa extends StatelessWidget {
+  const _Visa({required this.profile});
+
+  final CompanionProfile profile;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final status = switch (profile.visaStatus) {
+      'Issued' => l.compVisaIssued,
+      'NotRequired' => l.compVisaNotRequired,
+      'RejectedOrStuck' => l.compVisaStuck,
+      _ => null,
+    };
+    if (status == null) return _Note(l.compVisaNotSet);
+    final type = switch (profile.visaType) {
+      'VisaOnArrival' => l.compVisaOnArrival,
+      'PriorVisa' => l.compVisaPrior,
+      _ => '',
+    };
+    return VipCard(
+      radius: 16,
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(status, style: body(size: 14, weight: FontWeight.w800)),
+          if (type.isNotEmpty) ...[
+            const SizedBox(height: 3),
+            Text(type, style: body(size: 12, color: VipColors.textTertiary)),
           ],
         ],
       ),

@@ -926,6 +926,48 @@ abstract class AppLocalizations {
   /// **'Stay not set yet'**
   String get compStayNotSet;
 
+  /// No description provided for @compVisa.
+  ///
+  /// In en, this message translates to:
+  /// **'Visa'**
+  String get compVisa;
+
+  /// No description provided for @compVisaNotSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Not recorded yet. It is recorded on arrival at the airport.'**
+  String get compVisaNotSet;
+
+  /// No description provided for @compVisaIssued.
+  ///
+  /// In en, this message translates to:
+  /// **'Issued'**
+  String get compVisaIssued;
+
+  /// No description provided for @compVisaNotRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'No visa needed'**
+  String get compVisaNotRequired;
+
+  /// No description provided for @compVisaStuck.
+  ///
+  /// In en, this message translates to:
+  /// **'Not completed. Please speak to your reception officer.'**
+  String get compVisaStuck;
+
+  /// No description provided for @compVisaOnArrival.
+  ///
+  /// In en, this message translates to:
+  /// **'Visa on arrival'**
+  String get compVisaOnArrival;
+
+  /// No description provided for @compVisaPrior.
+  ///
+  /// In en, this message translates to:
+  /// **'Visa issued in advance'**
+  String get compVisaPrior;
+
   /// No description provided for @compRoom.
   ///
   /// In en, this message translates to:
@@ -2291,7 +2333,7 @@ abstract class AppLocalizations {
   /// No description provided for @contactFaq2A.
   ///
   /// In en, this message translates to:
-  /// **'Your seat number and location appear on your invitation card, and you can open the map to find your way there.'**
+  /// **'Your hall, row and seat number appear on your entry ticket and on the venue map, once your seat is assigned.'**
   String get contactFaq2A;
 
   /// No description provided for @contactFaq3Q.
@@ -3011,20 +3053,8 @@ abstract class AppLocalizations {
   /// No description provided for @mapYourSeat.
   ///
   /// In en, this message translates to:
-  /// **'Your seat: Row {row} · Seat {seat}'**
-  String mapYourSeat(String row, String seat);
-
-  /// No description provided for @mapVipGate.
-  ///
-  /// In en, this message translates to:
-  /// **'VIP gate [{gate}]'**
-  String mapVipGate(String gate);
-
-  /// No description provided for @mapDirections.
-  ///
-  /// In en, this message translates to:
-  /// **'Directions to my seat'**
-  String get mapDirections;
+  /// **'Your seat'**
+  String get mapYourSeat;
 
   /// No description provided for @mapMainHall.
   ///

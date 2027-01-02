@@ -493,6 +493,29 @@ class AppLocalizationsEn extends AppLocalizations {
   String get compStayNotSet => 'Stay not set yet';
 
   @override
+  String get compVisa => 'Visa';
+
+  @override
+  String get compVisaNotSet =>
+      'Not recorded yet. It is recorded on arrival at the airport.';
+
+  @override
+  String get compVisaIssued => 'Issued';
+
+  @override
+  String get compVisaNotRequired => 'No visa needed';
+
+  @override
+  String get compVisaStuck =>
+      'Not completed. Please speak to your reception officer.';
+
+  @override
+  String get compVisaOnArrival => 'Visa on arrival';
+
+  @override
+  String get compVisaPrior => 'Visa issued in advance';
+
+  @override
   String compRoom(String room) {
     return 'Room $room';
   }
@@ -1254,7 +1277,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get contactFaq2A =>
-      'Your seat number and location appear on your invitation card, and you can open the map to find your way there.';
+      'Your hall, row and seat number appear on your entry ticket and on the venue map, once your seat is assigned.';
 
   @override
   String get contactFaq3Q => 'When is the participation certificate issued?';
@@ -1646,17 +1669,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mapComingSoon => 'Map coming soon';
 
   @override
-  String mapYourSeat(String row, String seat) {
-    return 'Your seat: Row $row · Seat $seat';
-  }
-
-  @override
-  String mapVipGate(String gate) {
-    return 'VIP gate [$gate]';
-  }
-
-  @override
-  String get mapDirections => 'Directions to my seat';
+  String get mapYourSeat => 'Your seat';
 
   @override
   String get mapMainHall => 'Main Hall';

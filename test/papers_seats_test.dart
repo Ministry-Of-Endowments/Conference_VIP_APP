@@ -17,6 +17,7 @@ import 'package:vip_app/app/tilt.dart';
 import 'package:vip_app/app/widgets.dart';
 import 'package:vip_app/screens/certificate_screen.dart';
 import 'package:vip_app/screens/library_screen.dart';
+import 'package:vip_app/screens/map_screen.dart';
 import 'package:vip_app/screens/ticket_screen.dart';
 
 /// `--dart-define=SHOTS=<folder>` saves the screens there as pictures.
@@ -301,6 +302,37 @@ void main() {
       await _leave(tester);
     });
 
+    testWidgets('the map has the same seats as the ticket', (tester) async {
+      final l = await pump(tester, const MapScreen());
+      expect(find.text(l.mapYourSeat), findsOneWidget);
+      expect(find.text('القاعة الكبرى'), findsOneWidget);
+      expect(find.text('الصف B · المقعد ١٤'), findsOneWidget);
+      expect(find.text('قاعة المؤتمرات'), findsOneWidget);
+      // The seat and the gate it used to show to everyone.
+      expect(find.textContaining('١٢'), findsNothing);
+      expect(find.textContaining('بوابة'), findsNothing);
+      await _leave(tester);
+
+      SeatService.clear();
+      seats.seats = const [];
+      await pump(tester, const MapScreen());
+      expect(find.text(l.ticketSeatNone), findsOneWidget);
+      expect(find.text(l.mapYourSeat), findsNothing);
+      await _shot(tester, 'map_none');
+      await _leave(tester);
+
+      SeatService.clear();
+      seats.offline = true;
+      await pump(tester, const MapScreen());
+      seats
+        ..offline = false
+        ..seats = _Seats().seats;
+      await tester.tap(find.text(l.ticketSeatFailed));
+      await _run(tester);
+      expect(find.text('الصف B · المقعد ١٤'), findsOneWidget);
+      await _leave(tester);
+    });
+
     testWidgets('fits a small phone in both languages and themes', (
       tester,
     ) async {
@@ -313,6 +345,7 @@ void main() {
             ('library', LibraryScreen()),
             ('certificate', CertificateScreen()),
             ('ticket', TicketScreen()),
+            ('map', MapScreen()),
           ]) {
             await pump(tester, page, width: 340);
             expect(tester.takeException(), isNull, reason: '$name $tag');

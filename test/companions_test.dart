@@ -177,7 +177,13 @@ Map<String, dynamic> _profile() => {
     ],
   },
   'return': {'status': 'Complete', 'legs': <Object>[]},
-  'visa': {'visaNumber': 'V99'},
+  'visa': {
+    'visaType': 'VisaOnArrival',
+    'visaStatus': 'Issued',
+    'visaNumber': 'V99',
+    'attachmentFileName': 'V99.pdf',
+    'notes': 'ملاحظة التأشيرة',
+  },
   'stay': {
     'hotelName': 'فندق الماسة',
     'roomNumber': '1204',
@@ -521,6 +527,9 @@ void main() {
       );
       expect(find.text('شقة بمدينة نصر'), findsOneWidget);
       expect(find.text('أحمد علي'), findsOneWidget);
+      // The visa is for the companion alone.
+      expect(find.text(l.compVisa), findsNothing);
+      expect(find.text(l.compVisaIssued), findsNothing);
       for (final private in ['P7654321', 'V99', 'ملاحظة']) {
         expect(find.textContaining(private), findsNothing);
       }
@@ -568,6 +577,9 @@ void main() {
       expect(find.text(l.compMineTitle), findsNWidgets(2));
       expect(find.text(l.compTitle), findsNothing);
       expect(find.text(l.compMineReception), findsOneWidget);
+      expect(find.text(l.compVisa), findsOneWidget);
+      expect(find.text(l.compVisaIssued), findsOneWidget);
+      expect(find.text(l.compVisaOnArrival), findsOneWidget);
       expect(
         find.text(l.compMineHost('\u2068سالم المنصوري\u2069')),
         findsOneWidget,
@@ -592,6 +604,43 @@ void main() {
       expect(service.tickets, [(4, true)]);
       expect(find.byType(InteractiveViewer), findsOneWidget);
       await _leave(tester);
+    });
+
+    testWidgets('a companion sees where their visa stands', (tester) async {
+      Session.roles = const [Session.companionRole];
+      final l = lookupAppLocalizations(AppLocale.ar);
+      for (final (visa, text, type) in [
+        (null, l.compVisaNotSet, null),
+        // What staff saved before the arrival.
+        (
+          {'visaType': 'PriorVisa', 'visaStatus': 'InProgress'},
+          l.compVisaNotSet,
+          null,
+        ),
+        (
+          {'visaType': 'PriorVisa', 'visaStatus': 'Issued'},
+          l.compVisaIssued,
+          l.compVisaPrior,
+        ),
+        (
+          {'visaType': 'NotRequired', 'visaStatus': 'NotRequired'},
+          l.compVisaNotRequired,
+          null,
+        ),
+        (
+          {'visaType': 'VisaOnArrival', 'visaStatus': 'RejectedOrStuck'},
+          l.compVisaStuck,
+          l.compVisaOnArrival,
+        ),
+      ]) {
+        service.visa = visa;
+        await pump(tester, signedInHome());
+        expect(find.text(text), findsOneWidget, reason: '$visa');
+        for (final t in [l.compVisaPrior, l.compVisaOnArrival]) {
+          expect(find.text(t), t == type ? findsOneWidget : findsNothing);
+        }
+        await _leave(tester);
+      }
     });
 
     testWidgets('a companion has an inbox, which opens their tabs', (
@@ -778,6 +827,7 @@ class _Fake implements TravelService {
   Object? error;
   final asked = <int>[];
   int mine = 0;
+  Object? visa = _profile()['visa'];
   final tickets = <(int, bool)>[];
   GuestTrip trip = GuestTrip(travel: GuestTravel.fromJson(_travel()));
 
@@ -795,7 +845,7 @@ class _Fake implements TravelService {
   Future<CompanionProfile> me() async {
     mine++;
     if (error != null) throw error!;
-    return CompanionProfile.fromJson(_profile());
+    return CompanionProfile.fromJson({..._profile(), 'visa': visa});
   }
 
   /// A 1×1 PNG.

@@ -1,9 +1,13 @@
 import 'package:flutter/material.dart';
 
+import '../api/seats.dart';
 import '../app/locale.dart';
 import '../app/theme.dart';
 import '../app/widgets.dart';
+import 'seat_widgets.dart';
 
+/// A sketch of the venue, with the guest's own seat written under it. The
+/// server does not say where a seat or a gate is, so the sketch marks neither.
 class MapScreen extends StatefulWidget {
   const MapScreen({super.key});
 
@@ -11,25 +15,8 @@ class MapScreen extends StatefulWidget {
   State<MapScreen> createState() => _MapScreenState();
 }
 
-class _MapScreenState extends State<MapScreen> with TickerProviderStateMixin {
+class _MapScreenState extends State<MapScreen> with LoadsSeats<MapScreen> {
   int _tab = 0;
-
-  late final AnimationController _gate = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 1600),
-  )..repeat();
-
-  late final AnimationController _seat = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 900),
-  )..repeat(reverse: true);
-
-  @override
-  void dispose() {
-    _gate.dispose();
-    _seat.dispose();
-    super.dispose();
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -74,12 +61,8 @@ class _MapScreenState extends State<MapScreen> with TickerProviderStateMixin {
                                   child: AnimatedSwitcher(
                                     duration: const Duration(milliseconds: 350),
                                     child: _tab == 0
-                                        ? KeyedSubtree(
-                                            key: const ValueKey('plan'),
-                                            child: _FloorPlan(
-                                              gate: _gate,
-                                              seat: _seat,
-                                            ),
+                                        ? const _FloorPlan(
+                                            key: ValueKey('plan'),
                                           )
                                         : SizedBox(
                                             key: const ValueKey('soon'),
@@ -99,33 +82,8 @@ class _MapScreenState extends State<MapScreen> with TickerProviderStateMixin {
                               const SizedBox(height: 12),
                               FadeSlideIn(
                                 delay: const Duration(milliseconds: 200),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    _LegendRow(
-                                      color: VipColors.orange,
-                                      square: true,
-                                      text: l.mapYourSeat(
-                                        localDigits(3),
-                                        localDigits(12),
-                                      ),
-                                    ),
-                                    _LegendRow(
-                                      color: VipColors.gold,
-                                      square: false,
-                                      text: l.mapVipGate(localDigits(2)),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              const Spacer(),
-                              const SizedBox(height: 24),
-                              FadeSlideIn(
-                                delay: const Duration(milliseconds: 260),
-                                child: GoldButton(
-                                  label: l.mapDirections,
-                                  icon: 'directions',
-                                  onTap: () {},
+                                child: _MySeats(
+                                  onRetry: seatFailed ? loadSeats : null,
                                 ),
                               ),
                             ],
@@ -228,10 +186,7 @@ class _Tabs extends StatelessWidget {
 }
 
 class _FloorPlan extends StatelessWidget {
-  const _FloorPlan({required this.gate, required this.seat});
-
-  final Animation<double> gate;
-  final Animation<double> seat;
+  const _FloorPlan({super.key});
 
   static const double _w = 332;
   static const double _h = 330;
@@ -241,7 +196,9 @@ class _FloorPlan extends StatelessWidget {
     // The floor plan is a physical place: it keeps the same layout in both
     // languages; only its labels are translated.
     final l = context.l10n;
-    return Center(
+    return FittedBox(
+      // Whole on a narrow phone too.
+      fit: BoxFit.scaleDown,
       child: SizedBox(
         width: _w,
         height: _h,
@@ -254,8 +211,7 @@ class _FloorPlan extends StatelessWidget {
           child: Stack(
             clipBehavior: Clip.none,
             children: [
-              // Main hall with seat grid (10 x 5). Seat at row 2, col 0 is
-              // the guest's seat.
+              // Main hall with seat grid (10 x 5).
               Positioned(
                 left: 17,
                 top: 17,
@@ -288,40 +244,14 @@ class _FloorPlan extends StatelessWidget {
                           Positioned(
                             left: 17 + c * 16,
                             top: 57 + r * 16,
-                            child: (r == 2 && c == 0)
-                                ? AnimatedBuilder(
-                                    animation: seat,
-                                    builder: (context, _) => Transform.scale(
-                                      scale: 1 + 0.25 * seat.value,
-                                      child: Container(
-                                        width: 10,
-                                        height: 8,
-                                        decoration: BoxDecoration(
-                                          color: VipColors.orange,
-                                          borderRadius: BorderRadius.circular(
-                                            2,
-                                          ),
-                                          boxShadow: [
-                                            BoxShadow(
-                                              color: VipColors.orange
-                                                  .withValues(
-                                                    alpha: 0.6 * seat.value,
-                                                  ),
-                                              blurRadius: 8,
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                    ),
-                                  )
-                                : Container(
-                                    width: 10,
-                                    height: 8,
-                                    decoration: BoxDecoration(
-                                      color: VipColors.borderStrong,
-                                      borderRadius: BorderRadius.circular(2),
-                                    ),
-                                  ),
+                            child: Container(
+                              width: 10,
+                              height: 8,
+                              decoration: BoxDecoration(
+                                color: VipColors.borderStrong,
+                                borderRadius: BorderRadius.circular(2),
+                              ),
+                            ),
                           ),
                     ],
                   ),
@@ -341,57 +271,8 @@ class _FloorPlan extends StatelessWidget {
                 h: 80,
                 label: l.mapHall(localDigits(2)),
               ),
-              _Room(
-                left: 17,
-                top: 207,
-                w: 130,
-                h: 100,
-                label: l.mapVipHall,
-                vip: true,
-              ),
+              _Room(left: 17, top: 207, w: 130, h: 100, label: l.mapVipHall),
               _Room(left: 167, top: 207, w: 144, h: 100, label: l.mapLounge),
-              // Entrance path and pulsing gate marker.
-              Positioned(
-                left: 158,
-                top: 309,
-                width: 2,
-                height: 19,
-                child: Container(color: VipColors.gold),
-              ),
-              Positioned(
-                left: 153,
-                top: 297,
-                width: 12,
-                height: 12,
-                child: AnimatedBuilder(
-                  animation: gate,
-                  builder: (context, _) => Stack(
-                    clipBehavior: Clip.none,
-                    children: [
-                      Positioned(
-                        left: -6 * gate.value,
-                        top: -6 * gate.value,
-                        child: Container(
-                          width: 12 + 12 * gate.value,
-                          height: 12 + 12 * gate.value,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: VipColors.gold.withValues(
-                              alpha: 0.35 * (1 - gate.value),
-                            ),
-                          ),
-                        ),
-                      ),
-                      Container(
-                        decoration: const BoxDecoration(
-                          color: VipColors.gold,
-                          shape: BoxShape.circle,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
             ],
           ),
         ),
@@ -407,7 +288,6 @@ class _Room extends StatelessWidget {
     required this.w,
     required this.h,
     required this.label,
-    this.vip = false,
   });
 
   final double left;
@@ -415,7 +295,6 @@ class _Room extends StatelessWidget {
   final double w;
   final double h;
   final String label;
-  final bool vip;
 
   @override
   Widget build(BuildContext context) {
@@ -448,41 +327,57 @@ class _Room extends StatelessWidget {
   }
 }
 
-class _LegendRow extends StatelessWidget {
-  const _LegendRow({
-    required this.color,
-    required this.square,
-    required this.text,
-  });
+/// The guest's seats, or that there is none yet.
+class _MySeats extends StatelessWidget {
+  const _MySeats({required this.onRetry});
 
-  final Color color;
-  final bool square;
-  final String text;
+  /// Set when they could not load.
+  final VoidCallback? onRetry;
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      height: 21.5,
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Padding(
-            padding: EdgeInsets.only(top: square ? 2 : 1),
-            child: Container(
-              width: 12,
-              height: square ? 10 : 12,
-              decoration: BoxDecoration(
-                color: color,
-                shape: square ? BoxShape.rectangle : BoxShape.circle,
-                borderRadius: square ? BorderRadius.circular(2) : null,
+    final l = context.l10n;
+    return ValueListenableBuilder(
+      valueListenable: SeatService.current,
+      builder: (context, seats, _) {
+        // Still loading.
+        if (seats == null && onRetry == null) return const SizedBox.shrink();
+        if (seats == null || seats.isEmpty) {
+          return GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: seats == null ? onRetry : null,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 12),
+              child: Text(
+                seats == null ? l.ticketSeatFailed : l.ticketSeatNone,
+                textAlign: TextAlign.center,
+                style: body(
+                  size: 13,
+                  weight: FontWeight.w700,
+                  color: VipColors.textSecondary,
+                ),
               ),
             ),
-          ),
-          const SizedBox(width: 8),
-          Text(text, style: body(size: 12, color: VipColors.textSecondary)),
-        ],
-      ),
+          );
+        }
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4),
+              child: Text(
+                l.mapYourSeat,
+                style: body(
+                  size: 13,
+                  weight: FontWeight.w800,
+                  color: VipColors.textSecondary,
+                ),
+              ),
+            ),
+            for (final s in seats) ...[const SizedBox(height: 8), SeatCard(s)],
+          ],
+        );
+      },
     );
   }
 }

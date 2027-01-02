@@ -225,6 +225,13 @@
   "compFlightNotSet": "Flight not entered yet",
   "compStay": "Stay",
   "compStayNotSet": "Stay not set yet",
+  "compVisa": "Visa",
+  "compVisaNotSet": "Not recorded yet. It is recorded on arrival at the airport.",
+  "compVisaIssued": "Issued",
+  "compVisaNotRequired": "No visa needed",
+  "compVisaStuck": "Not completed. Please speak to your reception officer.",
+  "compVisaOnArrival": "Visa on arrival",
+  "compVisaPrior": "Visa issued in advance",
   "compRoom": "Room {room}",
   "@compRoom": {
     "placeholders": {
@@ -538,7 +545,7 @@
   "contactFaq1Q": "How do I request a car to a private destination?",
   "contactFaq1A": "On the home screen, choose “Request a car”, then set the destination and time. The Operations Room will assign the nearest car.",
   "contactFaq2Q": "Where can I find my seat?",
-  "contactFaq2A": "Your seat number and location appear on your invitation card, and you can open the map to find your way there.",
+  "contactFaq2A": "Your hall, row and seat number appear on your entry ticket and on the venue map, once your seat is assigned.",
   "contactFaq3Q": "When is the participation certificate issued?",
   "contactFaq3A": "It is issued to researchers whose papers were accepted. Once issued, you can open it from the “Participation certificate” section.",
   "honoreesEyebrow": "Honors ceremony · Closing session",
@@ -696,26 +703,7 @@
   "mapTabHotel": "Hotel",
   "mapTabExhibition": "Exhibition",
   "mapComingSoon": "Map coming soon",
-  "mapYourSeat": "Your seat: Row {row} · Seat {seat}",
-  "@mapYourSeat": {
-    "placeholders": {
-      "row": {
-        "type": "String"
-      },
-      "seat": {
-        "type": "String"
-      }
-    }
-  },
-  "mapVipGate": "VIP gate [{gate}]",
-  "@mapVipGate": {
-    "placeholders": {
-      "gate": {
-        "type": "String"
-      }
-    }
-  },
-  "mapDirections": "Directions to my seat",
+  "mapYourSeat": "Your seat",
   "mapMainHall": "Main Hall",
   "mapHall": "Hall {number}",
   "@mapHall": {

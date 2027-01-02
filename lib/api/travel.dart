@@ -385,8 +385,8 @@ class CompanionStay {
 }
 
 /// A companion's own page (/api/companions/{id}). It leaves out what the
-/// server also sends but a guest does not need here: the passport, the visa
-/// and the staff's notes.
+/// server also sends but nobody needs here: the passport, the visa's number
+/// and file, and the staff's notes.
 @immutable
 class CompanionProfile {
   const CompanionProfile({
@@ -401,6 +401,8 @@ class CompanionProfile {
     this.departure = const CompanionWay(),
     this.stay,
     this.officers = const [],
+    this.visaStatus = '',
+    this.visaType = '',
   });
 
   factory CompanionProfile.fromJson(
@@ -426,6 +428,7 @@ class CompanionProfile {
     }
 
     final officers = j['receptionOfficers'];
+    final visa = GuestTravel._map(j['visa']);
     return CompanionProfile(
       id: GuestTravel._int(person['id']) ?? 0,
       name: GuestTravel._text(person['fullName']),
@@ -437,6 +440,8 @@ class CompanionProfile {
       arrival: way('outbound', toCairo: true),
       departure: way('return', toCairo: false),
       stay: CompanionStay.fromJson(j['stay']),
+      visaStatus: GuestTravel._text(visa['visaStatus']),
+      visaType: GuestTravel._text(visa['visaType']),
       officers: [
         if (officers is List)
           for (final o in officers.whereType<Map<String, dynamic>>())
@@ -464,6 +469,13 @@ class CompanionProfile {
   final CompanionWay departure;
   final CompanionStay? stay;
   final List<ReceptionOfficer> officers;
+
+  /// Such as `Issued`, or empty until the airport staff enter it on arrival.
+  /// Only the companion sees it, not the guest.
+  final String visaStatus;
+
+  /// Such as `VisaOnArrival`, or empty.
+  final String visaType;
 }
 
 /// Someone from the conference who meets the guest at the airport.

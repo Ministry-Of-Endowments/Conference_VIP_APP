@@ -490,6 +490,27 @@ class AppLocalizationsAr extends AppLocalizations {
   String get compStayNotSet => 'لم تُحدَّد الإقامة بعد';
 
   @override
+  String get compVisa => 'التأشيرة';
+
+  @override
+  String get compVisaNotSet => 'لم تُسجَّل بعد. تُسجَّل عند الوصول إلى المطار.';
+
+  @override
+  String get compVisaIssued => 'تم الإصدار';
+
+  @override
+  String get compVisaNotRequired => 'لا تحتاجون إلى تأشيرة';
+
+  @override
+  String get compVisaStuck => 'لم تكتمل. يُرجى مراجعة مسؤول الاستقبال.';
+
+  @override
+  String get compVisaOnArrival => 'تأشيرة عند الوصول';
+
+  @override
+  String get compVisaPrior => 'تأشيرة مسبقة';
+
+  @override
   String compRoom(String room) {
     return 'غرفة $room';
   }
@@ -1237,7 +1258,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get contactFaq2A =>
-      'يظهر رقم المقعد وموقعه في بطاقة الدعوة، ويمكنكم فتح الخريطة لمعرفة الطريق إليه.';
+      'تظهر القاعة والصف ورقم المقعد في تذكرة الدخول وفي خريطة المقر، بعد تحديد مقعدكم.';
 
   @override
   String get contactFaq3Q => 'متى تصدر إفادة المشاركة؟';
@@ -1625,17 +1646,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get mapComingSoon => 'الخريطة قريبًا';
 
   @override
-  String mapYourSeat(String row, String seat) {
-    return 'مقعدكم: الصف $row · مقعد $seat';
-  }
-
-  @override
-  String mapVipGate(String gate) {
-    return 'بوابة كبار الزوار [$gate]';
-  }
-
-  @override
-  String get mapDirections => 'الاتجاهات إلى مقعدي';
+  String get mapYourSeat => 'مقعدكم';
 
   @override
   String get mapMainHall => 'القاعة الرئيسية';
