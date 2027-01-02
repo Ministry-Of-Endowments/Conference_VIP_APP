@@ -104,6 +104,11 @@ Map<String, dynamic> _travel() => {
   ],
 };
 
+/// As a server with a ticket for each way sends it.
+Map<String, dynamic> _twoTickets() => _travel()
+  ..['outbound'] = {'pnr': null, 'ticketAttachmentId': 77}
+  ..['return'] = {'pnr': 'XYZ789', 'ticketAttachmentId': 78};
+
 void main() {
   tearDown(() {
     TravelService.instance = ApiTravelService();
@@ -161,7 +166,7 @@ void main() {
       };
       server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
       server.listen((r) async {
-        calls.add(r.uri.path);
+        calls.add('${r.uri}');
         final (code, data) = answers[r.uri.path] ?? (404, null);
         r.response
           ..statusCode = code
@@ -188,8 +193,13 @@ void main() {
     test('reads both ways, their stops and the English names', () async {
       await TravelService.refresh();
       final travel = TravelService.current.value!.travel!;
-      expect(travel.pnr, 'ABC123');
-      expect(travel.hasTicket, isTrue);
+      // A server that says nothing of each way: the trip's own, for both.
+      for (final toCairo in [true, false]) {
+        final booking = travel.bookingFor(toCairo: toCairo);
+        expect(booking.pnr, 'ABC123');
+        expect(booking.ticketId, 77);
+      }
+      expect(travel.hasTwoTickets, isFalse);
 
       final to = travel.arrival!;
       expect([for (final l in to.legs) l.number], ['MS 100', 'MS 736']);
@@ -208,6 +218,30 @@ void main() {
       expect(formatTerminal(to.terminal), 'Terminal 2');
       // No English name for this one: the Arabic stays.
       expect(formatAirport(to.first.to), 'مطار إسطنبول');
+    });
+
+    test('each way has its own booking and ticket', () async {
+      answers['/api/guest-travel/me'] = (200, _twoTickets());
+      await TravelService.refresh();
+      final travel = TravelService.current.value!.travel!;
+      expect(travel.bookingFor(toCairo: true).ticketId, 77);
+      expect(travel.bookingFor(toCairo: false).ticketId, 78);
+      // No reference of its own: the trip's.
+      expect(travel.bookingFor(toCairo: true).pnr, 'ABC123');
+      expect(travel.bookingFor(toCairo: false).pnr, 'XYZ789');
+      expect(travel.hasTwoTickets, isTrue);
+
+      calls.clear();
+      for (final way in [true, false, null]) {
+        await TravelService.instance
+            .ticket(toCairo: way)
+            .then((_) {}, onError: (_) {});
+      }
+      expect(calls, [
+        '/api/guest-travel/me/ticket?direction=Arrival',
+        '/api/guest-travel/me/ticket?direction=Departure',
+        '/api/guest-travel/me/ticket',
+      ]);
     });
 
     test('the officer based at the airport comes first', () async {
@@ -296,6 +330,17 @@ void main() {
       n('AccommodationCancelled', 'GuestAccommodation').topic,
       NoticeTopic.stay,
     );
+    expect(n('SeatAssigned', 'Seat').topic, NoticeTopic.seat);
+    expect(n('CompanionStayChanged', 'Companion').topic, NoticeTopic.stay);
+    for (final type in [
+      'CompanionAccountCreated',
+      'CompanionDetailsChanged',
+      'CompanionTravelChanged',
+      'CompanionTicketChanged',
+      'CompanionReceptionAssigned',
+    ]) {
+      expect(n(type, 'Companion').topic, NoticeTopic.trip, reason: type);
+    }
     expect(n('CarAssigned', 'Car').topic, isNull);
     expect(n('GuestExcused', 'Guest').topic, isNull);
   });
@@ -366,6 +411,30 @@ void main() {
       expect(find.text('مصر للطيران · MS 910'), findsOneWidget);
       expect(find.text(l.tripDirect), findsOneWidget);
       expect(find.text(l.tripOnArrival), findsNothing);
+      await _leave(tester);
+    });
+
+    testWidgets('each way opens its own ticket', (tester) async {
+      service.trip = GuestTrip(travel: GuestTravel.fromJson(_twoTickets()));
+      final l = await pump(tester);
+      Future<void> open(String label) async {
+        await tester.runAsync(() async {
+          await tester.tap(find.text(label));
+          await Future<void>.delayed(const Duration(milliseconds: 400));
+        });
+        await _run(tester);
+        tester.state<NavigatorState>(find.byType(Navigator)).pop();
+        await _run(tester);
+      }
+
+      expect(find.text(l.tripTicket), findsNothing);
+      await open(l.compArrivalTicket);
+      await tester.tap(find.text(l.tripReturnFlight));
+      await _run(tester);
+      expect(find.text('XYZ789'), findsOneWidget);
+      expect(find.text('ABC123'), findsNothing);
+      await open(l.compReturnTicket);
+      expect(service.tickets, [true, false]);
       await _leave(tester);
     });
 
@@ -451,6 +520,7 @@ Future<void> _leave(WidgetTester tester) async {
 
 class _Fake implements TravelService {
   bool offline = false;
+  final tickets = <bool?>[];
   GuestTrip trip = GuestTrip(
     travel: GuestTravel.fromJson(
       _travel(),
@@ -473,9 +543,12 @@ class _Fake implements TravelService {
 
   /// A 1×1 PNG.
   @override
-  Future<Uint8List> ticket() async => base64Decode(
-    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
-  );
+  Future<Uint8List> ticket({bool? toCairo}) async {
+    tickets.add(toCairo);
+    return base64Decode(
+      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
+    );
+  }
 
   @override
   Future<CompanionProfile> me() => throw UnimplementedError();

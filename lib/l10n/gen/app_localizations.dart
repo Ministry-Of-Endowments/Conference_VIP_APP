@@ -356,17 +356,11 @@ abstract class AppLocalizations {
   /// **'Show this code at the gate · Invitation {invitation}'**
   String ticketShowAtGate(String invitation);
 
-  /// No description provided for @ticketGate.
+  /// No description provided for @ticketHall.
   ///
   /// In en, this message translates to:
-  /// **'Gate'**
-  String get ticketGate;
-
-  /// No description provided for @ticketGateValue.
-  ///
-  /// In en, this message translates to:
-  /// **'[2] VIP'**
-  String get ticketGateValue;
+  /// **'Hall'**
+  String get ticketHall;
 
   /// No description provided for @ticketRow.
   ///
@@ -379,6 +373,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Seat'**
   String get ticketSeat;
+
+  /// No description provided for @ticketSeatNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Your seat has not been assigned yet'**
+  String get ticketSeatNone;
+
+  /// No description provided for @ticketSeatFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load your seat. Tap to try again.'**
+  String get ticketSeatFailed;
+
+  /// No description provided for @ticketOtherSeats.
+  ///
+  /// In en, this message translates to:
+  /// **'Your other seats'**
+  String get ticketOtherSeats;
 
   /// No description provided for @ticketOrganizedBy.
   ///
@@ -986,6 +998,12 @@ abstract class AppLocalizations {
   /// **'Your details are not available now. Please contact the organising committee.'**
   String get compMineGone;
 
+  /// No description provided for @compNotifEmptyText.
+  ///
+  /// In en, this message translates to:
+  /// **'Updates on your trip and your stay will appear here.'**
+  String get compNotifEmptyText;
+
   /// No description provided for @compStatusAwaiting.
   ///
   /// In en, this message translates to:
@@ -1394,58 +1412,10 @@ abstract class AppLocalizations {
   /// **'Paper: Maqasid al-Sharia and Development'**
   String get sessionSpeaker4Sub;
 
-  /// No description provided for @libraryBook1Title.
-  ///
-  /// In en, this message translates to:
-  /// **'Research Abstracts'**
-  String get libraryBook1Title;
-
-  /// No description provided for @libraryBook1Caption.
-  ///
-  /// In en, this message translates to:
-  /// **'Arabic · English'**
-  String get libraryBook1Caption;
-
-  /// No description provided for @libraryBook2Title.
-  ///
-  /// In en, this message translates to:
-  /// **'Maqasid-Based Ijtihad and Contemporary Issues'**
-  String get libraryBook2Title;
-
-  /// No description provided for @libraryBook2Caption.
-  ///
-  /// In en, this message translates to:
-  /// **'Islamic Issues Series'**
-  String get libraryBook2Caption;
-
-  /// No description provided for @libraryBook3Title.
-  ///
-  /// In en, this message translates to:
-  /// **'Final Communiqué'**
-  String get libraryBook3Title;
-
-  /// No description provided for @libraryBook3Caption.
-  ///
-  /// In en, this message translates to:
-  /// **'Available after closing'**
-  String get libraryBook3Caption;
-
-  /// No description provided for @libraryBook4Title.
-  ///
-  /// In en, this message translates to:
-  /// **'Al-Jazari'**
-  String get libraryBook4Title;
-
-  /// No description provided for @libraryBook4Caption.
-  ///
-  /// In en, this message translates to:
-  /// **'Theory and Practice Combined'**
-  String get libraryBook4Caption;
-
   /// No description provided for @libraryEyebrow.
   ///
   /// In en, this message translates to:
-  /// **'Council Publications'**
+  /// **'Conference research'**
   String get libraryEyebrow;
 
   /// No description provided for @libraryTitle.
@@ -1466,12 +1436,6 @@ abstract class AppLocalizations {
   /// **'On the shelf'**
   String get libraryOnShelf;
 
-  /// No description provided for @libraryAllOnShelf.
-  ///
-  /// In en, this message translates to:
-  /// **'All Council publications are on the shelf'**
-  String get libraryAllOnShelf;
-
   /// No description provided for @libraryViewAll.
   ///
   /// In en, this message translates to:
@@ -1483,12 +1447,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No results'**
   String get libraryNoResults;
-
-  /// No description provided for @libraryLockedToast.
-  ///
-  /// In en, this message translates to:
-  /// **'The final communiqué will be available after the conference closes'**
-  String get libraryLockedToast;
 
   /// No description provided for @libraryFromConference.
   ///
@@ -1517,26 +1475,50 @@ abstract class AppLocalizations {
   /// No description provided for @librarySearchHint.
   ///
   /// In en, this message translates to:
-  /// **'Search publications'**
+  /// **'Search by title or researcher'**
   String get librarySearchHint;
 
-  /// No description provided for @libraryNew.
+  /// No description provided for @libraryPapers.
   ///
   /// In en, this message translates to:
-  /// **'New'**
-  String get libraryNew;
-
-  /// No description provided for @libraryVolumeLine.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{Volume 1 · {n} paper} other{Volume 1 · {n} papers}}'**
-  String libraryVolumeLine(int count, String n);
+  /// **'{count, plural, =1{{n} accepted paper} other{{n} accepted papers}}'**
+  String libraryPapers(int count, String n);
 
   /// No description provided for @libraryReadNow.
   ///
   /// In en, this message translates to:
-  /// **'Read now'**
+  /// **'Browse papers'**
   String get libraryReadNow;
+
+  /// No description provided for @libraryEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No papers published yet'**
+  String get libraryEmpty;
+
+  /// No description provided for @libraryEmptyText.
+  ///
+  /// In en, this message translates to:
+  /// **'Accepted papers will appear here.'**
+  String get libraryEmptyText;
+
+  /// No description provided for @libraryLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load the papers.'**
+  String get libraryLoadFailed;
+
+  /// No description provided for @libraryNoFile.
+  ///
+  /// In en, this message translates to:
+  /// **'This paper’s file is not available yet.'**
+  String get libraryNoFile;
+
+  /// No description provided for @libraryOpenFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open the paper. Please try again.'**
+  String get libraryOpenFailed;
 
   /// No description provided for @libraryCoverLabel.
   ///
@@ -1796,12 +1778,6 @@ abstract class AppLocalizations {
   /// **'Recommendation {number} copied'**
   String recsItemCopied(String number);
 
-  /// No description provided for @certSaved.
-  ///
-  /// In en, this message translates to:
-  /// **'Participation certificate saved'**
-  String get certSaved;
-
   /// No description provided for @certEyebrow.
   ///
   /// In en, this message translates to:
@@ -1814,23 +1790,11 @@ abstract class AppLocalizations {
   /// **'Certificate of Participation'**
   String get certTitle;
 
-  /// No description provided for @certAvailableAfter.
-  ///
-  /// In en, this message translates to:
-  /// **'Available after the closing session'**
-  String get certAvailableAfter;
-
   /// No description provided for @certDownload.
   ///
   /// In en, this message translates to:
-  /// **'Download PDF'**
+  /// **'Open certificate (PDF)'**
   String get certDownload;
-
-  /// No description provided for @certLinkCopied.
-  ///
-  /// In en, this message translates to:
-  /// **'Certificate link copied'**
-  String get certLinkCopied;
 
   /// No description provided for @certCouncil.
   ///
@@ -1847,26 +1811,38 @@ abstract class AppLocalizations {
   /// No description provided for @certCertifies.
   ///
   /// In en, this message translates to:
-  /// **'The Council certifies that'**
+  /// **'Issued to'**
   String get certCertifies;
 
-  /// No description provided for @certBody.
+  /// No description provided for @certFor.
   ///
   /// In en, this message translates to:
-  /// **'participated in the 37th International Conference “Inventors in Islam”, held in Cairo on 26–27 January 2027, with a talk in the scientific session.'**
-  String get certBody;
+  /// **'for the paper accepted at the 37th International Conference'**
+  String get certFor;
 
-  /// No description provided for @certSignatory.
+  /// No description provided for @certNone.
   ///
   /// In en, this message translates to:
-  /// **'Secretary-General of the Council'**
-  String get certSignatory;
+  /// **'No certificate issued yet'**
+  String get certNone;
 
-  /// No description provided for @certRefNo.
+  /// No description provided for @certNoneText.
   ///
   /// In en, this message translates to:
-  /// **'No. 37/0412'**
-  String get certRefNo;
+  /// **'Certificates are issued to researchers whose papers were accepted.'**
+  String get certNoneText;
+
+  /// No description provided for @certLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load your certificate.'**
+  String get certLoadFailed;
+
+  /// No description provided for @certOpenFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open the certificate. Please try again.'**
+  String get certOpenFailed;
 
   /// No description provided for @teamEyebrow.
   ///
@@ -2327,7 +2303,7 @@ abstract class AppLocalizations {
   /// No description provided for @contactFaq3A.
   ///
   /// In en, this message translates to:
-  /// **'The participation certificate is available after the closing session and can be downloaded from the “Participation certificate” section.'**
+  /// **'It is issued to researchers whose papers were accepted. Once issued, you can open it from the “Participation certificate” section.'**
   String get contactFaq3A;
 
   /// No description provided for @honoreesEyebrow.

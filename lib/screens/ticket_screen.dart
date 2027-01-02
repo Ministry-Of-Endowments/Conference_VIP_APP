@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
+import '../api/seats.dart';
 import '../app/locale.dart';
 import '../app/persona.dart';
 import '../app/theme.dart';
 import '../app/tilt.dart';
 import '../app/widgets.dart';
 import 'map_screen.dart';
+import 'program_widgets.dart';
 
 class TicketScreen extends StatefulWidget {
   const TicketScreen({super.key});
@@ -31,6 +33,22 @@ class _TicketScreenState extends State<TicketScreen>
     duration: const Duration(milliseconds: 1900),
   );
   bool _started = false;
+  bool _seatFailed = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadSeats();
+  }
+
+  Future<void> _loadSeats() async {
+    if (_seatFailed) setState(() => _seatFailed = false);
+    try {
+      await SeatService.refresh();
+    } catch (_) {
+      if (mounted) setState(() => _seatFailed = true);
+    }
+  }
 
   @override
   void didChangeDependencies() {
@@ -105,12 +123,16 @@ class _TicketScreenState extends State<TicketScreen>
                                       scan: _scan,
                                       tilt: tilt,
                                       shine: _shine,
+                                      onRetrySeat: _seatFailed
+                                          ? _loadSeats
+                                          : null,
                                     ),
                                   ),
                                 ),
                               ),
                             ),
                           ),
+                          const _OtherSeats(),
                           const SizedBox(height: 40),
                           const _Organizer(),
                           const Spacer(),
@@ -199,7 +221,11 @@ class _TicketCard extends StatelessWidget {
     required this.scan,
     required this.tilt,
     required this.shine,
+    required this.onRetrySeat,
   });
+
+  /// Set when the seat could not load.
+  final VoidCallback? onRetrySeat;
 
   final Animation<double> scan;
   final Animation<Offset> tilt;
@@ -344,25 +370,7 @@ class _TicketCard extends StatelessWidget {
                         top: 0,
                         child: _DashedRule(),
                       ),
-                      Row(
-                        children: [
-                          // Gate at the start side, seat at the end, three equal columns.
-                          _SeatCell(
-                            label: context.l10n.ticketGate,
-                            value: context.l10n.ticketGateValue,
-                            accent: true,
-                          ),
-                          _SeatCell(
-                            label: context.l10n.ticketRow,
-                            value: localDigits(3),
-                            divider: true,
-                          ),
-                          _SeatCell(
-                            label: context.l10n.ticketSeat,
-                            value: localDigits(12),
-                          ),
-                        ],
-                      ),
+                      _SeatRow(onRetry: onRetrySeat),
                     ],
                   ),
                 ),
@@ -382,22 +390,85 @@ class _TicketCard extends StatelessWidget {
   }
 }
 
+/// The hall, the row and the seat, or that there is none yet.
+class _SeatRow extends StatelessWidget {
+  const _SeatRow({required this.onRetry});
+
+  final VoidCallback? onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    return ValueListenableBuilder(
+      valueListenable: SeatService.current,
+      builder: (context, seats, _) {
+        final seat = seats?.firstOrNull;
+        if (seat == null && (seats != null || onRetry != null)) {
+          return GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: seats == null ? onRetry : null,
+            child: Center(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Text(
+                  seats == null ? l.ticketSeatFailed : l.ticketSeatNone,
+                  textAlign: TextAlign.center,
+                  style: body(
+                    size: 13,
+                    weight: FontWeight.w700,
+                    color: VipColors.textSecondary,
+                  ),
+                ),
+              ),
+            ),
+          );
+        }
+        // Hall at the start side, seat at the end; halls have long names.
+        return Row(
+          children: [
+            _SeatCell(
+              label: l.ticketHall,
+              value: seat?.hall ?? '',
+              flex: 2,
+              accent: true,
+            ),
+            _SeatCell(
+              label: l.ticketRow,
+              value: localDigits(seat?.row ?? ''),
+              divider: true,
+            ),
+            _SeatCell(
+              label: l.ticketSeat,
+              value: localDigits(seat?.seat ?? ''),
+            ),
+          ],
+        );
+      },
+    );
+  }
+}
+
 class _SeatCell extends StatelessWidget {
   const _SeatCell({
     required this.label,
     required this.value,
+    this.flex = 1,
     this.divider = false,
     this.accent = false,
   });
 
   final String label;
+
+  /// Empty while it loads.
   final String value;
+  final int flex;
   final bool divider;
   final bool accent;
 
   @override
   Widget build(BuildContext context) {
     return Expanded(
+      flex: flex,
       child: Container(
         decoration: BoxDecoration(
           border: divider
@@ -407,7 +478,7 @@ class _SeatCell extends StatelessWidget {
               : null,
         ),
         alignment: Alignment.topCenter,
-        padding: const EdgeInsets.only(top: 14.25),
+        padding: const EdgeInsets.fromLTRB(8, 14.25, 8, 0),
         child: Column(
           children: [
             SizedBox(
@@ -417,17 +488,85 @@ class _SeatCell extends StatelessWidget {
                 style: body(size: 11, color: VipColors.textTertiary),
               ),
             ),
-            Text(
-              value,
-              style: body(
-                size: accent ? 16 : 16,
-                weight: FontWeight.w800,
-                color: accent ? VipColors.goldAccent : VipColors.textPrimary,
+            SizedBox(
+              height: 26,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  value.isEmpty ? '—' : value,
+                  style: body(
+                    size: 16,
+                    weight: FontWeight.w800,
+                    color: accent
+                        ? VipColors.goldAccent
+                        : VipColors.textPrimary,
+                  ),
+                ),
               ),
             ),
           ],
         ),
       ),
+    );
+  }
+}
+
+/// The ticket names one seat; a guest with seats in more halls has the others
+/// under it.
+class _OtherSeats extends StatelessWidget {
+  const _OtherSeats();
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    return ValueListenableBuilder(
+      valueListenable: SeatService.current,
+      builder: (context, seats, _) {
+        final others = (seats ?? const <HallSeat>[]).skip(1);
+        if (others.isEmpty) return const SizedBox.shrink();
+        return Padding(
+          padding: const EdgeInsets.only(top: 20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                l.ticketOtherSeats,
+                style: body(
+                  size: 13,
+                  weight: FontWeight.w800,
+                  color: VipColors.textSecondary,
+                ),
+              ),
+              for (final s in others) ...[
+                const SizedBox(height: 8),
+                VipCard(
+                  radius: 16,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 12,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      ServerText(
+                        s.hall.isEmpty ? '—' : s.hall,
+                        maxLines: 2,
+                        style: body(size: 14, weight: FontWeight.w800),
+                      ),
+                      const SizedBox(height: 3),
+                      Text(
+                        '${l.ticketRow} ${localDigits(s.row)} · '
+                        '${l.ticketSeat} ${localDigits(s.seat)}',
+                        style: body(size: 12, color: VipColors.goldAccent),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ],
+          ),
+        );
+      },
     );
   }
 }

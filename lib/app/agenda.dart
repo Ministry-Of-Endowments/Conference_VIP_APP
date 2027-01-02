@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import '../api/car_requests.dart';
 import '../api/guest_calendar.dart';
 import '../api/program.dart';
+import '../api/seats.dart';
 import '../api/session.dart';
 import '../api/stay.dart';
 import '../api/travel.dart';
@@ -112,6 +113,7 @@ class Agenda {
     ProgramService.clear();
     TravelService.clear();
     StayService.clear();
+    SeatService.clear();
     GuestCalendarService.clear();
   }
 

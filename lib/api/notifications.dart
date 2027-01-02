@@ -42,8 +42,8 @@ class InboxNotification {
   final String type;
 
   /// What it is about: `SupportRequest`, `Car`, `CarRequest`,
-  /// `GuestTravelRecord`, `GuestAccommodation`, `ProgramEvent` or
-  /// `ProgramParticipation`.
+  /// `GuestTravelRecord`, `GuestAccommodation`, `ProgramEvent`,
+  /// `ProgramParticipation`, `Seat` or `Companion`.
   final String entityName;
   final int? entityId;
   final bool isRead;
@@ -76,13 +76,19 @@ class InboxNotification {
 /// A part of the app that has one screen, opened by the notifications about it.
 enum NoticeTopic {
   trip,
-  stay;
+  stay,
+  seat;
 
   /// From the `type` and `entityName` of an inbox entry or a push.
   static NoticeTopic? of(String type, String entityName) {
-    if (entityName == 'GuestAccommodation') return stay;
+    if (entityName == 'GuestAccommodation' || type == 'CompanionStayChanged') {
+      return stay;
+    }
+    if (entityName == 'Seat') return seat;
     // Who meets the guest at the airport is about the guest, not the flight.
+    // All else about a companion, sent to them alone, is on their trip page.
     if (entityName == 'GuestTravelRecord' ||
+        entityName == 'Companion' ||
         type == 'ReceptionOfficerAssigned') {
       return trip;
     }

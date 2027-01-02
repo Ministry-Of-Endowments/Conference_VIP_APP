@@ -174,16 +174,22 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get ticketGate => 'Gate';
-
-  @override
-  String get ticketGateValue => '[2] VIP';
+  String get ticketHall => 'Hall';
 
   @override
   String get ticketRow => 'Row';
 
   @override
   String get ticketSeat => 'Seat';
+
+  @override
+  String get ticketSeatNone => 'Your seat has not been assigned yet';
+
+  @override
+  String get ticketSeatFailed => 'Could not load your seat. Tap to try again.';
+
+  @override
+  String get ticketOtherSeats => 'Your other seats';
 
   @override
   String get ticketOrganizedBy => 'Organized by the Ministry of Awqaf';
@@ -528,6 +534,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your details are not available now. Please contact the organising committee.';
 
   @override
+  String get compNotifEmptyText =>
+      'Updates on your trip and your stay will appear here.';
+
+  @override
   String get compStatusAwaiting => 'Awaiting arrival';
 
   @override
@@ -744,32 +754,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sessionSpeaker4Sub => 'Paper: Maqasid al-Sharia and Development';
 
   @override
-  String get libraryBook1Title => 'Research Abstracts';
-
-  @override
-  String get libraryBook1Caption => 'Arabic · English';
-
-  @override
-  String get libraryBook2Title =>
-      'Maqasid-Based Ijtihad and Contemporary Issues';
-
-  @override
-  String get libraryBook2Caption => 'Islamic Issues Series';
-
-  @override
-  String get libraryBook3Title => 'Final Communiqué';
-
-  @override
-  String get libraryBook3Caption => 'Available after closing';
-
-  @override
-  String get libraryBook4Title => 'Al-Jazari';
-
-  @override
-  String get libraryBook4Caption => 'Theory and Practice Combined';
-
-  @override
-  String get libraryEyebrow => 'Council Publications';
+  String get libraryEyebrow => 'Conference research';
 
   @override
   String get libraryTitle => 'Library';
@@ -781,17 +766,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get libraryOnShelf => 'On the shelf';
 
   @override
-  String get libraryAllOnShelf => 'All Council publications are on the shelf';
-
-  @override
   String get libraryViewAll => 'View all';
 
   @override
   String get libraryNoResults => 'No results';
-
-  @override
-  String get libraryLockedToast =>
-      'The final communiqué will be available after the conference closes';
 
   @override
   String get libraryFromConference => 'From the conference';
@@ -806,24 +784,36 @@ class AppLocalizationsEn extends AppLocalizations {
   String get libraryTileHonorees => 'Honorees';
 
   @override
-  String get librarySearchHint => 'Search publications';
+  String get librarySearchHint => 'Search by title or researcher';
 
   @override
-  String get libraryNew => 'New';
-
-  @override
-  String libraryVolumeLine(int count, String n) {
+  String libraryPapers(int count, String n) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Volume 1 · $n papers',
-      one: 'Volume 1 · $n paper',
+      other: '$n accepted papers',
+      one: '$n accepted paper',
     );
     return '$_temp0';
   }
 
   @override
-  String get libraryReadNow => 'Read now';
+  String get libraryReadNow => 'Browse papers';
+
+  @override
+  String get libraryEmpty => 'No papers published yet';
+
+  @override
+  String get libraryEmptyText => 'Accepted papers will appear here.';
+
+  @override
+  String get libraryLoadFailed => 'Could not load the papers.';
+
+  @override
+  String get libraryNoFile => 'This paper’s file is not available yet.';
+
+  @override
+  String get libraryOpenFailed => 'Could not open the paper. Please try again.';
 
   @override
   String get libraryCoverLabel => 'Proceedings';
@@ -981,22 +971,13 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get certSaved => 'Participation certificate saved';
-
-  @override
   String get certEyebrow => 'Official document';
 
   @override
   String get certTitle => 'Certificate of Participation';
 
   @override
-  String get certAvailableAfter => 'Available after the closing session';
-
-  @override
-  String get certDownload => 'Download PDF';
-
-  @override
-  String get certLinkCopied => 'Certificate link copied';
+  String get certDownload => 'Open certificate (PDF)';
 
   @override
   String get certCouncil => 'Supreme Council for Islamic Affairs';
@@ -1005,17 +986,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get certHeading => 'Certificate of Participation';
 
   @override
-  String get certCertifies => 'The Council certifies that';
+  String get certCertifies => 'Issued to';
 
   @override
-  String get certBody =>
-      'participated in the 37th International Conference “Inventors in Islam”, held in Cairo on 26–27 January 2027, with a talk in the scientific session.';
+  String get certFor =>
+      'for the paper accepted at the 37th International Conference';
 
   @override
-  String get certSignatory => 'Secretary-General of the Council';
+  String get certNone => 'No certificate issued yet';
 
   @override
-  String get certRefNo => 'No. 37/0412';
+  String get certNoneText =>
+      'Certificates are issued to researchers whose papers were accepted.';
+
+  @override
+  String get certLoadFailed => 'Could not load your certificate.';
+
+  @override
+  String get certOpenFailed =>
+      'Could not open the certificate. Please try again.';
 
   @override
   String get teamEyebrow => 'Around the clock';
@@ -1272,7 +1261,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get contactFaq3A =>
-      'The participation certificate is available after the closing session and can be downloaded from the “Participation certificate” section.';
+      'It is issued to researchers whose papers were accepted. Once issued, you can open it from the “Participation certificate” section.';
 
   @override
   String get honoreesEyebrow => 'Honors ceremony · Closing session';

@@ -19,11 +19,15 @@ class ServerText extends StatelessWidget {
     maxLines: maxLines,
     overflow: maxLines == null ? null : TextOverflow.ellipsis,
     textAlign: AppLocale.isAr ? TextAlign.right : TextAlign.left,
-    textDirection: RegExp('[\u0600-\u06FF]').hasMatch(text)
-        ? TextDirection.rtl
-        : TextDirection.ltr,
+    textDirection: directionOf(text),
   );
 }
+
+/// The way [text] reads, whatever the app's language.
+TextDirection directionOf(String text) =>
+    RegExp('[\u0600-\u06FF]').hasMatch(text)
+    ? TextDirection.rtl
+    : TextDirection.ltr;
 
 String roleLabel(AppLocalizations l, ProgramRole role) => switch (role) {
   ProgramRole.chair => l.calRoleChair,

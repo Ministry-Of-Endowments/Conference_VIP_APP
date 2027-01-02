@@ -11,6 +11,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vip_app/api/api_client.dart';
 import 'package:vip_app/api/api_config.dart';
+import 'package:vip_app/api/notifications.dart';
+import 'package:vip_app/api/push.dart';
 import 'package:vip_app/api/saved_session.dart';
 import 'package:vip_app/api/session.dart';
 import 'package:vip_app/api/travel.dart';
@@ -21,6 +23,8 @@ import 'package:vip_app/screens/companion_screen.dart';
 import 'package:vip_app/screens/login_screen.dart';
 import 'package:vip_app/screens/my_trip_screen.dart';
 import 'package:vip_app/screens/nav_bar.dart';
+import 'package:vip_app/screens/notification_bell.dart';
+import 'package:vip_app/screens/notifications_screen.dart';
 import 'package:vip_app/screens/shell.dart';
 import 'package:vip_app/screens/signed_in_home.dart';
 
@@ -200,6 +204,10 @@ void main() {
     AppLocale.notifier.value = AppLocale.ar;
     AppTheme.notifier.value = ThemeMode.system;
     Session.clear();
+    NotificationService.instance = ApiNotificationService();
+    NotificationService.unread.value = 0;
+    Push.use(null);
+    Push.openedTopic.value = null;
   });
 
   group('reading', () {
@@ -381,6 +389,7 @@ void main() {
 
   group('screens', () {
     late _Fake service;
+    late _Inbox inbox;
 
     setUpAll(() async {
       for (final (family, files) in [
@@ -398,6 +407,7 @@ void main() {
 
     setUp(() {
       TravelService.instance = service = _Fake();
+      NotificationService.instance = inbox = _Inbox();
       Session.profile = GuestProfile.fromJson(const {
         'fullName': 'John Smith',
         'email': 'john@example.com',
@@ -584,6 +594,82 @@ void main() {
       await _leave(tester);
     });
 
+    testWidgets('a companion has an inbox, which opens their tabs', (
+      tester,
+    ) async {
+      Session.roles = const [Session.companionRole];
+      final l = await pump(tester, signedInHome(), height: 844);
+      final bell = find.byType(NotificationBell).hitTestable();
+      expect(
+        tester.widget<RoundIcon>(find.byType(RoundIcon).first).badge,
+        true,
+      );
+      await tester.tap(bell);
+      await _run(tester);
+      await _shot(tester, 'inbox');
+      await tester.tap(find.byKey(const ValueKey('notification-2')));
+      await _run(tester);
+      expect(inbox.read, [2]);
+      expect(find.byType(NotificationsScreen), findsNothing);
+      expect(find.byType(MyTripScreen), findsNothing);
+      expect(find.text('فندق الماسة').hitTestable(), findsOneWidget);
+
+      await tester.tap(bell);
+      await _run(tester);
+      await tester.tap(find.byKey(const ValueKey('notification-1')));
+      await _run(tester);
+      expect(find.text(l.compMineReception).hitTestable(), findsOneWidget);
+
+      inbox.items = const [];
+      await tester.tap(bell);
+      await _run(tester);
+      expect(find.text(l.compNotifEmptyText), findsOneWidget);
+      await _leave(tester);
+      expect(NotificationService.unread.value, 0);
+    });
+
+    testWidgets('a tapped notification closes what is over their tab', (
+      tester,
+    ) async {
+      Session.roles = const [Session.companionRole];
+      // It started the app, before the sign-in.
+      Push.openedTopic.value = NoticeTopic.stay;
+      await pump(tester, signedInHome(), height: 844);
+      expect(find.text('فندق الماسة').hitTestable(), findsOneWidget);
+      expect(Push.openedTopic.value, isNull);
+
+      await tester.tap(find.byType(NotificationBell).hitTestable());
+      await _run(tester);
+      final loads = service.mine;
+      Push.openedTopic.value = NoticeTopic.trip;
+      await _run(tester);
+      expect(find.byType(NotificationsScreen), findsNothing);
+      expect(find.text('فندق الماسة').hitTestable(), findsNothing);
+      expect(service.mine, loads + 1);
+      await _leave(tester);
+    });
+
+    testWidgets('the phone of a companion registers for notifications', (
+      tester,
+    ) async {
+      SharedPreferences.setMockInitialValues({});
+      FlutterSecureStorage.setMockInitialValues({});
+      Session.roles = const [Session.companionRole];
+      Session.accessToken = 'a';
+      final source = _Source();
+      Push.use(source);
+      await pump(tester, signedInHome(), height: 844);
+      // The phone's answer about a fingerprint comes outside the test's clock.
+      for (var i = 0; i < 20 && source.asked == 0; i++) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 50)),
+        );
+        await tester.pump();
+      }
+      expect(source.asked, 1);
+      await _leave(tester);
+    });
+
     testWidgets('a companion can sign out when nothing loads', (tester) async {
       SharedPreferences.setMockInitialValues({});
       FlutterSecureStorage.setMockInitialValues({});
@@ -722,5 +808,56 @@ class _Fake implements TravelService {
   }
 
   @override
-  Future<Uint8List> ticket() => throw UnimplementedError();
+  Future<Uint8List> ticket({bool? toCairo}) => throw UnimplementedError();
+}
+
+class _Inbox implements NotificationService {
+  final read = <int>[];
+  List<InboxNotification> items = [
+    for (final (id, type, title) in [
+      (2, 'CompanionStayChanged', 'تحديث إقامتك'),
+      (1, 'CompanionTicketChanged', 'تحديث تذكرتك'),
+    ])
+      InboxNotification(
+        id: id,
+        title: title,
+        body: 'تم تحديث بياناتك.',
+        type: type,
+        entityName: 'Companion',
+        entityId: 4,
+        isRead: false,
+        createdAt: DateTime(2026, 12, 24, 13, id),
+      ),
+  ];
+
+  @override
+  Future<NotificationPage> page(int number) async =>
+      (items: items, hasMore: false);
+
+  @override
+  Future<void> loadUnread() async =>
+      NotificationService.unread.value = items.length;
+
+  @override
+  Future<void> markRead(int id) async => read.add(id);
+
+  @override
+  Future<void> markAllRead() async {}
+}
+
+/// Not allowed, so nothing goes to the network.
+class _Source implements PushSource {
+  int asked = 0;
+
+  @override
+  Stream<String> get onTokenRefresh => const Stream.empty();
+
+  @override
+  Future<bool> requestPermission() async {
+    asked++;
+    return false;
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }

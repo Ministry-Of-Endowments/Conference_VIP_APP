@@ -52,11 +52,14 @@ class _MyTripScreenState extends State<MyTripScreen> {
     }
   }
 
-  Future<void> _openTicket() async {
+  Future<void> _openTicket(bool? toCairo) async {
     if (_opening) return;
     _opening = true;
     try {
-      await openFlightTicket(context, TravelService.instance.ticket);
+      await openFlightTicket(
+        context,
+        () => TravelService.instance.ticket(toCairo: toCairo),
+      );
     } finally {
       _opening = false;
     }
@@ -164,6 +167,9 @@ class _MyTripScreenState extends State<MyTripScreen> {
       false => travel?.departure ?? next,
       null => next,
     };
+    final booking = way == null
+        ? travel?.booking
+        : travel?.bookingFor(toCairo: way.toCairo);
     return [
       if (travel?.arrival != null && travel?.departure != null) ...[
         _WaySwitch(
@@ -192,7 +198,7 @@ class _MyTripScreenState extends State<MyTripScreen> {
             : _BoardingPass(
                 key: ValueKey(way.toCairo),
                 way: way,
-                pnr: travel!.pnr,
+                pnr: travel!.bookingFor(toCairo: way.toCairo).pnr,
               ),
       ),
       if (way != null) ...[
@@ -253,14 +259,18 @@ class _MyTripScreenState extends State<MyTripScreen> {
         ),
       ],
       const Spacer(),
-      if (travel?.hasTicket ?? false) ...[
+      if (booking?.ticketId != null) ...[
         const SizedBox(height: 24),
         FadeSlideIn(
           delay: _step * 8,
           child: TripButton(
-            label: l.tripTicket,
+            label: way == null || !travel!.hasTwoTickets
+                ? l.tripTicket
+                : way.toCairo
+                ? l.compArrivalTicket
+                : l.compReturnTicket,
             icon: 'b_download',
-            onTap: _openTicket,
+            onTap: () => _openTicket(way?.toCairo),
           ),
         ),
       ],

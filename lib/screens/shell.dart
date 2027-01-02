@@ -22,9 +22,8 @@ import 'library_screen.dart';
 import 'program_event_screen.dart';
 import 'program_screen.dart';
 import 'support_screen.dart';
-import 'my_trip_screen.dart';
 import 'nav_bar.dart';
-import 'stay_screen.dart';
+import 'notifications_screen.dart';
 import 'support_thread_screen.dart';
 
 /// Bottom-navigation shell. Tabs match the Figma nav bar (RTL: home on the right).
@@ -167,17 +166,12 @@ class _VipShellState extends State<VipShell> with WidgetsBindingObserver {
     Navigator.of(context).push(vipRoute(SupportThreadScreen(id: id)));
   }
 
-  /// Opens the trip or the hotel of a tapped notification.
+  /// Opens what a tapped notification is about.
   void _openTopic() {
     final topic = Push.openedTopic.value;
     if (topic == null || !mounted) return;
     Push.openedTopic.value = null;
-    Navigator.of(context).push(
-      vipRoute(switch (topic) {
-        NoticeTopic.trip => const MyTripScreen(),
-        NoticeTopic.stay => const StayScreen(),
-      }),
-    );
+    Navigator.of(context).push(vipRoute(topicPage(topic)));
   }
 
   /// Opens the program event of a tapped notification.

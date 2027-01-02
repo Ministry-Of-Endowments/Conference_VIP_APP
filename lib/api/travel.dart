@@ -100,11 +100,24 @@ class FlightWay {
           .inDays;
 }
 
+/// What the flight office booked for one way.
+@immutable
+class WayBooking {
+  const WayBooking({this.pnr = '', this.ticketId});
+
+  /// The booking reference, or empty.
+  final String pnr;
+
+  /// The ticket file, or null until there is one.
+  final int? ticketId;
+}
+
 @immutable
 class GuestTravel {
   const GuestTravel({
-    this.pnr = '',
-    this.hasTicket = false,
+    this.booking = const WayBooking(),
+    this.arrivalBooking,
+    this.departureBooking,
     this.arrival,
     this.departure,
     this.companions = const [],
@@ -133,20 +146,47 @@ class GuestTravel {
       }
     }
 
-    return GuestTravel(
+    final booking = WayBooking(
       pnr: _text(j['pnr']),
-      hasTicket: j['ticketAttachmentId'] != null,
+      ticketId: _int(j['ticketAttachmentId']),
+    );
+    WayBooking? side(String key) {
+      final way = j[key];
+      if (way is! Map<String, dynamic>) return null;
+      final pnr = _text(way['pnr']);
+      return WayBooking(
+        pnr: pnr.isEmpty ? booking.pnr : pnr,
+        ticketId: _int(way['ticketAttachmentId']) ?? booking.ticketId,
+      );
+    }
+
+    return GuestTravel(
+      booking: booking,
+      arrivalBooking: side('outbound'),
+      departureBooking: side('return'),
       arrival: _way(arrival, toCairo: true),
       departure: _way(departure, toCairo: false),
       companions: _companions(j, airports, airlines),
     );
   }
 
-  /// The booking reference, or empty.
-  final String pnr;
-  final bool hasTicket;
+  /// For the whole trip, where a way has none of its own.
+  final WayBooking booking;
+  final WayBooking? arrivalBooking;
+  final WayBooking? departureBooking;
   final FlightWay? arrival;
   final FlightWay? departure;
+
+  WayBooking bookingFor({required bool toCairo}) =>
+      (toCairo ? arrivalBooking : departureBooking) ?? booking;
+
+  /// Each way has a ticket of its own, not one file for both. The server
+  /// repeats the only ticket there is on the way that has none.
+  bool get hasTwoTickets {
+    final to = bookingFor(toCairo: true).ticketId;
+    final back = bookingFor(toCairo: false).ticketId;
+    return to != null && back != null && to != back;
+  }
 
   /// Who travels with the guest.
   final List<TripCompanion> companions;
@@ -502,8 +542,9 @@ abstract class TravelService {
 
   Future<GuestTrip> load();
 
-  /// The ticket file: a PDF or a picture.
-  Future<Uint8List> ticket();
+  /// The ticket file for one way, or with no [toCairo] the trip's: a PDF or a
+  /// picture.
+  Future<Uint8List> ticket({bool? toCairo});
 
   /// One of the guest's own companions.
   Future<CompanionProfile> companion(int id);
@@ -636,8 +677,13 @@ class ApiTravelService implements TravelService {
     ]);
   }
 
+  static String _direction(bool toCairo) =>
+      '?direction=${toCairo ? 'Arrival' : 'Departure'}';
+
   @override
-  Future<Uint8List> ticket() => ApiClient.getBytes('$_root/ticket');
+  Future<Uint8List> ticket({bool? toCairo}) => ApiClient.getBytes(
+    '$_root/ticket${toCairo == null ? '' : _direction(toCairo)}',
+  );
 
   @override
   Future<CompanionProfile> companion(int id) => _profile('$id');
@@ -657,12 +703,8 @@ class ApiTravelService implements TravelService {
     );
   }
 
-  /// Also for a companion's own: `/api/companions/me/ticket` takes no
-  /// direction, so it would never give the second ticket.
+  /// Also for a companion's own.
   @override
   Future<Uint8List> companionTicket(int id, {required bool toCairo}) =>
-      ApiClient.getBytes(
-        '/api/companions/$id/ticket'
-        '?direction=${toCairo ? 'Arrival' : 'Departure'}',
-      );
+      ApiClient.getBytes('/api/companions/$id/ticket${_direction(toCairo)}');
 }

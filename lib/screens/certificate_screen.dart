@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 
+import '../api/research.dart';
 import '../app/locale.dart';
 import '../app/persona.dart';
 import '../app/theme.dart';
 import '../app/widgets.dart';
+import 'support_widgets.dart';
+import 'trip_widgets.dart';
 
 /// Figma "18 · إفادة المشاركة · غامق" (node 13:386).
 class CertificateScreen extends StatefulWidget {
@@ -16,135 +19,94 @@ class CertificateScreen extends StatefulWidget {
 const _navy = VipColors.navy;
 
 class _CertificateScreenState extends State<CertificateScreen> {
-  bool _downloading = false;
+  /// The guest's papers that have a certificate; null until they load.
+  List<ResearchPaper>? _papers;
+  bool _failed = false;
 
-  Future<void> _download() async {
-    if (_downloading) return;
-    setState(() => _downloading = true);
-    await Future<void>.delayed(const Duration(milliseconds: 1400));
-    if (!mounted) return;
-    setState(() => _downloading = false);
-    showVipToast(context, context.l10n.certSaved);
+  /// The certificate that is loading, by its paper.
+  int? _opening;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    if (_failed) setState(() => _failed = false);
+    try {
+      final papers = await ResearchService.instance.certificates();
+      if (mounted) setState(() => _papers = papers);
+    } catch (_) {
+      if (mounted) setState(() => _failed = true);
+    }
+  }
+
+  Future<void> _open(ResearchPaper paper) async {
+    if (_opening != null) return;
+    setState(() => _opening = paper.id);
+    await openServerFile(
+      context,
+      () => ResearchService.instance.certificateFile(paper.id),
+      name: 'certificate-${paper.id}',
+      failed: context.l10n.certOpenFailed,
+    );
+    if (mounted) setState(() => _opening = null);
   }
 
   @override
   Widget build(BuildContext context) {
-    // Spacing follows Figma 18: certificate y 140 (460 tall, 20 from the
-    // edges), availability chip y 616, buttons y 766.
+    final l = context.l10n;
     return Scaffold(
       body: SafeArea(
+        bottom: false,
         child: Column(
           children: [
             const VipTopBar(),
             Expanded(
-              child: CustomScrollView(
-                slivers: [
-                  SliverFillRemaining(
-                    hasScrollBody: false,
-                    child: Padding(
-                      padding: const EdgeInsetsDirectional.fromSTEB(
-                        16,
-                        2,
-                        16,
-                        24,
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          _Heading(
-                            child: FadeSlideIn(
-                              child: SizedBox(
-                                height: 18,
-                                child: Text(
-                                  context.l10n.certEyebrow,
-                                  style: body(
-                                    size: 12,
-                                    weight: FontWeight.w800,
-                                    color: VipColors.goldText,
-                                  ),
-                                ),
-                              ),
+              child: RefreshIndicator(
+                color: VipColors.gold,
+                onRefresh: _load,
+                child: ListView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  padding: EdgeInsets.fromLTRB(
+                    16,
+                    2,
+                    16,
+                    24 + MediaQuery.paddingOf(context).bottom,
+                  ),
+                  children: [
+                    _Heading(
+                      child: FadeSlideIn(
+                        child: SizedBox(
+                          height: 18,
+                          child: Text(
+                            l.certEyebrow,
+                            style: body(
+                              size: 12,
+                              weight: FontWeight.w800,
+                              color: VipColors.goldText,
                             ),
                           ),
-                          _Heading(
-                            child: FadeSlideIn(
-                              delay: const Duration(milliseconds: 60),
-                              child: SizedBox(
-                                height: 58,
-                                child: Text(
-                                  context.l10n.certTitle,
-                                  style: display(size: 30),
-                                ),
-                              ),
-                            ),
-                          ),
-                          const _Heading(
-                            child: FadeSlideIn(
-                              delay: Duration(milliseconds: 120),
-                              offset: Offset(0, 0.04),
-                              child: _Certificate(),
-                            ),
-                          ),
-                          const SizedBox(height: 16),
-                          FadeSlideIn(
-                            delay: const Duration(milliseconds: 300),
-                            child: Center(
-                              child: Container(
-                                height: 24,
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 10,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: VipColors.goldFill(0.12),
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
-                                child: Center(
-                                  widthFactor: 1,
-                                  child: Text(
-                                    context.l10n.certAvailableAfter,
-                                    style: body(
-                                      size: 11,
-                                      weight: FontWeight.w800,
-                                      color: VipColors.goldAccent,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                          const Spacer(),
-                          const SizedBox(height: 24),
-                          FadeSlideIn(
-                            delay: const Duration(milliseconds: 360),
-                            child: Row(
-                              children: [
-                                Expanded(
-                                  child: _GoldAction(
-                                    label: _downloading
-                                        ? context.l10n.readerDownloading
-                                        : context.l10n.certDownload,
-                                    busy: _downloading,
-                                    onTap: _download,
-                                  ),
-                                ),
-                                const SizedBox(width: 12),
-                                Expanded(
-                                  child: _OutlineButton(
-                                    label: context.l10n.recsShare,
-                                    onTap: () => showVipToast(
-                                      context,
-                                      context.l10n.certLinkCopied,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
+                        ),
                       ),
                     ),
-                  ),
-                ],
+                    _Heading(
+                      child: FadeSlideIn(
+                        delay: const Duration(milliseconds: 60),
+                        child: SizedBox(
+                          height: 58,
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: AlignmentDirectional.topStart,
+                            child: Text(l.certTitle, style: display(size: 30)),
+                          ),
+                        ),
+                      ),
+                    ),
+                    ..._content(l),
+                  ],
+                ),
               ),
             ),
           ],
@@ -152,13 +114,63 @@ class _CertificateScreenState extends State<CertificateScreen> {
       ),
     );
   }
+
+  List<Widget> _content(AppLocalizations l) {
+    final papers = _papers;
+    if (papers == null) {
+      return [
+        if (_failed)
+          EmptyState(
+            icon: 'b_award',
+            title: l.certLoadFailed,
+            action: l.myReqRetry,
+            onAction: _load,
+          )
+        else
+          const SizedBox(
+            height: 300,
+            child: Center(
+              child: CircularProgressIndicator(color: VipColors.gold),
+            ),
+          ),
+      ];
+    }
+    if (papers.isEmpty) {
+      return [
+        EmptyState(icon: 'b_award', title: l.certNone, text: l.certNoneText),
+      ];
+    }
+    return [
+      for (final (i, paper) in papers.indexed) ...[
+        if (i > 0) const SizedBox(height: 32),
+        _Heading(
+          child: FadeSlideIn(
+            delay: const Duration(milliseconds: 120),
+            offset: const Offset(0, 0.04),
+            child: _Certificate(paper: paper),
+          ),
+        ),
+        const SizedBox(height: 16),
+        FadeSlideIn(
+          delay: const Duration(milliseconds: 300),
+          child: _GoldAction(
+            label: _opening == paper.id ? l.readerDownloading : l.certDownload,
+            busy: _opening == paper.id,
+            onTap: () => _open(paper),
+          ),
+        ),
+      ],
+    ];
+  }
 }
 
 /// Figma "certificate": 350×460 cream sheet with a double gold frame. Text is
-/// centred; the signature sits centred 70 from the end (left in Arabic), the
-/// reference number 70 from the start, and the seal in the middle at y 360.
+/// centred, with the seal in the middle at y 360. It only shows whom the
+/// certificate is for and why: the official one is the server's file.
 class _Certificate extends StatefulWidget {
-  const _Certificate();
+  const _Certificate({required this.paper});
+
+  final ResearchPaper paper;
 
   @override
   State<_Certificate> createState() => _CertificateState();
@@ -288,59 +300,34 @@ class _CertificateState extends State<_Certificate>
             FittedBox(
               fit: BoxFit.scaleDown,
               child: Text(
-                Persona.fullName,
+                widget.paper.researcher.isEmpty
+                    ? Persona.fullName
+                    : widget.paper.researcher,
                 style: display(size: 22, color: _navy),
               ),
             ),
           ),
-          PositionedDirectional(
-            end: 0,
-            start: 0,
-            top: 244,
-            child: Center(
-              child: SizedBox(
-                width: 270,
-                child: Text(
-                  context.l10n.certBody,
-                  textAlign: TextAlign.center,
-                  style: navyBody(12, height: 1.75),
-                ),
+          _centered(
+            244,
+            Text(
+              context.l10n.certFor,
+              textAlign: TextAlign.center,
+              style: navyBody(12, height: 1.5),
+            ),
+          ),
+          _centered(
+            286,
+            Text(
+              widget.paper.title,
+              textAlign: TextAlign.center,
+              maxLines: 3,
+              overflow: TextOverflow.ellipsis,
+              style: body(
+                size: 14,
+                weight: FontWeight.w800,
+                color: _navy,
+                height: 1.5,
               ),
-            ),
-          ),
-          PositionedDirectional(
-            end: 25,
-            top: 374,
-            child: Container(
-              width: 90,
-              height: 1,
-              color: VipColors.goldA(0.55),
-            ),
-          ),
-          PositionedDirectional(
-            end: 0,
-            width: 140,
-            top: 380,
-            child: Center(
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(
-                  context.l10n.certSignatory,
-                  style: display(
-                    size: 11,
-                    weight: FontWeight.w600,
-                    color: _navy,
-                  ),
-                ),
-              ),
-            ),
-          ),
-          PositionedDirectional(
-            start: 0,
-            width: 140,
-            top: 380,
-            child: Center(
-              child: Text(context.l10n.certRefNo, style: navyBody(10)),
             ),
           ),
           PositionedDirectional(
@@ -493,46 +480,6 @@ class _GoldAction extends StatelessWidget {
                       )
                     : const VipIcon('c_download', size: 18),
               ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _OutlineButton extends StatelessWidget {
-  const _OutlineButton({required this.label, this.onTap});
-
-  final String label;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return PressScale(
-      onTap: onTap,
-      child: Container(
-        height: 54,
-        padding: const EdgeInsets.symmetric(horizontal: 12),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: VipColors.borderStrong),
-        ),
-        child: FittedBox(
-          fit: BoxFit.scaleDown,
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                label,
-                style: body(
-                  size: 16,
-                  weight: FontWeight.w800,
-                  color: VipColors.goldAccent,
-                ),
-              ),
-              const SizedBox(width: 8),
-              VipIcon('send', size: 18, color: VipColors.goldAccent),
             ],
           ),
         ),

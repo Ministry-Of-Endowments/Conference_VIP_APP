@@ -43,7 +43,7 @@ class Push {
   /// waits through sign-in when the tap started the app.
   static final openedRequest = ValueNotifier<int?>(null);
 
-  /// The same for a notification about the trip or the hotel.
+  /// The same for a notification about the trip, the hotel or the seat.
   static final openedTopic = ValueNotifier<NoticeTopic?>(null);
 
   /// The same for a notification about an event of the program.

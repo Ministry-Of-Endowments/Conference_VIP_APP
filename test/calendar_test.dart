@@ -176,7 +176,7 @@ class FakeTravel implements TravelService {
   }
 
   @override
-  Future<Uint8List> ticket() => throw UnimplementedError();
+  Future<Uint8List> ticket({bool? toCairo}) => throw UnimplementedError();
 
   @override
   Future<CompanionProfile> me() => throw UnimplementedError();
