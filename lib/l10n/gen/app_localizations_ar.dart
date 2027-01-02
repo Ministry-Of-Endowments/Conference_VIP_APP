@@ -175,16 +175,23 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get ticketGate => 'البوابة';
-
-  @override
-  String get ticketGateValue => '[٢] كبار الزوار';
+  String get ticketHall => 'القاعة';
 
   @override
   String get ticketRow => 'الصف';
 
   @override
   String get ticketSeat => 'المقعد';
+
+  @override
+  String get ticketSeatNone => 'لم يُحدَّد مقعدكم بعد';
+
+  @override
+  String get ticketSeatFailed =>
+      'تعذّر تحميل المقعد. اضغطوا للمحاولة مرة أخرى.';
+
+  @override
+  String get ticketOtherSeats => 'مقاعدكم الأخرى';
 
   @override
   String get ticketOrganizedBy => 'بتنظيم وزارة الأوقاف';
@@ -425,6 +432,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get tripNoneText => 'ستظهر هنا فور تسجيلها، ونخبركم بإشعار.';
 
   @override
+  String get tripWayNoneTitle => 'لا توجد بيانات حاليًا';
+
+  @override
+  String get tripWayNoneText => 'ستظهر بيانات الرحلة هنا عند تسجيلها.';
+
+  @override
   String get tripLoadFailed => 'تعذّر تحميل بيانات الرحلة.';
 
   @override
@@ -483,6 +496,27 @@ class AppLocalizationsAr extends AppLocalizations {
   String get compStayNotSet => 'لم تُحدَّد الإقامة بعد';
 
   @override
+  String get compVisa => 'التأشيرة';
+
+  @override
+  String get compVisaNotSet => 'لم تُسجَّل بعد. تُسجَّل عند الوصول إلى المطار.';
+
+  @override
+  String get compVisaIssued => 'تم الإصدار';
+
+  @override
+  String get compVisaNotRequired => 'لا تحتاجون إلى تأشيرة';
+
+  @override
+  String get compVisaStuck => 'لم تكتمل. يُرجى مراجعة مسؤول الاستقبال.';
+
+  @override
+  String get compVisaOnArrival => 'تأشيرة عند الوصول';
+
+  @override
+  String get compVisaPrior => 'تأشيرة مسبقة';
+
+  @override
   String compRoom(String room) {
     return 'غرفة $room';
   }
@@ -522,6 +556,9 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get compMineGone =>
       'بياناتكم غير متاحة الآن. يُرجى التواصل مع اللجنة المنظمة.';
+
+  @override
+  String get compNotifEmptyText => 'ستظهر هنا مستجدات رحلتكم وإقامتكم.';
 
   @override
   String get compStatusAwaiting => 'بانتظار الوصول';
@@ -741,31 +778,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get sessionSpeaker4Sub => 'بحث: مقاصد الشريعة والتنمية';
 
   @override
-  String get libraryBook1Title => 'ملخصات الأبحاث';
-
-  @override
-  String get libraryBook1Caption => 'عربي · English';
-
-  @override
-  String get libraryBook2Title => 'الاجتهاد المقاصدي وقضايا العصر';
-
-  @override
-  String get libraryBook2Caption => 'سلسلة قضايا إسلامية';
-
-  @override
-  String get libraryBook3Title => 'البيان الختامي';
-
-  @override
-  String get libraryBook3Caption => 'يتاح بعد الختام';
-
-  @override
-  String get libraryBook4Title => 'الجزري';
-
-  @override
-  String get libraryBook4Caption => 'الجامع بين العلم والعمل';
-
-  @override
-  String get libraryEyebrow => 'إصدارات المجلس';
+  String get libraryEyebrow => 'أبحاث المؤتمر';
 
   @override
   String get libraryTitle => 'المكتبة';
@@ -777,16 +790,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get libraryOnShelf => 'على الرف';
 
   @override
-  String get libraryAllOnShelf => 'كل إصدارات المجلس معروضة على الرف';
-
-  @override
   String get libraryViewAll => 'عرض الكل';
 
   @override
   String get libraryNoResults => 'لا توجد نتائج';
-
-  @override
-  String get libraryLockedToast => 'يتاح البيان الختامي بعد ختام المؤتمر';
 
   @override
   String get libraryFromConference => 'من المؤتمر';
@@ -801,27 +808,39 @@ class AppLocalizationsAr extends AppLocalizations {
   String get libraryTileHonorees => 'المكرَّمون';
 
   @override
-  String get librarySearchHint => 'ابحث في الإصدارات';
+  String get librarySearchHint => 'ابحث بالعنوان أو اسم الباحث';
 
   @override
-  String get libraryNew => 'جديد';
-
-  @override
-  String libraryVolumeLine(int count, String n) {
+  String libraryPapers(int count, String n) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'المجلد الأول · $n بحث',
-      many: 'المجلد الأول · $n بحثًا',
-      few: 'المجلد الأول · $n أبحاث',
-      two: 'المجلد الأول · بحثان',
-      one: 'المجلد الأول · بحث واحد',
+      other: '$n بحث مقبول',
+      many: '$n بحثًا مقبولًا',
+      few: '$n أبحاث مقبولة',
+      two: 'بحثان مقبولان',
+      one: 'بحث واحد مقبول',
     );
     return '$_temp0';
   }
 
   @override
-  String get libraryReadNow => 'اقرأ الآن';
+  String get libraryReadNow => 'تصفحوا الأبحاث';
+
+  @override
+  String get libraryEmpty => 'لم تُنشر أبحاث بعد';
+
+  @override
+  String get libraryEmptyText => 'ستظهر الأبحاث المقبولة هنا.';
+
+  @override
+  String get libraryLoadFailed => 'تعذّر تحميل الأبحاث.';
+
+  @override
+  String get libraryNoFile => 'ملف هذا البحث غير متاح بعد.';
+
+  @override
+  String get libraryOpenFailed => 'تعذّر فتح البحث. حاولوا مرة أخرى.';
 
   @override
   String get libraryCoverLabel => 'أبحاث المؤتمر';
@@ -973,22 +992,13 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get certSaved => 'تم حفظ إفادة المشاركة';
-
-  @override
   String get certEyebrow => 'وثيقة رسمية';
 
   @override
   String get certTitle => 'إفادة المشاركة';
 
   @override
-  String get certAvailableAfter => 'متاحة بعد الجلسة الختامية';
-
-  @override
-  String get certDownload => 'تحميل الإفادة PDF';
-
-  @override
-  String get certLinkCopied => 'تم نسخ رابط الإفادة';
+  String get certDownload => 'فتح الإفادة (PDF)';
 
   @override
   String get certCouncil => 'المجلس الأعلى للشؤون الإسلامية';
@@ -997,17 +1007,22 @@ class AppLocalizationsAr extends AppLocalizations {
   String get certHeading => 'إفادة مشاركة';
 
   @override
-  String get certCertifies => 'يشهد المجلس بأن';
+  String get certCertifies => 'صادرة باسم';
 
   @override
-  String get certBody =>
-      'قد شارك في المؤتمر الدولي السابع والثلاثين «المخترعون في الإسلام» المنعقد بالقاهرة يومي ٢٦ و٢٧ يناير ٢٠٢٧م، بكلمة في الجلسة العلمية.';
+  String get certFor => 'عن البحث المقبول في المؤتمر الدولي السابع والثلاثين';
 
   @override
-  String get certSignatory => 'الأمين العام للمجلس';
+  String get certNone => 'لم تصدر إفادة بعد';
 
   @override
-  String get certRefNo => 'رقم: ٣٧/٠٤١٢';
+  String get certNoneText => 'تصدر الإفادات للباحثين المقبولة أبحاثهم.';
+
+  @override
+  String get certLoadFailed => 'تعذّر تحميل الإفادة.';
+
+  @override
+  String get certOpenFailed => 'تعذّر فتح الإفادة. حاولوا مرة أخرى.';
 
   @override
   String get teamEyebrow => 'على مدار الساعة';
@@ -1249,14 +1264,14 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get contactFaq2A =>
-      'يظهر رقم المقعد وموقعه في بطاقة الدعوة، ويمكنكم فتح الخريطة لمعرفة الطريق إليه.';
+      'تظهر القاعة والصف ورقم المقعد في تذكرة الدخول وفي خريطة المقر، بعد تحديد مقعدكم.';
 
   @override
   String get contactFaq3Q => 'متى تصدر إفادة المشاركة؟';
 
   @override
   String get contactFaq3A =>
-      'تتاح إفادة المشاركة بعد الجلسة الختامية، ويمكن تحميلها من قسم «إفادة المشاركة».';
+      'تصدر للباحثين المقبولة أبحاثهم، ويمكن فتحها بعد صدورها من قسم «إفادة المشاركة».';
 
   @override
   String get honoreesEyebrow => 'حفل التكريم · الجلسة الختامية';
@@ -1637,17 +1652,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get mapComingSoon => 'الخريطة قريبًا';
 
   @override
-  String mapYourSeat(String row, String seat) {
-    return 'مقعدكم: الصف $row · مقعد $seat';
-  }
-
-  @override
-  String mapVipGate(String gate) {
-    return 'بوابة كبار الزوار [$gate]';
-  }
-
-  @override
-  String get mapDirections => 'الاتجاهات إلى مقعدي';
+  String get mapYourSeat => 'مقعدكم';
 
   @override
   String get mapMainHall => 'القاعة الرئيسية';

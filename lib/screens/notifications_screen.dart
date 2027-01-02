@@ -16,14 +16,26 @@ import 'program_event_screen.dart';
 import 'stay_screen.dart';
 import 'support_thread_screen.dart';
 import 'support_widgets.dart';
+import 'ticket_screen.dart';
+
+/// The screen of each topic, for a guest.
+Widget topicPage(NoticeTopic topic) => switch (topic) {
+  NoticeTopic.trip => const MyTripScreen(),
+  NoticeTopic.stay => const StayScreen(),
+  NoticeTopic.seat => const TicketScreen(),
+};
 
 /// The guest's inbox, newest first and split by day. A tap marks the entry
 /// read and opens the request or the car it is about.
 class NotificationsScreen extends StatefulWidget {
-  const NotificationsScreen({super.key, this.now = cairoNow});
+  const NotificationsScreen({super.key, this.now = cairoNow, this.onTopic});
 
   /// The clock, so tests can fix "today".
   final DateTime Function() now;
+
+  /// For a companion, whose topics are tabs under this screen: a tap closes
+  /// it and gives the topic here. Null for a guest.
+  final ValueChanged<NoticeTopic>? onTopic;
 
   @override
   State<NotificationsScreen> createState() => _NotificationsScreenState();
@@ -112,14 +124,19 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
       );
       _service.markRead(item.id).catchError((_) {});
     }
+    final topic = item.topic;
+    if (widget.onTopic case final show?) {
+      if (topic == null) return;
+      Navigator.of(context).pop();
+      show(topic);
+      return;
+    }
     final Widget? page = request != null
         ? SupportThreadScreen(id: request)
         : item.program != null
         ? ProgramEventScreen(item.program!)
-        : item.topic == NoticeTopic.trip
-        ? const MyTripScreen()
-        : item.topic == NoticeTopic.stay
-        ? const StayScreen()
+        : topic != null
+        ? topicPage(topic)
         : !item.isCar
         ? null
         : Persona.isVip
@@ -216,7 +233,9 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
           return EmptyState(
             icon: 'bell',
             title: l.notifEmpty,
-            text: l.notifEmptyText,
+            text: widget.onTopic == null
+                ? l.notifEmptyText
+                : l.compNotifEmptyText,
           );
         }
         if (items == null || i == items.length) {
@@ -372,8 +391,13 @@ class _Card extends StatelessWidget {
   String get _icon {
     if (item.isCar) return 'b_car';
     if (item.program != null) return 'cal';
-    if (item.topic == NoticeTopic.trip) return 'plane';
-    if (item.topic == NoticeTopic.stay) return 'hotel';
+    if (item.topic case final topic?) {
+      return switch (topic) {
+        NoticeTopic.trip => 'plane',
+        NoticeTopic.stay => 'hotel',
+        NoticeTopic.seat => 'pin',
+      };
+    }
     if (item.supportRequestId == null || item.type.isEmpty) return 'bell';
     return switch (item.type[0]) {
       'T' => supportTypeIcon(SupportType.transportation),

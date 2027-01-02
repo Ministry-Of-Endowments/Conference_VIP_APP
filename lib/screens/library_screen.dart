@@ -2,13 +2,16 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../api/research.dart';
 import '../app/locale.dart';
 import '../app/theme.dart';
 import '../app/widgets.dart';
 import 'certificate_screen.dart';
 import 'honorees_screen.dart';
+import 'program_widgets.dart';
 import 'recommendations_screen.dart';
-import 'reader_screen.dart';
+import 'support_widgets.dart';
+import 'trip_widgets.dart';
 
 /// Figma "12 · المكتبة · غامق" (node 6:33). Also the 3rd bottom-nav tab.
 class LibraryScreen extends StatefulWidget {
@@ -21,37 +24,60 @@ class LibraryScreen extends StatefulWidget {
   State<LibraryScreen> createState() => _LibraryScreenState();
 }
 
-class _Book {
-  const _Book(this.title, this.caption, this.color, {this.locked = false});
+/// Opens a paper in the phone's own viewer, one at a time.
+mixin _OpensPapers<T extends StatefulWidget> on State<T> {
+  /// The paper that is loading.
+  int? _opening;
 
-  final String title;
-  final String caption;
-  final Color color;
-  final bool locked;
+  Future<void> _open(ResearchPaper paper) async {
+    final l = context.l10n;
+    if (_opening != null) return;
+    if (!paper.hasFile) {
+      showVipToast(context, l.libraryNoFile, icon: 'file');
+      return;
+    }
+    setState(() => _opening = paper.id);
+    await openServerFile(
+      context,
+      () => ResearchService.instance.paperFile(paper.id),
+      name: 'research-${paper.id}',
+      failed: l.libraryOpenFailed,
+    );
+    if (mounted) setState(() => _opening = null);
+  }
 }
 
-class _LibraryScreenState extends State<LibraryScreen> {
+class _LibraryScreenState extends State<LibraryScreen>
+    with _OpensPapers<LibraryScreen> {
   static const _step = Duration(milliseconds: 60);
 
-  static List<_Book> _booksOf(AppLocalizations l) => [
-    _Book(l.libraryBook1Title, l.libraryBook1Caption, VipColors.goldFill(0.16)),
-    _Book(
-      l.libraryBook2Title,
-      l.libraryBook2Caption,
-      VipColors.surfaceHighlight,
-    ),
-    _Book(
-      l.libraryBook3Title,
-      l.libraryBook3Caption,
-      VipColors.goldFill(0.08),
-      locked: true,
-    ),
-    _Book(l.libraryBook4Title, l.libraryBook4Caption, VipColors.surfaceCard),
-  ];
+  /// How many stand on the shelf; "view all" lists the rest.
+  static const _onShelf = 10;
+
+  /// The accepted papers; null until they load.
+  List<ResearchPaper>? _papers;
+  bool _failed = false;
 
   bool _searching = false;
   String _query = '';
   final _controller = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    if (_failed) setState(() => _failed = false);
+    try {
+      final papers = await ResearchService.instance.library();
+      if (mounted) setState(() => _papers = papers);
+    } catch (_) {
+      // What it had before still shows.
+      if (mounted) setState(() => _failed = true);
+    }
+  }
 
   @override
   void dispose() {
@@ -59,8 +85,11 @@ class _LibraryScreenState extends State<LibraryScreen> {
     super.dispose();
   }
 
-  void _open(String title) =>
-      Navigator.of(context).push(vipRoute(ReaderScreen(title: title)));
+  void _openAll() {
+    final papers = _papers;
+    if (papers == null || papers.isEmpty) return;
+    Navigator.of(context).push(vipRoute(_PapersScreen(papers: papers)));
+  }
 
   void _toggleSearch() => setState(() {
     _searching = !_searching;
@@ -81,11 +110,10 @@ class _LibraryScreenState extends State<LibraryScreen> {
     final tab = !widget.showBack;
     final l = context.l10n;
     final rtl = Directionality.of(context) == TextDirection.rtl;
-    final all = _booksOf(l);
-    final q = _query.toLowerCase();
-    final books = _query.isEmpty
-        ? all
-        : all.where((b) => b.title.toLowerCase().contains(q)).toList();
+    final papers = _papers;
+    final found = _query.isEmpty
+        ? const <ResearchPaper>[]
+        : [...?papers?.where((p) => p.matches(_query))];
 
     final searchButton = PressScale(
       onTap: _toggleSearch,
@@ -182,177 +210,205 @@ class _LibraryScreenState extends State<LibraryScreen> {
           children: [
             if (!tab) VipTopBar(trailing: searchButton),
             Expanded(
-              child: ListView(
-                padding: EdgeInsets.only(
-                  top: tab ? 20 : 0,
-                  bottom: tab ? 120 : 24,
-                ),
-                children: [
-                  _pad(header),
-                  _pad(
-                    FadeSlideIn(
-                      delay: _step * 2,
-                      child: _FeaturedBook(
-                        onTap: () => _open(l.libraryFeaturedTitle),
-                      ),
-                    ),
+              child: RefreshIndicator(
+                color: VipColors.gold,
+                onRefresh: _load,
+                child: ListView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  padding: EdgeInsets.only(
+                    top: tab ? 20 : 0,
+                    bottom: tab ? 120 : 24,
                   ),
-                  const SizedBox(height: 18),
-                  // y 310 shelf heading with "view all" on the left (y 312).
-                  _pad(
-                    FadeSlideIn(
-                      delay: _step * 3,
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 4),
-                        child: SizedBox(
-                          height: 26,
-                          child: Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                l.libraryOnShelf,
+                  children: [
+                    _pad(header),
+                    // The papers that match take the place of everything else.
+                    if (_query.isNotEmpty && papers != null) ...[
+                      if (found.isEmpty)
+                        EmptyState(icon: 'b_search', title: l.libraryNoResults),
+                      for (final p in found)
+                        _pad(
+                          _PaperRow(
+                            paper: p,
+                            opening: _opening == p.id,
+                            onTap: () => _open(p),
+                          ),
+                        ),
+                    ] else ...[
+                      _pad(
+                        FadeSlideIn(
+                          delay: _step * 2,
+                          child: _FeaturedBook(
+                            count: papers?.length ?? 0,
+                            onTap: _openAll,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 18),
+                      // y 310 shelf heading with "view all" on the left (y 312).
+                      _pad(
+                        FadeSlideIn(
+                          delay: _step * 3,
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 4),
+                            child: SizedBox(
+                              height: 26,
+                              child: Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    l.libraryOnShelf,
+                                    style: body(
+                                      size: 13,
+                                      weight: FontWeight.w800,
+                                      color: VipColors.textSecondary,
+                                    ),
+                                  ),
+                                  const Spacer(),
+                                  if (papers?.isNotEmpty ?? false)
+                                    PressScale(
+                                      onTap: _openAll,
+                                      child: Padding(
+                                        padding: const EdgeInsets.only(top: 2),
+                                        child: Text(
+                                          l.libraryViewAll,
+                                          style: body(
+                                            size: 12,
+                                            weight: FontWeight.w700,
+                                            color: VipColors.goldAccent,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                      // y 336 shelf, full-bleed, 170 tall.
+                      SizedBox(
+                        height: 170,
+                        child: Stack(
+                          children: [
+                            Positioned.fill(
+                              child: AnimatedSwitcher(
+                                duration: const Duration(milliseconds: 260),
+                                child: papers == null || papers.isEmpty
+                                    ? _ShelfNote(
+                                        key: ValueKey((
+                                          papers == null,
+                                          _failed,
+                                        )),
+                                        title: papers != null
+                                            ? l.libraryEmpty
+                                            : _failed
+                                            ? l.libraryLoadFailed
+                                            : null,
+                                        text: papers != null
+                                            ? l.libraryEmptyText
+                                            : null,
+                                        onRetry: papers == null ? _load : null,
+                                      )
+                                    : ListView.separated(
+                                        key: const ValueKey('papers'),
+                                        scrollDirection: Axis.horizontal,
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 8,
+                                        ),
+                                        itemCount: math.min(
+                                          papers.length,
+                                          _onShelf,
+                                        ),
+                                        separatorBuilder: (_, _) =>
+                                            const SizedBox(width: 8),
+                                        itemBuilder: (context, i) => FadeSlideIn(
+                                          delay: _step * (4 + i),
+                                          // Books slide in from the end side.
+                                          offset: Offset(rtl ? -0.15 : 0.15, 0),
+                                          child: _ShelfBook(
+                                            paper: papers[i],
+                                            color: _bookColor(i),
+                                            opening: _opening == papers[i].id,
+                                            onTap: () => _open(papers[i]),
+                                          ),
+                                        ),
+                                      ),
+                              ),
+                            ),
+                            // Shelf line at y 466 (130 into the shelf).
+                            if (papers?.isNotEmpty ?? false)
+                              PositionedDirectional(
+                                end: 16,
+                                start: 16,
+                                top: 130,
+                                height: 2,
+                                child: IgnorePointer(
+                                  child: ColoredBox(
+                                    color: VipColors.goldA(0.35),
+                                  ),
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 18),
+                      // y 524 heading, tiles at y 548.
+                      _pad(
+                        FadeSlideIn(
+                          delay: _step * 8,
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 4),
+                            child: SizedBox(
+                              height: 24,
+                              child: Text(
+                                l.libraryFromConference,
                                 style: body(
                                   size: 13,
                                   weight: FontWeight.w800,
                                   color: VipColors.textSecondary,
                                 ),
                               ),
-                              const Spacer(),
-                              PressScale(
-                                onTap: () =>
-                                    showVipToast(context, l.libraryAllOnShelf),
-                                child: Padding(
-                                  padding: const EdgeInsets.only(top: 2),
-                                  child: Text(
-                                    l.libraryViewAll,
-                                    style: body(
-                                      size: 12,
-                                      weight: FontWeight.w700,
-                                      color: VipColors.goldAccent,
-                                    ),
+                            ),
+                          ),
+                        ),
+                      ),
+                      _pad(
+                        FadeSlideIn(
+                          delay: _step * 9,
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: _Tile(
+                                  icon: 'b_file',
+                                  label: l.libraryTileRecs,
+                                  onTap: () => Navigator.of(context).push(
+                                    vipRoute(const RecommendationsScreen()),
                                   ),
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: _Tile(
+                                  icon: 'b_award',
+                                  label: l.libraryTileCertificate,
+                                  onTap: _openCertificate,
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: _Tile(
+                                  icon: 'b_star',
+                                  label: l.libraryTileHonorees,
+                                  onTap: _openHonorees,
                                 ),
                               ),
                             ],
                           ),
                         ),
                       ),
-                    ),
-                  ),
-                  // y 336 shelf, full-bleed, 170 tall.
-                  SizedBox(
-                    height: 170,
-                    child: Stack(
-                      children: [
-                        Positioned.fill(
-                          child: AnimatedSwitcher(
-                            duration: const Duration(milliseconds: 260),
-                            child: books.isEmpty
-                                ? Center(
-                                    key: const ValueKey('empty'),
-                                    child: Text(
-                                      l.libraryNoResults,
-                                      style: body(
-                                        size: 12,
-                                        color: VipColors.textTertiary,
-                                      ),
-                                    ),
-                                  )
-                                : ListView.separated(
-                                    key: ValueKey(books.length),
-                                    scrollDirection: Axis.horizontal,
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 8,
-                                    ),
-                                    itemCount: books.length,
-                                    separatorBuilder: (_, _) =>
-                                        const SizedBox(width: 8),
-                                    itemBuilder: (context, i) => FadeSlideIn(
-                                      delay: _step * (4 + i),
-                                      // Books slide in from the end side.
-                                      offset: Offset(rtl ? -0.15 : 0.15, 0),
-                                      child: _ShelfBook(
-                                        book: books[i],
-                                        onTap: books[i].locked
-                                            ? () => showVipToast(
-                                                context,
-                                                l.libraryLockedToast,
-                                              )
-                                            : () => _open(books[i].title),
-                                      ),
-                                    ),
-                                  ),
-                          ),
-                        ),
-                        // Shelf line at y 466 (130 into the shelf).
-                        PositionedDirectional(
-                          end: 16,
-                          start: 16,
-                          top: 130,
-                          height: 2,
-                          child: IgnorePointer(
-                            child: ColoredBox(color: VipColors.goldA(0.35)),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 18),
-                  // y 524 heading, tiles at y 548.
-                  _pad(
-                    FadeSlideIn(
-                      delay: _step * 8,
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 4),
-                        child: SizedBox(
-                          height: 24,
-                          child: Text(
-                            l.libraryFromConference,
-                            style: body(
-                              size: 13,
-                              weight: FontWeight.w800,
-                              color: VipColors.textSecondary,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                  _pad(
-                    FadeSlideIn(
-                      delay: _step * 9,
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: _Tile(
-                              icon: 'b_file',
-                              label: l.libraryTileRecs,
-                              onTap: () => Navigator.of(
-                                context,
-                              ).push(vipRoute(const RecommendationsScreen())),
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: _Tile(
-                              icon: 'b_award',
-                              label: l.libraryTileCertificate,
-                              onTap: _openCertificate,
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: _Tile(
-                              icon: 'b_star',
-                              label: l.libraryTileHonorees,
-                              onTap: _openHonorees,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
+                    ],
+                  ],
+                ),
               ),
             ),
           ],
@@ -364,6 +420,174 @@ class _LibraryScreenState extends State<LibraryScreen> {
   Widget _pad(Widget child) => Padding(
     padding: const EdgeInsets.symmetric(horizontal: 16),
     child: child,
+  );
+}
+
+Color _bookColor(int i) => switch (i % 4) {
+  0 => VipColors.goldFill(0.16),
+  1 => VipColors.surfaceHighlight,
+  2 => VipColors.goldFill(0.08),
+  _ => VipColors.surfaceCard,
+};
+
+/// What the shelf says while it has no papers: [title], or a spinner.
+class _ShelfNote extends StatelessWidget {
+  const _ShelfNote({super.key, this.title, this.text, this.onRetry});
+
+  final String? title;
+  final String? text;
+  final VoidCallback? onRetry;
+
+  @override
+  Widget build(BuildContext context) => Center(
+    child: title == null
+        ? const CircularProgressIndicator(color: VipColors.gold)
+        : Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  title!,
+                  textAlign: TextAlign.center,
+                  style: body(size: 15, weight: FontWeight.w800),
+                ),
+                if (text != null) ...[
+                  const SizedBox(height: 6),
+                  Text(
+                    text!,
+                    textAlign: TextAlign.center,
+                    style: body(size: 12, color: VipColors.textTertiary),
+                  ),
+                ],
+                if (onRetry != null)
+                  PressScale(
+                    onTap: onRetry,
+                    child: Padding(
+                      padding: const EdgeInsets.all(12),
+                      child: Text(
+                        context.l10n.myReqRetry,
+                        style: body(
+                          size: 13,
+                          weight: FontWeight.w800,
+                          color: VipColors.goldAccent,
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+  );
+}
+
+/// Every accepted paper, by its full title.
+class _PapersScreen extends StatefulWidget {
+  const _PapersScreen({required this.papers});
+
+  final List<ResearchPaper> papers;
+
+  @override
+  State<_PapersScreen> createState() => _PapersScreenState();
+}
+
+class _PapersScreenState extends State<_PapersScreen>
+    with _OpensPapers<_PapersScreen> {
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    body: SafeArea(
+      bottom: false,
+      child: Column(
+        children: [
+          VipTopBar(title: context.l10n.libraryFeaturedTitle),
+          Expanded(
+            child: ListView.builder(
+              padding: EdgeInsets.fromLTRB(
+                16,
+                4,
+                16,
+                16 + MediaQuery.paddingOf(context).bottom,
+              ),
+              itemCount: widget.papers.length,
+              itemBuilder: (context, i) {
+                final paper = widget.papers[i];
+                return _PaperRow(
+                  paper: paper,
+                  opening: _opening == paper.id,
+                  onTap: () => _open(paper),
+                );
+              },
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
+class _PaperRow extends StatelessWidget {
+  const _PaperRow({
+    required this.paper,
+    required this.opening,
+    required this.onTap,
+  });
+
+  final ResearchPaper paper;
+  final bool opening;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(bottom: 8),
+    child: PressScale(
+      onTap: onTap,
+      scale: 0.98,
+      child: VipCard(
+        radius: 18,
+        padding: const EdgeInsets.all(14),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  ServerText(
+                    paper.title,
+                    style: body(size: 14, weight: FontWeight.w800, height: 1.5),
+                  ),
+                  if (paper.researcher.isNotEmpty) ...[
+                    const SizedBox(height: 4),
+                    ServerText(
+                      paper.researcher,
+                      style: body(size: 12, color: VipColors.textTertiary),
+                    ),
+                  ],
+                  if (!paper.hasFile) ...[
+                    const SizedBox(height: 4),
+                    Text(
+                      context.l10n.libraryNoFile,
+                      style: body(size: 11, color: VipColors.textMuted),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+            if (paper.hasFile) ...[
+              const SizedBox(width: 12),
+              SizedBox.square(
+                dimension: 20,
+                child: opening
+                    ? const CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: VipColors.gold,
+                      )
+                    : const VipIcon('b_file', size: 20),
+              ),
+            ],
+          ],
+        ),
+      ),
+    ),
   );
 }
 
@@ -403,8 +627,10 @@ class _SearchField extends StatelessWidget {
 
 /// Featured book card (Figma 358×196). The cover floats gently.
 class _FeaturedBook extends StatefulWidget {
-  const _FeaturedBook({required this.onTap});
+  const _FeaturedBook({required this.count, required this.onTap});
 
+  /// How many papers there are; 0 before they load too.
+  final int count;
   final VoidCallback onTap;
 
   @override
@@ -475,15 +701,6 @@ class _FeaturedBookState extends State<_FeaturedBook>
             ),
             PositionedDirectional(
               start: 147,
-              top: 21,
-              child: GoldChip(
-                label: context.l10n.libraryNew,
-                color: VipColors.orange,
-                textColor: Colors.white,
-              ),
-            ),
-            PositionedDirectional(
-              start: 147,
               end: 8,
               top: 55,
               child: FittedBox(
@@ -499,37 +716,43 @@ class _FeaturedBookState extends State<_FeaturedBook>
               start: 147,
               top: 89,
               child: Text(
-                context.l10n.libraryVolumeLine(42, localDigits(42)),
+                widget.count == 0
+                    ? ''
+                    : context.l10n.libraryPapers(
+                        widget.count,
+                        localDigits(widget.count),
+                      ),
                 style: body(size: 12, color: VipColors.textTertiary),
               ),
             ),
-            PositionedDirectional(
-              start: 147,
-              top: 125,
-              child: Container(
-                height: 36,
-                padding: const EdgeInsetsDirectional.only(start: 16, end: 12),
-                decoration: BoxDecoration(
-                  color: VipColors.action,
-                  borderRadius: BorderRadius.circular(18),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      context.l10n.libraryReadNow,
-                      style: body(
-                        size: 12,
-                        weight: FontWeight.w800,
-                        color: VipColors.onAction,
+            if (widget.count > 0)
+              PositionedDirectional(
+                start: 147,
+                top: 125,
+                child: Container(
+                  height: 36,
+                  padding: const EdgeInsetsDirectional.only(start: 16, end: 12),
+                  decoration: BoxDecoration(
+                    color: VipColors.action,
+                    borderRadius: BorderRadius.circular(18),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        context.l10n.libraryReadNow,
+                        style: body(
+                          size: 12,
+                          weight: FontWeight.w800,
+                          color: VipColors.onAction,
+                        ),
                       ),
-                    ),
-                    const SizedBox(width: 6),
-                    const VipIcon('b_book_dark', size: 18),
-                  ],
+                      const SizedBox(width: 6),
+                      const VipIcon('b_book_dark', size: 18),
+                    ],
+                  ),
                 ),
               ),
-            ),
           ],
         ),
       ),
@@ -616,10 +839,17 @@ class _Cover extends StatelessWidget {
 
 /// Shelf book 104×128 with gold bands, caption 8 below.
 class _ShelfBook extends StatelessWidget {
-  const _ShelfBook({required this.book, this.onTap});
+  const _ShelfBook({
+    required this.paper,
+    required this.color,
+    required this.opening,
+    required this.onTap,
+  });
 
-  final _Book book;
-  final VoidCallback? onTap;
+  final ResearchPaper paper;
+  final Color color;
+  final bool opening;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -636,7 +866,7 @@ class _ShelfBook extends StatelessWidget {
               height: 128,
               clipBehavior: Clip.antiAlias,
               decoration: BoxDecoration(
-                color: book.color,
+                color: color,
                 borderRadius: BorderRadius.circular(6),
                 border: Border.all(color: VipColors.goldA(0.35)),
                 boxShadow: [
@@ -674,8 +904,9 @@ class _ShelfBook extends StatelessWidget {
                     child: Align(
                       alignment: const Alignment(0, 0.15),
                       child: Text(
-                        book.title,
+                        paper.title,
                         textAlign: TextAlign.center,
+                        textDirection: directionOf(paper.title),
                         maxLines: 3,
                         overflow: TextOverflow.ellipsis,
                         style: display(
@@ -686,15 +917,19 @@ class _ShelfBook extends StatelessWidget {
                       ),
                     ),
                   ),
-                  if (book.locked)
-                    Positioned(
-                      left: 0,
-                      right: 0,
-                      top: 84,
-                      child: Icon(
-                        Icons.lock_outline_rounded,
-                        size: 12,
-                        color: VipColors.goldA(0.7),
+                  if (opening)
+                    Positioned.fill(
+                      child: ColoredBox(
+                        color: VipColors.bgBase.withValues(alpha: 0.6),
+                        child: const Center(
+                          child: SizedBox.square(
+                            dimension: 24,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: VipColors.gold,
+                            ),
+                          ),
+                        ),
                       ),
                     ),
                 ],
@@ -702,10 +937,9 @@ class _ShelfBook extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             Text(
-              book.caption,
+              paper.researcher,
               maxLines: 1,
-              softWrap: false,
-              overflow: TextOverflow.visible,
+              overflow: TextOverflow.ellipsis,
               style: body(size: 10, color: VipColors.textTertiary),
             ),
           ],

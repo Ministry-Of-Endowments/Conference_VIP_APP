@@ -14,24 +14,37 @@ import '../app/theme.dart';
 import '../app/widgets.dart';
 import 'support_widgets.dart';
 
-/// Opens a flight ticket (a PDF or a picture) in the phone's own viewer,
-/// which can also save it. Says so when it cannot.
 Future<void> openFlightTicket(
   BuildContext context,
   Future<Uint8List> Function() load,
-) async {
+) => openServerFile(
+  context,
+  load,
+  name: 'flight-ticket',
+  failed: context.l10n.tripTicketFailed,
+);
+
+/// Opens a file of the server (a PDF or a picture) in the phone's own viewer,
+/// which can also save it. Says [failed] when it cannot.
+Future<void> openServerFile(
+  BuildContext context,
+  Future<Uint8List> Function() load, {
+  required String name,
+  required String failed,
+}) async {
   try {
     final bytes = await load();
     if (!context.mounted) return;
     final (kind, type) = switch (bytes) {
       [0x25, 0x50, 0x44, 0x46, ...] => ('pdf', 'application/pdf'),
       [0x89, 0x50, 0x4E, 0x47, ...] => ('png', 'image/png'),
+      [0x52, 0x49, 0x46, 0x46, ...] => ('webp', 'image/webp'),
       _ => ('jpg', 'image/jpeg'),
     };
     try {
       // Only the app can read this folder.
       final dir = await getTemporaryDirectory();
-      final file = File('${dir.path}/flight-ticket.$kind');
+      final file = File('${dir.path}/$name.$kind');
       await file.writeAsBytes(bytes, flush: true);
       final result = await OpenFilex.open(file.path, type: type);
       if (result.type != ResultType.done) throw StateError('no viewer');
@@ -41,7 +54,7 @@ Future<void> openFlightTicket(
     }
   } catch (_) {
     if (context.mounted) {
-      showVipToast(context, context.l10n.tripTicketFailed, icon: 'file');
+      showVipToast(context, failed, icon: 'file');
     }
   }
 }

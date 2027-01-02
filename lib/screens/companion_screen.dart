@@ -3,7 +3,10 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../api/api_client.dart';
+import '../api/notifications.dart';
+import '../api/push.dart';
 import '../api/session.dart';
+import '../api/support_requests.dart';
 import '../api/travel.dart';
 import '../app/biometric_prompt.dart';
 import '../app/dial.dart';
@@ -16,6 +19,7 @@ import '../app/theme.dart';
 import '../app/widgets.dart';
 import 'account_screen.dart';
 import 'nav_bar.dart';
+import 'notification_bell.dart';
 import 'program_widgets.dart';
 import 'trip_widgets.dart';
 
@@ -99,7 +103,8 @@ class CompanionRow extends StatelessWidget {
 ///
 /// [CompanionScreen.mine] is the same for a companion who signed in
 /// themselves (/api/companions/me). It is then the whole app, in tabs like
-/// the guest's: the server gives a companion nothing else.
+/// the guest's, with their own inbox: the server gives a companion nothing
+/// else.
 class CompanionScreen extends StatefulWidget {
   const CompanionScreen({super.key, required TripCompanion this.companion});
   const CompanionScreen.mine({super.key}) : companion = null;
@@ -129,6 +134,7 @@ class _CompanionScreenState extends State<CompanionScreen>
   static const _reloadAfter = Duration(seconds: 30);
   DateTime _loadedAt = DateTime.now();
   Timer? _offer;
+  StreamSubscription<String>? _received;
 
   @override
   void initState() {
@@ -136,16 +142,52 @@ class _CompanionScreenState extends State<CompanionScreen>
     _load();
     if (!_mine) return;
     WidgetsBinding.instance.addObserver(this);
-    // Not the question about notifications: the server sends a companion none.
-    _offer = Timer(const Duration(milliseconds: 900), () {
-      if (mounted) offerBiometricLogin(context);
+    // As in the guest's shell: the fingerprint first, then the phone's own
+    // question about notifications.
+    _offer = Timer(const Duration(milliseconds: 900), () async {
+      if (!mounted) return;
+      await offerBiometricLogin(context);
+      if (mounted) await Push.start();
     });
+    _received = Push.received.listen(_onPush);
+    Push.openedTopic.addListener(_openTapped);
+    // A tap that started the app waited for the sign-in.
+    WidgetsBinding.instance.addPostFrameCallback((_) => _openTapped());
+  }
+
+  /// A notification arrived while the app is open: show it and load what it
+  /// is about.
+  void _onPush(String text) {
+    showVipToast(context, text, icon: 'bell');
+    // The inbox, if it is open, loads again too.
+    SupportService.changes.value++;
+    _load();
+  }
+
+  /// Shows the tab of a tapped notification, over whatever was open.
+  void _openTapped() {
+    final topic = Push.openedTopic.value;
+    if (topic == null || !mounted) return;
+    Push.openedTopic.value = null;
+    final mine = ModalRoute.of(context);
+    Navigator.of(context).popUntil((route) => route == mine || route.isFirst);
+    _showTopic(topic);
+  }
+
+  void _showTopic(NoticeTopic topic) {
+    setState(() => _tab = topic == NoticeTopic.stay ? 1 : 0);
+    _load();
   }
 
   @override
   void dispose() {
     _offer?.cancel();
-    WidgetsBinding.instance.removeObserver(this);
+    if (_mine) {
+      WidgetsBinding.instance.removeObserver(this);
+      _received?.cancel();
+      Push.openedTopic.removeListener(_openTapped);
+      NotificationService.unread.value = 0;
+    }
     super.dispose();
   }
 
@@ -161,6 +203,10 @@ class _CompanionScreenState extends State<CompanionScreen>
   Future<void> _load() async {
     final n = ++_loads;
     _loadedAt = DateTime.now();
+    if (_mine) {
+      // For the dot on the bell.
+      unawaited(NotificationService.instance.loadUnread().catchError((_) {}));
+    }
     if (_failed) setState(() => _failed = false);
     try {
       final service = TravelService.instance;
@@ -240,15 +286,24 @@ class _CompanionScreenState extends State<CompanionScreen>
         index: _tab,
         children: [
           _page(
-            VipTopBar(title: l.compMineTitle, showBack: false),
-            _loaded((p) => [_person(p), ..._journeys(p), ..._officers(p)]),
+            _bar(l.compMineTitle),
+            _loaded(
+              (p) => [
+                _person(p),
+                ..._journeys(p),
+                const SizedBox(height: 20),
+                TripHeading(l.compVisa, delay: _step * 3),
+                FadeSlideIn(
+                  delay: _step * 3,
+                  child: _Visa(profile: p),
+                ),
+                ..._officers(p),
+              ],
+            ),
           ),
-          _page(
-            VipTopBar(title: l.compStay, showBack: false),
-            _loaded((p) => [_stay(p)]),
-          ),
+          _page(_bar(l.compStay), _loaded((p) => [_stay(p)])),
           // Needs nothing from the server, so signing out always works.
-          _page(VipTopBar(title: l.accountTitle, showBack: false), const [
+          _page(_bar(l.accountTitle), const [
             _Account(),
             SizedBox(height: 16),
             PhoneSettings(),
@@ -274,6 +329,12 @@ class _CompanionScreenState extends State<CompanionScreen>
       ),
     );
   }
+
+  Widget _bar(String title) => VipTopBar(
+    title: title,
+    showBack: false,
+    trailing: NotificationBell(onTopic: _showTopic),
+  );
 
   Widget _page(Widget bar, List<Widget> children) => SafeArea(
     bottom: false,
@@ -536,6 +597,44 @@ class _Person extends StatelessWidget {
           if (!mine && profile.phone.isNotEmpty) ...[
             const SizedBox(width: 10),
             _Call(phone: profile.phone, name: profile.name),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// The companion's own visa: only where it stands.
+class _Visa extends StatelessWidget {
+  const _Visa({required this.profile});
+
+  final CompanionProfile profile;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final status = switch (profile.visaStatus) {
+      'Issued' => l.compVisaIssued,
+      'NotRequired' => l.compVisaNotRequired,
+      'RejectedOrStuck' => l.compVisaStuck,
+      _ => null,
+    };
+    if (status == null) return _Note(l.compVisaNotSet);
+    final type = switch (profile.visaType) {
+      'VisaOnArrival' => l.compVisaOnArrival,
+      'PriorVisa' => l.compVisaPrior,
+      _ => '',
+    };
+    return VipCard(
+      radius: 16,
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(status, style: body(size: 14, weight: FontWeight.w800)),
+          if (type.isNotEmpty) ...[
+            const SizedBox(height: 3),
+            Text(type, style: body(size: 12, color: VipColors.textTertiary)),
           ],
         ],
       ),
