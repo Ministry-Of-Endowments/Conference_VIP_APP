@@ -435,6 +435,12 @@ class AppLocalizationsEn extends AppLocalizations {
       'It will show here once it is entered, and we will notify you.';
 
   @override
+  String get tripWayNoneTitle => 'No details at the moment';
+
+  @override
+  String get tripWayNoneText => 'The flight will show here once it is entered.';
+
+  @override
   String get tripLoadFailed => 'Could not load your trip.';
 
   @override

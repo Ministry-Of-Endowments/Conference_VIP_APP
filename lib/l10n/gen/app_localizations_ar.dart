@@ -432,6 +432,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get tripNoneText => 'ستظهر هنا فور تسجيلها، ونخبركم بإشعار.';
 
   @override
+  String get tripWayNoneTitle => 'لا توجد بيانات حاليًا';
+
+  @override
+  String get tripWayNoneText => 'ستظهر بيانات الرحلة هنا عند تسجيلها.';
+
+  @override
   String get tripLoadFailed => 'تعذّر تحميل بيانات الرحلة.';
 
   @override

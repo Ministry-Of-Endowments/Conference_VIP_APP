@@ -818,6 +818,18 @@ abstract class AppLocalizations {
   /// **'It will show here once it is entered, and we will notify you.'**
   String get tripNoneText;
 
+  /// No description provided for @tripWayNoneTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No details at the moment'**
+  String get tripWayNoneTitle;
+
+  /// No description provided for @tripWayNoneText.
+  ///
+  /// In en, this message translates to:
+  /// **'The flight will show here once it is entered.'**
+  String get tripWayNoneText;
+
   /// No description provided for @tripLoadFailed.
   ///
   /// In en, this message translates to:

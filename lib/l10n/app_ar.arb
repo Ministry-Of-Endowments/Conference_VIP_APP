@@ -120,6 +120,8 @@
   "tripNotSet": "لم تُحدَّد بعد",
   "tripNoneTitle": "لم تُسجَّل رحلتكم بعد",
   "tripNoneText": "ستظهر هنا فور تسجيلها، ونخبركم بإشعار.",
+  "tripWayNoneTitle": "لا توجد بيانات حاليًا",
+  "tripWayNoneText": "ستظهر بيانات الرحلة هنا عند تسجيلها.",
   "tripLoadFailed": "تعذّر تحميل بيانات الرحلة.",
   "tripStepReception": "الاستقبال في المطار",
   "tripStepReceptionSub": "مندوب المؤتمر بانتظاركم",

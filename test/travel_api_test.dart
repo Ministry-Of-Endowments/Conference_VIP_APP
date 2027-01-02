@@ -460,6 +460,44 @@ void main() {
       }
     });
 
+    testWidgets('a way that is not entered keeps its tab, and says so', (
+      tester,
+    ) async {
+      final full = service.trip;
+      // The server repeats the only ticket there is on the way back.
+      final both = full.travel!;
+      service.trip = GuestTrip(
+        travel: GuestTravel(booking: both.booking, arrival: both.arrival),
+        officers: full.officers,
+      );
+      var l = await pump(tester);
+      expect(find.text('DXB'), findsOneWidget);
+      expect(find.text(l.tripTicket), findsOneWidget);
+      await tester.tap(find.text(l.tripReturnFlight));
+      await _run(tester);
+      expect(find.text(l.tripWayNoneTitle), findsOneWidget);
+      expect(find.text(l.tripNoneTitle), findsNothing);
+      // Nothing of the other way is left.
+      expect(find.byType(FoldingCard), findsNothing);
+      expect(find.text('DXB'), findsNothing);
+      expect(find.text(l.tripTicket), findsNothing);
+      expect(find.text(l.tripOnArrival), findsNothing);
+      expect(find.text('أحمد علي'), findsNothing);
+      await tester.tap(find.text(l.tripArrivalFlight).first);
+      await _run(tester);
+      expect(find.text('DXB'), findsOneWidget);
+      await _leave(tester);
+
+      // Only the way back: it shows first.
+      service.trip = GuestTrip(travel: GuestTravel(departure: both.departure));
+      l = await pump(tester);
+      expect(find.byType(FoldingCard), findsOneWidget);
+      await tester.tap(find.text(l.tripArrivalFlight));
+      await _run(tester);
+      expect(find.text(l.tripWayNoneTitle), findsOneWidget);
+      await _leave(tester);
+    });
+
     testWidgets('says when there is no flight yet, and offers no ticket', (
       tester,
     ) async {

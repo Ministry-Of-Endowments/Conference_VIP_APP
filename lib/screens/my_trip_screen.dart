@@ -162,24 +162,27 @@ class _MyTripScreenState extends State<MyTripScreen> {
     final travel = trip.travel;
     final companions = trip.companions;
     final next = travel?.next(DateTime.now().toUtc());
-    final way = switch (_toCairo) {
-      true => travel?.arrival ?? next,
-      false => travel?.departure ?? next,
-      null => next,
-    };
-    final booking = way == null
+    final toCairo = _toCairo ?? next?.toCairo ?? true;
+    final way = toCairo ? travel?.arrival : travel?.departure;
+    // The other way is entered, this one is not.
+    final missing = next != null && way == null;
+    final booking = next == null
         ? travel?.booking
-        : travel?.bookingFor(toCairo: way.toCairo);
+        // The server repeats the only ticket there is on a way with none.
+        : missing && !travel!.hasTwoTickets
+        ? null
+        : travel?.bookingFor(toCairo: toCairo);
     return [
-      if (travel?.arrival != null && travel?.departure != null) ...[
+      if (next != null) ...[
         _WaySwitch(
-          toCairo: way!.toCairo,
+          toCairo: toCairo,
           onChanged: (v) => setState(() => _toCairo = v),
         ),
         const SizedBox(height: 14),
       ],
       // y 140 boarding pass (300 tall).
       FadeSlideIn(
+        key: ValueKey(missing),
         delay: _step * 2,
         child: way == null
             ? VipCard(
@@ -189,8 +192,8 @@ class _MyTripScreenState extends State<MyTripScreen> {
                     vertical: 36,
                   ),
                   child: TripMessage(
-                    title: l.tripNoneTitle,
-                    text: l.tripNoneText,
+                    title: missing ? l.tripWayNoneTitle : l.tripNoneTitle,
+                    text: missing ? l.tripWayNoneText : l.tripNoneText,
                   ),
                 ),
               )
@@ -217,7 +220,7 @@ class _MyTripScreenState extends State<MyTripScreen> {
           LegRow(leg: leg),
         ],
       ],
-      if (trip.officers.isNotEmpty) ...[
+      if (trip.officers.isNotEmpty && (way != null || toCairo)) ...[
         const SizedBox(height: 20),
         _heading(l.tripReception),
         for (final (i, officer) in trip.officers.indexed) ...[
@@ -237,7 +240,7 @@ class _MyTripScreenState extends State<MyTripScreen> {
             delay: _step * 3,
             child: CompanionRow(
               companion: c,
-              toCairo: way?.toCairo ?? true,
+              toCairo: toCairo,
               guestWay: way,
               onTap: () =>
                   Navigator.of(context)
@@ -246,7 +249,7 @@ class _MyTripScreenState extends State<MyTripScreen> {
           ),
         ],
       ],
-      if (way == null || way.toCairo) ...[
+      if (toCairo) ...[
         const SizedBox(height: 20),
         _heading(l.tripOnArrival),
         _ArrivalTimeline(
@@ -264,13 +267,13 @@ class _MyTripScreenState extends State<MyTripScreen> {
         FadeSlideIn(
           delay: _step * 8,
           child: TripButton(
-            label: way == null || !travel!.hasTwoTickets
+            label: next == null || !travel!.hasTwoTickets
                 ? l.tripTicket
-                : way.toCairo
+                : toCairo
                 ? l.compArrivalTicket
                 : l.compReturnTicket,
             icon: 'b_download',
-            onTap: () => _openTicket(way?.toCairo),
+            onTap: () => _openTicket(next == null ? null : toCairo),
           ),
         ),
       ],

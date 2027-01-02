@@ -190,6 +190,8 @@
   "tripNotSet": "Not set yet",
   "tripNoneTitle": "No flight yet",
   "tripNoneText": "It will show here once it is entered, and we will notify you.",
+  "tripWayNoneTitle": "No details at the moment",
+  "tripWayNoneText": "The flight will show here once it is entered.",
   "tripLoadFailed": "Could not load your trip.",
   "tripStepReception": "Airport Reception",
   "tripStepReceptionSub": "A conference host awaits you",
